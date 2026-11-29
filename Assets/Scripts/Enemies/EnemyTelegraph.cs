@@ -19,6 +19,7 @@ namespace IBlameYou.Enemies
         {
             if (enemy == null) return;
 
+            if (lastSfxTime > Time.unscaledTime) lastSfxTime = -10f; // (도메인 리로드 없이 다시 플레이해 시계가 0부터면 지난 판 값을 버린다, 버그 점검 2026-11-29)
             if (OnScreen(body.center) && Time.unscaledTime - lastSfxTime >= SfxCooldown)
             {
                 lastSfxTime = Time.unscaledTime;

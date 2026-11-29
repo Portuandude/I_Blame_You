@@ -18,6 +18,7 @@ namespace IBlameYou.Enemies
         public static void Hop(Vector3 feet, bool heavy)
         {
             VfxPlayer.Dust(feet, heavy ? 0.7f : 0.4f);
+            if (nextHopSfx > Time.time + SfxGap) nextHopSfx = 0f; // (도메인 리로드 없이 다시 플레이해 시계가 0부터면 지난 판 값을 버린다, 버그 점검 2026-11-29)
             if (!SlimeSplitFx.OnScreen(feet) || Time.time < nextHopSfx) return;
             nextHopSfx = Time.time + SfxGap;
             GameAudio.PlaySfxPitched("SlimeHop", heavy ? 0.8f : 1f, heavy ? 0.6f : 0.45f);
@@ -44,6 +45,7 @@ namespace IBlameYou.Enemies
                 if (onScreen) IBlameYou.Core.CameraFollow.ShakeMain(0.08f, 0.05f);
             }
 
+            if (nextPlopSfx > Time.time + SfxGap) nextPlopSfx = 0f;
             if (!onScreen || Time.time < nextPlopSfx) return;
             nextPlopSfx = Time.time + SfxGap;
             GameAudio.PlaySfxPitched("SlimePlop", heavy ? 0.75f : 1f, heavy ? 0.7f : 0.5f);
