@@ -78,6 +78,7 @@ namespace IBlameYou.Player
                     var health = col.GetComponentInParent<HealthSystem>();
                     if (health == null || health.IsDead || health.GetComponent<IBlameYou.Enemies.EnemyController>() == null) continue;
                     if (!hitThisTick.Add(health)) continue;
+                    if (health.IsInvulnerable) continue; // 무적인 적(등장·경직 무적 등)에게 막힌 틱은 맞은 효과·첫 화상도 쓰지 않는다 (버그 점검 2026-11-29)
                     DamageCalculator.Strike(owner, health, DamageKind.Magic, Element.Fire, multiplier);
                     onHit?.Invoke(health, burned.Add(health));
                 }
