@@ -111,7 +111,7 @@ namespace IBlameYou.UI
             string events = WithHeartDust(RoomEventText()); // 매복 돌파 a/b · 저주 상자 해제 c/d · 보물 고블린 e/f · 퍼즐 g/h (만난 것만) · 영혼석 +N
             bool favorite = !string.IsNullOrEmpty(FavoriteLine());
             const float top = 60f, line = 26f, summary = 28f, small22 = 22f, relics = 30f;
-            float height = top + line * 2f + (compare ? 24f : 0f) + summary + (explore.Length > 0 ? small22 : 0f) + (events.Length > 0 ? small22 : 0f)
+            float height = top + line * 2f + (compare ? 24f : 0f) + (hasEnding ? small22 : 0f) + summary + (explore.Length > 0 ? small22 : 0f) + (events.Length > 0 ? small22 : 0f)
                            + (favorite ? small22 : 0f) + relics + EndButtonHeight + 16f;
             float y0 = Mathf.Max(8f, Mathf.Min(Screen.height * 0.35f, Screen.height - height - 12f));
             var rect = new Rect((Screen.width - width) / 2f, y0, width, height);
@@ -149,6 +149,14 @@ namespace IBlameYou.UI
             else DrawDefeatPlace(new Rect(rect.x, y + lift, rect.width, line));   // 쓰러진 곳
             GUI.color = previous;
             y += line; row++;
+
+            if (hasEnding)
+            {
+                lift = BeginRow(row, out previous);
+                GUI.Label(new Rect(rect.x, y + lift, rect.width, small22), endingLine, smallLineCenterCream); // 엔딩 번호·요약 (SkillHUD.Ending.cs)
+                GUI.color = previous;
+                y += small22; row++;
+            }
 
             if (compare)
             {
@@ -248,7 +256,7 @@ namespace IBlameYou.UI
             bool wasEnabled = GUI.enabled;
             GUI.enabled = ready;
             bool rest = clear && RestNext;
-            if (CuteButton.Button(left, rest ? "쉼터로 (R)" : !GameSession.FeatureTest ? "도시로 (R)" : clear ? "새 맵으로 다시 (R)" : "다시 시작 (R)", endButton)) RequestRestart(false);
+            if (CuteButton.Button(left, rest ? "쉼터로 (R)" : !clear && FinalRetry ? "다시 도전 (R)" : !GameSession.FeatureTest ? "도시로 (R)" : clear ? "새 맵으로 다시 (R)" : "다시 시작 (R)", endButton)) RequestRestart(false);
             if (CuteButton.Button(right, rest ? "저장·시작 화면 (M)" : "시작 화면 (M)", endButton)) RequestRestart(true);
             GUI.enabled = wasEnabled;
             if (ready) CuteButton.DrawSelection(endSelection == 0 ? left : right);
@@ -280,6 +288,7 @@ namespace IBlameYou.UI
             if (restartRequested) return;
             restartRequested = true;
             if (RestNext && (health == null || !health.IsDead)) goToRest(backToMenu); // 스테이지 1~4 클리어: 쉼터로 (판이 이어진다)
+            else if (FinalRetry && !backToMenu) retryFinal(); // 라1: 쉼터 저장에서 스테이지 5를 다시 (시작 화면으로 가도 이어하기로 남는다)
             else restart?.Invoke(backToMenu);
         }
 

@@ -201,6 +201,7 @@ namespace IBlameYou.UI
                 control.Locked = true;
                 return;
             }
+            DecideEnding(true); // 스테이지 5 클리어: 엔딩 (SkillHUD.Ending.cs)
             RunSave.Clear(); // 끝난 런은 이어 할 수 없다
             newBestTime = SaveData.RecordClearTime(clearTime);
             SaveData.RecordRecentClear(stageTime, StageEvents.TargetSeconds, StageEvents.RoomCount); // 시작 화면 최근 5판 평균 (스테이지 하나 몫 — 목표 시간 조정용)
@@ -238,9 +239,11 @@ namespace IBlameYou.UI
                 // 시작 화면 최근 쓰러진 곳 평균. 클리어 직후 쓰러진 판은 클리어로 이미 기록했으므로 뺀다
                 if (!stageCleared) SaveData.RecordRecentDefeat(StageEvents.FarthestDistance); // 방 격자가 아니면(-1) 기록 안 함
                 if (!stageCleared) RecordBestGold(); // 최고 골드 (SkillHUD.Gold.cs), 클리어 뒤 쓰러짐은 이미 기록
-                if (!stageCleared) SaveData.RecordRevival(); // 숨은 능력치 인과율: 쓰러지면 도시에서 다시 깨어난다 (개발자·기능 테스트 모드, 클리어 뒤 쓰러짐은 안 셈)
+                // 숨은 능력치 인과율: 쓰러지면 도시에서 다시 깨어난다 (개발자·기능 테스트 모드, 클리어 뒤 쓰러짐, 마지막 스테이지 패배(E4 — 엔딩)는 안 셈)
+                if (!stageCleared && EndingRule.CountsRevival(GameSession.Stage, GameSession.FeatureTest)) SaveData.RecordRevival();
+                if (!stageCleared) DecideEnding(false); // 스테이지 5에서 쓰러짐: 엔딩 또는 라1 재도전 (SkillHUD.Ending.cs)
                 RunStats.Ended = true;
-                RunSave.Clear(); // 쓰러진 런은 이어 할 수 없다 (저장 시점으로 되돌려 무르기 방지)
+                if (!FinalRetry) RunSave.Clear(); // 쓰러진 런은 이어 할 수 없다 (저장 시점으로 되돌려 무르기 방지). 라1은 쉼터 저장에서 다시 도전
                 control.Locked = true;
                 BeginDeathSequence(); // 슬로모션, 회색으로 바래기, 화면 어두워짐 (SkillHUD.Death.cs)
             }
