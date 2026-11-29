@@ -208,7 +208,8 @@ namespace IBlameYou.Player
             if (jumpCutArmed && !jumpQueued && !control.Locked && !RoleInput.JumpHeld(control)) jumpCutRequested = true; // 창이 열려 잠긴 동안은 키를 뗀 것으로 보지 않는다 (닫으면 점프가 잘리던 것, 버그 점검 2026-11-24)
 
             // 마력 안개(스위치 발판 낭떠러지) 안이나, 공중에서 안개 가까이에서는 대시를 시작하지 못한다 (기력도 쓰지 않음).
-            if (RoleInput.DashDown(control) && !isDashing && !stunned && !BlinkWard.Blocks(rb.position, IsGroundedStable) && stamina.TryConsume(dashStaminaCost))
+            // 같은 프레임에 순간이동도 눌렀으면 순간이동만 (두 컴포넌트의 Update 순서에 따라 둘 다 나가 마나·기력을 함께 쓰고 무적이 겹치던 것), 쓰러진 프레임에도 안 나간다 (버그 점검 2026-11-29)
+            if (RoleInput.DashDown(control) && !RoleInput.TeleportDown(control) && !health.IsDead && !isDashing && !stunned && !BlinkWard.Blocks(rb.position, IsGroundedStable) && stamina.TryConsume(dashStaminaCost))
             {
                 StartDash();
             }

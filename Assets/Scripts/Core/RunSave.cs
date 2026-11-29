@@ -23,6 +23,7 @@ namespace IBlameYou.Core
             public bool devMode;
             public int checkpointChunk;     // 방 격자 모드에서는 방 번호
             public int stage;               // 스테이지 번호 (0 = 옛 저장 → 1)
+            public int springDrunk;         // 이 쉼터에서 샘을 마신 횟수 (저장하고 나갔다 이어해도 다시 못 마시게, 옛 저장 = 0)
             public bool roomGrid;           // 방 격자 모드로 저장한 런인지 (모드가 다르면 같은 시드라도 맵이 달라 이어 할 수 없다)
             public float spawnX;
             public float spawnY;

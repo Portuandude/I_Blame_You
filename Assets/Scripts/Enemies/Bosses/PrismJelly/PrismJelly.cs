@@ -104,8 +104,9 @@ namespace IBlameYou.Enemies
             if (stats != null)
             {
                 var block = stats.Stats;
-                for (int i = 0; i < block.elementDamage.Length; i++) block.elementDamage[i] = 0f;
-                block.elementDamage[(int)element] = elementalDamage;
+                // 모든 속성 칸을 같은 값으로: 색이 바뀌기 직전에 쏜 충격파·물방울·광선은 쏜 색의 칸을 맞는 순간 읽으므로,
+                // 다른 칸을 0으로 비우면 색이 바뀐 뒤 맞힌 것이 피해 0이 되던 것 (버그 점검 2026-11-29). 접촉 피해는 SetAttackElement로 지금 색만 쓴다.
+                for (int i = 0; i < block.elementDamage.Length; i++) block.elementDamage[i] = elementalDamage;
                 stats.SetBodyElement(element);
             }
             if (slime != null) slime.SetAttackElement(element);

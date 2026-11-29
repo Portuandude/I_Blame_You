@@ -24,6 +24,7 @@ namespace IBlameYou.Enemies
         private int noticeSecond = -1;
         private bool seen; // 한 번이라도 슬라임이 있었을 때만 처치 축하를 한다
         private SlimeBroodFx fx;
+        private float spawnHoldUntil; // 왕이 0.25초 간격으로 어미를 내놓는 동안은 끝내지 않는다
 
         public static SlimeBrood Active { get; private set; }
 
@@ -39,6 +40,9 @@ namespace IBlameYou.Enemies
             return brood;
         }
 
+        // 소환이 다 나오기 전에 무리가 비었다고 끝나지 않게 (첫 어미가 안 나오거나 바로 쓰러지면 뒤 어미들이 사라지는 무리 아래에서 같이 지워지던 것, 버그 점검 2026-11-29)
+        public void HoldWhileSpawning(float seconds) => spawnHoldUntil = Time.time + Mathf.Max(0f, seconds);
+
         public void RegisterEnemy(HealthSystem enemy)
         {
             if (enemy == null || enemy.IsDead || members.Contains(enemy)) return;
@@ -48,7 +52,7 @@ namespace IBlameYou.Enemies
 
         private void Update()
         {
-            if (merging || finished) return;
+            if (merging || finished || Time.time < spawnHoldUntil) return;
 
             members.RemoveAll(m => m == null || m.IsDead);
             if (members.Count == 0)

@@ -200,6 +200,7 @@ namespace IBlameYou.Enemies
             bool elite = IBlameYou.Core.RunGold.RankOf(this) == EnemyRank.Elite; // 정예는 더 크고 보라 "!!" (정예 경고와 같은 계열)
             DamageNumbers.ShowText(new Vector3(body.center.x, body.max.y + NoticeHeight, 0f), elite ? "!!" : "!",
                 elite ? EliteNoticeColor : NoticeColor, elite ? 1.5f : 1.15f);
+            if (lastNoticeSfxTime > Time.unscaledTime) lastNoticeSfxTime = -1f; // (도메인 리로드 없이 다시 플레이해 시계가 0부터면 지난 판 값을 버린다, 버그 점검 2026-11-29)
             if (lastNoticeSfxTime >= 0f && Time.unscaledTime - lastNoticeSfxTime < NoticeSfxCooldown) return;
             lastNoticeSfxTime = Time.unscaledTime;
             GameAudio.PlaySfx("Notice", 0.5f);

@@ -32,6 +32,7 @@ namespace IBlameYou.Enemies
         // pivot: 고블린 몸 가운데쯤 (궤적의 중심), facing: -1/1, reach: 궤적 반지름 (판정 앞쪽 끝까지).
         public static void Swing(Vector3 pivot, float facing, float reach, bool elite)
         {
+            if (nextSwingSfx > Time.time + SfxGap) nextSwingSfx = 0f; // (도메인 리로드 없이 다시 플레이해 시계가 0부터면 지난 판 값을 버린다, 버그 점검 2026-11-29)
             if (SlimeSplitFx.OnScreen(pivot) && Time.time >= nextSwingSfx)
             {
                 nextSwingSfx = Time.time + SfxGap;

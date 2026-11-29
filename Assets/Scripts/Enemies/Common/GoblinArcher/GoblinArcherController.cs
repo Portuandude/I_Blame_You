@@ -90,7 +90,8 @@ namespace IBlameYou.Enemies
 
             if (moveDirection != 0f && WallAhead(moveDirection)) moveDirection = 0f;
 
-            if (distance <= shootRange && Time.time >= nextShotTime && !IsStunned && HasLineOfSight(target))
+            // 그물 코볼트는 이미 묶인 플레이어에게 또 던지지 않는다 (족장과 같이, 묶여 못 움직이는 채 그물 피해만 이어지던 것 — 버그 점검 2026-11-29)
+            if (distance <= shootRange && Time.time >= nextShotTime && !IsStunned && HasLineOfSight(target) && !(ThrowsNets && NetSnare.IsSnared(target.gameObject)))
             {
                 drawing = true;
                 Aiming.Add(this);

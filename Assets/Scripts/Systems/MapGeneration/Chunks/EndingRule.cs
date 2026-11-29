@@ -74,6 +74,27 @@ namespace IBlameYou.Systems
             return keyNpcAlive && !retried ? EndingId.Ra1 : EndingId.Ra2; // 성향 상관없음
         }
 
+        // 이 스테이지가 끝나면(클리어든 쓰러짐이든) 엔딩을 가르는지: 마지막 스테이지, 기능 테스트 아님 (E4 — 마지막 스테이지에서 지면 부활 없이 엔딩).
+        public static bool DecidesEnding(int stage, bool featureTest) => !featureTest && RunFlowRule.IsFinalStage(stage);
+
+        // 쓰러짐을 부활(인과율 +)로 세는지: 마지막 스테이지에서 진 것은 부활이 아니라 엔딩이다 (E4).
+        public static bool CountsRevival(int stage, bool featureTest) => !DecidesEnding(stage, featureTest);
+
+        // ── 본 엔딩 목록 (E7: 엔딩을 본 뒤 새 게임, 목록만 남는다). 비트 마스크, 같은 결말(나5 = 나4)은 한 칸, 라1(재도전)은 안 남김 ──
+        public static int WithSeen(int mask, EndingId id) => IsRetry(id) ? mask : mask | (1 << (int)SameResultAs(id));
+
+        public static bool HasSeen(int mask, EndingId id) => !IsRetry(id) && (mask & (1 << (int)SameResultAs(id))) != 0;
+
+        public static int SeenCount(int mask)
+        {
+            int count = 0;
+            foreach (EndingId id in Enum.GetValues(typeof(EndingId)))
+            {
+                if (!IsRetry(id) && SameResultAs(id) == id && (mask & (1 << (int)id)) != 0) count++;
+            }
+            return count;
+        }
+
         // 라1만 엔딩이 아니다 (재도전). 나머지는 엔딩 목록(E7)에 남는다.
         public static bool IsRetry(EndingId id) => id == EndingId.Ra1;
 

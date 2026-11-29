@@ -26,6 +26,10 @@ namespace IBlameYou.Player
         // 기능 테스트에서 ` 키로 바꾼다 (FeatureTestTools). 시험 맵을 나가면 Both로 돌아간다.
         public static ControlFocus Focus { get; set; } = ControlFocus.Both;
 
+        // 에디터는 도메인 리로드를 꺼 두어 정적 값이 다음 플레이에 남는다: 기능 테스트에서 A/B만 조작하던 채 멈추면 다음 판에 한쪽 입력이 죽던 것 (버그 점검 2026-11-29)
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetFocus() => Focus = ControlFocus.Both;
+
         private static bool ABlocked(PlayerControlState state) => state.AKeyboardBlocked || Focus == ControlFocus.B;
         private static bool BBlocked => Focus == ControlFocus.A;
 
