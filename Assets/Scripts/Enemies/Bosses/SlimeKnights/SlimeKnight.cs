@@ -72,6 +72,7 @@ namespace IBlameYou.Enemies
             killY = FallRecovery.FloorY + FallRecovery.KillY;
             BossEvents.Register(DisplayName, health);
             // 두 몸이 0.3초 간격으로 나오므로 알림은 한 번만
+            if (lastNoticeTime > Time.time) lastNoticeTime = -100f; // 도메인 리로드 없이 다시 플레이하면 Time.time이 0부터라 알림이 막히던 것 (버그 점검 2026-11-29)
             if (Time.time - lastNoticeTime > NoticeInterval)
             {
                 lastNoticeTime = Time.time;
