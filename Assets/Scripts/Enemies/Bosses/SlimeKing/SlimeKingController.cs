@@ -327,6 +327,7 @@ namespace IBlameYou.Enemies
                 yield break;
             }
             var brood = SlimeBrood.Create(transform.parent, BroodDuration);
+            brood.HoldWhileSpawning(BroodSize * 0.25f + 0.1f); // 아래 0.25초 간격 소환이 끝날 때까지
             for (int i = 0; i < BroodSize; i++)
             {
                 float x = spawnXs[i];
