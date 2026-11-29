@@ -15,6 +15,7 @@ namespace IBlameYou.Player
         {
             Posted?.Invoke(who, text, bad);
             // 빨간 실패 알림(마나 부족·순간이동 불가·영창 오타 등)은 낮게 꺼지는 "푸슉" 소리를 같이 낸다 (Tools/AudioGen Fizzle)
+            if (lastFizzleTime > UnityEngine.Time.unscaledTime) lastFizzleTime = float.NegativeInfinity; // (도메인 리로드 없이 다시 플레이해 시계가 0부터면 지난 판 값을 버린다, 버그 점검 2026-11-29)
             if (bad && UnityEngine.Time.unscaledTime - lastFizzleTime >= FizzleCooldown)
             {
                 lastFizzleTime = UnityEngine.Time.unscaledTime;
