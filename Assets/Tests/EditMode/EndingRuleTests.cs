@@ -88,5 +88,39 @@ namespace IBlameYou.Tests
             Assert.AreEqual(EndingRule.Summary(EndingId.Na4), EndingRule.Summary(EndingId.Na5));
             Assert.AreEqual("73번째 악마", EndingRule.Summary(EndingId.Na3));
         }
+
+        [Test]
+        public void OnlyFinalStageDecidesEnding()
+        {
+            Assert.IsFalse(EndingRule.DecidesEnding(1, false));
+            Assert.IsFalse(EndingRule.DecidesEnding(4, false));
+            Assert.IsTrue(EndingRule.DecidesEnding(StageRoster.LastStage, false));
+            Assert.IsFalse(EndingRule.DecidesEnding(StageRoster.LastStage, true), "기능 테스트는 엔딩 없음");
+            Assert.IsTrue(EndingRule.CountsRevival(4, false));
+            Assert.IsFalse(EndingRule.CountsRevival(StageRoster.LastStage, false), "마지막 스테이지 패배는 부활이 아니라 엔딩 (E4)");
+        }
+
+        [Test]
+        public void SeenMaskMergesSameResultAndSkipsRetry()
+        {
+            int mask = 0;
+            mask = EndingRule.WithSeen(mask, EndingId.Na5);
+            Assert.IsTrue(EndingRule.HasSeen(mask, EndingId.Na4), "나5는 나4와 같은 결말");
+            Assert.IsTrue(EndingRule.HasSeen(mask, EndingId.Na5));
+            Assert.AreEqual(1, EndingRule.SeenCount(mask));
+            mask = EndingRule.WithSeen(mask, EndingId.Na4);
+            Assert.AreEqual(1, EndingRule.SeenCount(mask));
+            int before = mask;
+            mask = EndingRule.WithSeen(mask, EndingId.Ra1);
+            Assert.AreEqual(before, mask, "라1은 재도전이라 목록에 안 남는다");
+            Assert.IsFalse(EndingRule.HasSeen(mask, EndingId.Ra1));
+            mask = EndingRule.WithSeen(mask, EndingId.Ra2);
+            mask = EndingRule.WithSeen(mask, EndingId.Ga1);
+            Assert.AreEqual(3, EndingRule.SeenCount(mask));
+
+            int all = 0;
+            foreach (EndingId id in System.Enum.GetValues(typeof(EndingId))) all = EndingRule.WithSeen(all, id);
+            Assert.AreEqual(EndingRule.DistinctEndingCount, EndingRule.SeenCount(all));
+        }
     }
 }
