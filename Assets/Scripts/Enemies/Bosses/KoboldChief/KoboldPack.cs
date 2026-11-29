@@ -40,6 +40,7 @@ namespace IBlameYou.Enemies
         {
             killY = FallRecovery.FloorY + FallRecovery.KillY;
             BossEvents.Register(DisplayName, health);
+            if (lastNoticeTime > Time.time) lastNoticeTime = -10f; // 도메인 리로드 없이 다시 플레이하면 Time.time이 0부터라 알림이 막히던 것 (버그 점검 2026-11-29)
             if (Time.time - lastNoticeTime > 2f)
             {
                 lastNoticeTime = Time.time;

@@ -25,7 +25,13 @@ namespace IBlameYou.Enemies
             }
             var net = go.AddComponent<Projectile>();
             net.Launch(owner, false, DamageKind.Physical, Element.Neutral, direction, Speed, HitRadius, range, false, DamageMultiplier);
-            net.Hit = health => { if (health != null && !net.LastHitBlocked) NetSnare.Apply(health.gameObject); }; // 무적 중이면 피해처럼 그물도 피한다 (버그 점검 2026-11-24)
+            // 무적 중이면 피해처럼 그물도 피한다 (버그 점검 2026-11-24). 던진 적이 날아가는 사이 쓰러졌으면(보스 처치 뒤 등) 묶지 않는다 (버그 점검 2026-11-29)
+            var ownerHealth = owner != null ? owner.GetComponent<HealthSystem>() : null;
+            net.Hit = health =>
+            {
+                bool thrower = owner != null && (ownerHealth == null || !ownerHealth.IsDead);
+                if (health != null && !net.LastHitBlocked && thrower) NetSnare.Apply(health.gameObject);
+            };
             GameAudio.PlaySfx("Dash", 0.35f, 0.15f);
             return net;
         }

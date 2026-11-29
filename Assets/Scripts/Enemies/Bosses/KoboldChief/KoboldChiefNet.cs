@@ -29,6 +29,7 @@ namespace IBlameYou.Enemies
 
         private void Update()
         {
+            if (health != null && health.IsDead && windupLeft >= 0f) { windupLeft = -1f; EnemySquash.For(gameObject).Cancel(); } // 예고 중 쓰러지면 웅크린 채 남지 않게 (버그 점검 2026-11-29)
             if (health == null || health.IsDead || Time.timeScale <= 0f) return;
             if (mover != null && mover.Stunned) // 맞아서 경직이면 예고 중이던 그물도 취소 (리뷰 MEDIUM)
             {
