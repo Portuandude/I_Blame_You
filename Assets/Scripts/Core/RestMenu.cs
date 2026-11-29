@@ -20,7 +20,6 @@ namespace IBlameYou.Core
         private Action<RunSave.Data> onSaveQuit;
         private EquipmentShop shop;
         private string line;
-        private int springLeft = RestRule.SpringUses;
         private string feedback = "";
 
         private GUIStyle title;
@@ -107,7 +106,7 @@ namespace IBlameYou.Core
             GUILayout.Label(EquippedText(), small);
             GUILayout.Space(10f);
 
-            string spring = springLeft > 0 ? (data.health >= max ? "샘 — 체력이 이미 가득하다" : "샘 — 한 모금 마시고 체력 가득") : "샘 — 다 마셨다";
+            string spring = SpringLeft > 0 ? (data.health >= max ? "샘 — 체력이 이미 가득하다" : "샘 — 한 모금 마시고 체력 가득") : "샘 — 다 마셨다";
             if (MenuButton(SlotSpring, spring, 40f, pressed)) DrinkSpring(max);
             GUILayout.Space(8f);
             GUILayout.Label("떠돌이 상인 (낀 장비는 판매가만큼 깎아 준다)", small);
@@ -146,10 +145,13 @@ namespace IBlameYou.Core
             callback?.Invoke(data);
         }
 
+        // 남은 샘 횟수: 저장에 남겨 "저장하고 시작 화면" → 이어하기로 다시 열어도 또 마실 수 없다 (버그 점검 2026-11-29)
+        private int SpringLeft => RestRule.SpringUses - data.springDrunk;
+
         private void DrinkSpring(float max)
         {
-            if (springLeft <= 0 || data.health >= max) return;
-            springLeft--;
+            if (SpringLeft <= 0 || data.health >= max) return;
+            data.springDrunk++;
             data.health = RestRule.SpringHeal(data.health, max);
             feedback = "<color=#9fe8ff>샘물을 마셨다. 몸이 가볍다.</color>";
             RunSave.Save(data); // 쉼터 안에서 바뀐 것도 바로 남긴다 (앱을 꺼도)
