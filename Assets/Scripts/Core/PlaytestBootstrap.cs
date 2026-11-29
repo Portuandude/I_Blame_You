@@ -182,6 +182,7 @@ namespace IBlameYou.Core
             hud = gameObject.AddComponent<SkillHUD>();
             hud.Initialize(player, cheats, Restart);
             if (!featureTest && streamer.IsRoomMode) hud.SetRestCallback(GoToRest); // 스테이지 1~4 클리어 → 쉼터
+            if (!featureTest && streamer.IsRoomMode) hud.SetRetryCallback(RetryFinalStage); // 스테이지 5 패배 라1 → 다시 도전
             if (streamer.IsRoomMode)
             {
                 minimap = gameObject.AddComponent<MinimapUI>();
@@ -360,6 +361,17 @@ namespace IBlameYou.Core
                 yield break;
             }
             OpenRest(data);
+        }
+
+        // 라1 (마지막 스테이지에서 졌지만 핵심 NPC의 희생으로 재도전, EndingRule): 판을 치우고 쉼터 저장(스테이지 5 앞)에서 이어 간다.
+        // 저장이 없으면(개발자 모드로 스테이지 5부터 시작 등) ContinueWorld가 새 런을 연다.
+        private void RetryFinalStage() => StartCoroutine(RetryFinalStageRoutine());
+
+        private IEnumerator RetryFinalStageRoutine()
+        {
+            TeardownWorld();
+            yield return null; // Destroy가 끝난 다음 프레임에
+            ContinueWorld();
         }
 
         private void OpenRest(RunSave.Data data)

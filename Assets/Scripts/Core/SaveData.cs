@@ -24,6 +24,8 @@ namespace IBlameYou.Core
         private const string KeyTower = "City.Tower.";           // 수정 탑 항목별 단계 (뒤에 TowerStat 이름, 모드별)
         private const string KeyRevivals = "Hidden.Revivals";     // 숨은 능력치: 부활 횟수 (인과율 = HiddenStatsRule.Causality). 일반 모드만
         private const string KeyAlignment = "Hidden.Align.";      // 숨은 능력치: 선악도 (뒤에 A/B). 일반 모드만
+        private const string KeyKeyNpcAlive = "Hidden.KeyNpcAlive"; // 핵심 NPC 생사 (E6, 1명). 1 = 생존(처음). 일반 모드만
+        private const string KeyEndings = "Codex.Endings";        // 본 엔딩 (EndingRule.WithSeen 비트 마스크). 모드별, 슬롯·새 게임과 상관없이 남는다 (E7)
 
         private static bool settingsLoaded;
 
@@ -195,6 +197,42 @@ namespace IBlameYou.Core
         {
             if (GameSession.DevMode || GameSession.FeatureTest || delta == 0) return;
             PlayerPrefs.SetInt(SlotKey(KeyAlignment + player), Alignment(player) + delta);
+            PlayerPrefs.Save();
+        }
+
+        // 핵심 NPC (E6, 1명). NPC 서사가 정해지기 전에는 늘 살아 있고, 라1(핵심 NPC의 희생으로 재도전)에서만 죽는다.
+        public static bool KeyNpcAlive() => PlayerPrefs.GetInt(SlotKey(KeyKeyNpcAlive), 1) != 0;
+
+        public static void SetKeyNpcAlive(bool alive)
+        {
+            if (GameSession.DevMode || GameSession.FeatureTest) return;
+            PlayerPrefs.SetInt(SlotKey(KeyKeyNpcAlive), alive ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+
+        // 본 엔딩 목록 (모드별). 처음 본 엔딩이면 true. 라1(재도전)과 기능 테스트는 남기지 않는다.
+        public static int EndingsMask(bool devMode) => PlayerPrefs.GetInt(ModeKey(KeyEndings, devMode), 0);
+
+        public static bool RecordEnding(EndingId id)
+        {
+            if (GameSession.FeatureTest || EndingRule.IsRetry(id)) return false;
+            bool dev = GameSession.DevMode;
+            int mask = EndingsMask(dev);
+            if (EndingRule.HasSeen(mask, id)) return false;
+            PlayerPrefs.SetInt(ModeKey(KeyEndings, dev), EndingRule.WithSeen(mask, id));
+            PlayerPrefs.Save();
+            return true;
+        }
+
+        // 엔딩을 본 뒤 새 게임 (E7): 이 슬롯의 세계 상태(부활 수·선악도·핵심 NPC)를 처음으로. 엔딩 목록·도시(영혼석·탑·마법)는 그대로.
+        // 개발자·기능 테스트 모드는 숨은 능력치를 바꾸지 않으므로 지우지도 않는다.
+        public static void ResetWorldAfterEnding()
+        {
+            if (GameSession.DevMode || GameSession.FeatureTest) return;
+            PlayerPrefs.DeleteKey(SlotKey(KeyRevivals));
+            PlayerPrefs.DeleteKey(SlotKey(KeyAlignment + "A"));
+            PlayerPrefs.DeleteKey(SlotKey(KeyAlignment + "B"));
+            PlayerPrefs.DeleteKey(SlotKey(KeyKeyNpcAlive));
             PlayerPrefs.Save();
         }
 
