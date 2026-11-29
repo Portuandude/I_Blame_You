@@ -116,6 +116,7 @@ namespace IBlameYou.Systems
         private void UpdateHint()
         {
             if (hint == null) return;
+            if (nextHintFind > Time.time + 1f) nextHintFind = 0f; // (도메인 리로드 없이 다시 플레이해 시계가 0부터면 지난 판 값을 버린다, 버그 점검 2026-11-29)
             if (hintPlayer == null && Time.time >= nextHintFind)
             {
                 nextHintFind = Time.time + 1f;
