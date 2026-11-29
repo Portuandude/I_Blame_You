@@ -64,7 +64,7 @@ namespace IBlameYou.Systems
 
         private void Update()
         {
-            if (current < maxMana)
+            if (current < maxMana && Time.deltaTime > 0f) // 멈춘 동안(일시정지·창) 같은 값으로 매 프레임 ManaChanged를 내지 않게 (기력과 같이, 버그 점검 2026-11-29)
             {
                 SetCurrent(current + regenPerSecond * (RegenMultiplier + ManaSpringRule.Bonus(Time.time, SpringUntil)) * Time.deltaTime);
             }
