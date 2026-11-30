@@ -124,7 +124,7 @@ namespace IBlameYou.Enemies
             }
             pos.x += direction * step;
             // 바닥 끝을 지나면 멈춘다 (바닥을 타고 가는 파도가 낭떠러지 위 허공으로 이어지던 것)
-            if (!Physics2D.Raycast(new Vector2(pos.x, groundY + 0.15f), Vector2.down, 0.45f, ground))
+            if (!Physics2D.Raycast(new Vector2(pos.x, groundY + 0.15f), Vector2.down, 0.65f, ground))
             {
                 Destroy(gameObject);
                 return;
