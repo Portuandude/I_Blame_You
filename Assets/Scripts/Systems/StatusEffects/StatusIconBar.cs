@@ -39,7 +39,17 @@ namespace IBlameYou.Systems
             var bar = new GameObject($"StatusIcons_{owner.name}").AddComponent<StatusIconBar>();
             bar.effects = owner;
             bar.body = owner.GetComponent<Collider2D>();
-            foreach (var debuff in Order) bar.icons[debuff] = bar.CreateIcon(debuff);
+            // 아이콘(띠 16개 + 글자)은 그 디버프가 처음 걸릴 때 만든다: 적마다 미리 50여 개 오브젝트를 만들던 것 (대부분 한 번도 안 걸림)
+        }
+
+        private Icon IconFor(StatusDebuff debuff)
+        {
+            if (!icons.TryGetValue(debuff, out var icon))
+            {
+                icon = CreateIcon(debuff);
+                icons[debuff] = icon;
+            }
+            return icon;
         }
 
         private void LateUpdate()
@@ -55,16 +65,17 @@ namespace IBlameYou.Systems
             {
                 float fraction = Fraction(debuff);
                 if (fraction > 0f) active.Add((debuff, fraction));
-                else icons[debuff].Root.SetActive(false);
+                else if (icons.TryGetValue(debuff, out var idle) && idle.Root.activeSelf) idle.Root.SetActive(false);
             }
+            if (active.Count == 0) return;
 
             transform.position = AnchorPosition();
 
             float startX = -(active.Count - 1) * Spacing * 0.5f;
             for (int i = 0; i < active.Count; i++)
             {
-                var icon = icons[active[i].debuff];
-                icon.Root.SetActive(true);
+                var icon = IconFor(active[i].debuff);
+                if (!icon.Root.activeSelf) icon.Root.SetActive(true);
                 icon.Root.transform.localPosition = new Vector3(startX + i * Spacing, IconSize * 0.5f, 0f);
                 ApplyGradient(icon, active[i].fraction);
 
