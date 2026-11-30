@@ -185,10 +185,15 @@ namespace IBlameYou.Enemies
             nextPattern = Time.time + PrismJellyRules.PatternInterval;
         }
 
+        private float nextPlayerLookup = -10f;
+
         private bool FindPlayer()
         {
             if (player == null)
             {
+                // 플레이어가 없는 동안(다시 시작·쓰러짐 정리) 매 프레임 씬 전체를 찾지 않게 0.5초 간격 (EnemyController와 같음)
+                if (Time.time < nextPlayerLookup) return false;
+                nextPlayerLookup = Time.time + 0.5f;
                 var movement = FindFirstObjectByType<PlayerMovement>();
                 if (movement == null) return false;
                 player = movement.transform;
