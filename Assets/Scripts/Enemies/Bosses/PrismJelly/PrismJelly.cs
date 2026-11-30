@@ -28,6 +28,16 @@ namespace IBlameYou.Enemies
         private float killY = float.NegativeInfinity; // 나타난 방 기준 낙사선 (방을 떠나는 프레임에 FloorY가 바뀌어도 낙사로 치지 않게, 버그 점검 2026-11-24)
 
         private static PrismJelly noticeOwner;
+        // 살아 있는 젤리 (둘이 함께 나올 때 먼저 쓰러진 쪽이 알림 줄을 남은 쪽에 바로 넘기게)
+        private static readonly System.Collections.Generic.List<PrismJelly> Alive = new System.Collections.Generic.List<PrismJelly>(2);
+
+        // 에디터는 도메인 리로드를 꺼 두어 정적 목록이 다음 플레이에 남는다
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Alive.Clear();
+            noticeOwner = null;
+        }
 
         public Element CurrentColor => color;
 
@@ -63,6 +73,7 @@ namespace IBlameYou.Enemies
             started = true;
             nextShiftAt = Time.time + PrismJellyRules.ShiftInterval;
             nextColor = PrismJellyRules.NextColor(color, Random.value);
+            if (!Alive.Contains(this)) Alive.Add(this);
             BossEvents.Register(DisplayName, health);
             StageEvents.PostNotice($"중간보스: {DisplayName}");
             UpdateNotice();
@@ -149,6 +160,7 @@ namespace IBlameYou.Enemies
         {
             if (current > 0f || fallen) return;
             fallen = true;
+            Alive.Remove(this);
             ApplyTint(Color.white);
             ReleaseNotice();
             BossDefeatFx.Play(transform.position + Vector3.up * 0.6f, DisplayName);
@@ -159,10 +171,20 @@ namespace IBlameYou.Enemies
             if (noticeOwner != this) return;
             noticeOwner = null;
             BossEvents.Notice = null;
+            // 남은 젤리가 있으면 다음 색 바뀜을 기다리지 않고 바로 알림 줄을 이어받는다 (먼저 쓰러지면 줄이 비던 것)
+            for (int i = Alive.Count - 1; i >= 0; i--)
+            {
+                var other = Alive[i];
+                if (other == null) { Alive.RemoveAt(i); continue; }
+                if (other == this || other.fallen) continue;
+                other.UpdateNotice();
+                break;
+            }
         }
 
         private void OnDestroy()
         {
+            Alive.Remove(this);
             ReleaseNotice();
             if (health != null)
             {
