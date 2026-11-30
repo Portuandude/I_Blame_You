@@ -124,7 +124,7 @@ namespace IBlameYou.Systems
             {
                 watching = false;
                 awake = false;
-                recheckOverlap = true;
+                recheckOverlap = Time.time - awakenedAt > 1f; // 부르자마자 다 사라진 경우는 다시 보지 않는다 (서 있는 동안 매 프레임 다시 부르는 반복 방지)
             }
             else if (recheckOverlap && !awake) RecheckOverlap();
             if (visual == null) return;
