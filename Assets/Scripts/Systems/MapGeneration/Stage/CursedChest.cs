@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using IBlameYou.Core;
 using UnityEngine;
 
@@ -25,6 +26,9 @@ namespace IBlameYou.Systems
         private bool swarm;
         private float awakenedAt;
         private int lastCount = -1;
+        private Collider2D trigger;
+        private bool recheckOverlap;
+        private static readonly List<Collider2D> OverlapBuffer = new List<Collider2D>(8);
 
         // 깨어난 정예(또는 쫄몹 무리)를 지켜본다: 저주가 풀리기 전에 모두 사라지면(방을 떠나 치워짐 등) 상자가 다시 잠들어 닿으면 다시 깨어난다.
         public void Watch(params HealthSystem[] enemies)
@@ -36,6 +40,7 @@ namespace IBlameYou.Systems
         // 깨운 뒤 적을 하나도 못 불렀으면 다시 잠든다 (깨어난 채 굳어 방 이벤트·유물이 영영 막히던 것)
         public void Rest()
         {
+            recheckOverlap = false;
             watching = false;
             awake = false;
         }
@@ -62,6 +67,7 @@ namespace IBlameYou.Systems
 
             var chest = go.AddComponent<CursedChest>();
             chest.onAwaken = onAwaken;
+            chest.trigger = trigger;
             chest.swarm = swarm;
             var v = EffectLibrary.CreateVisual(go.transform, "Chest", TrapCommon.Frames("RelicChest"), 8f, true, CurseColor, 0.8f, 3);
             v.transform.localPosition = new Vector3(0f, VisualHeight, 0f);
@@ -74,11 +80,16 @@ namespace IBlameYou.Systems
 
         private void OnTriggerEnter2D(Collider2D other)
         {
-            if (awake || RunStats.Ended) return;
+            TryAwaken(other);
+        }
+
+        private bool TryAwaken(Collider2D other)
+        {
+            if (awake || RunStats.Ended) return false;
             var player = TrapCommon.PlayerFrom(other);
-            if (player == null) return;
+            if (player == null) return false;
             var health = player.GetComponent<HealthSystem>();
-            if (health != null && health.IsDead) return; // 쓰러진 몸이 닿아도 깨우지 않는다 (다른 보상들과 같음)
+            if (health != null && health.IsDead) return false; // 쓰러진 몸이 닿아도 깨우지 않는다 (다른 보상들과 같음)
             awake = true;
             awakenedAt = Time.time;
             lastCount = -1;
@@ -88,6 +99,23 @@ namespace IBlameYou.Systems
             StageEvents.PostNotice(swarm ? "저주받은 상자! 몰려든 무리를 모두 쓰러뜨려라!" : "저주받은 상자! 정예를 쓰러뜨려라!");
             EffectLibrary.PlayOneShot(transform.position + Vector3.up * VisualHeight, EffectLibrary.TeleportFrames, 20f, new Color(CurseColor.r, CurseColor.g, CurseColor.b, 0.8f), 1.4f);
             onAwaken?.Invoke();
+            return true;
+        }
+
+        // 지키던 적이 모두 사라져 다시 잠든 순간 플레이어가 이미 상자 위에 서 있으면 Enter가 다시 오지 않아 비켜섰다 와야 깨어났다.
+        // 그때 한 번만 겹침을 다시 본다 (Rest — 적을 못 불러 잠든 경우 — 는 다시 보지 않는다: 매 프레임 깨웠다 잠드는 반복을 막는다)
+        private void RecheckOverlap()
+        {
+            recheckOverlap = false;
+            if (trigger == null || !trigger.enabled) return;
+            var filter = new ContactFilter2D();
+            filter.useTriggers = true;
+            OverlapBuffer.Clear();
+            var bounds = trigger.bounds;
+            Physics2D.OverlapBox(bounds.center, bounds.size, 0f, filter, OverlapBuffer);
+            for (int i = 0; i < OverlapBuffer.Count; i++)
+                if (TryAwaken(OverlapBuffer[i])) break;
+            OverlapBuffer.Clear();
         }
 
         private void Update()
@@ -96,7 +124,9 @@ namespace IBlameYou.Systems
             {
                 watching = false;
                 awake = false;
+                recheckOverlap = true;
             }
+            else if (recheckOverlap && !awake) RecheckOverlap();
             if (visual == null) return;
             if (awake) ShowQuickCountdown();
             if (shakeLeft > 0f)
