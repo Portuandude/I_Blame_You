@@ -4,14 +4,14 @@ using System.Text;
 namespace IBlameYou.Player
 {
     // P1(플레이어 A, 키보드) 동작. 순서는 저장 문자열 순서이므로 바꾸지 않는다 (새 동작은 끝에 더하고 버전을 올린다).
-    public enum P1Action { Left, Right, Up, Down, Jump, Run, Dash, Teleport }
+    public enum P1Action { Left, Right, Up, Down, Jump, Run, Dash, Teleport, Melee } // Melee: 2026-12-02 아루 근접 베기 (한 키보드일 때. 온라인은 호스트 좌클릭도)
 
     // P1 조작 키 바꾸기 규칙 (순수 C#, EditMode 테스트 대상). 스팀 출시 준비 (2026-11-23 자동 개발).
     // 키는 UnityEngine.KeyCode의 정수 값으로 다룬다 (이 어셈블리는 UnityEngine을 모른다. 값 일치는 Unity 쪽 KeyBindings가 쓴다).
     // 동작마다 칸 두 개: 기본값은 지금과 똑같다 — 달리기는 왼·오른 Shift, 순간이동은 Enter·키패드 Enter. 0 = 비어 있음.
     public static class KeyBindingRules
     {
-        public const int ActionCount = 8;
+        public const int ActionCount = 9;
         public const int Slots = 2;
         public const int None = 0;
         public const string Version = "v1";
@@ -20,7 +20,7 @@ namespace IBlameYou.Player
         public const int Backspace = 8, Tab = 9, Return = 13, Escape = 27, Space = 32;
         public const int Alpha0 = 48, Alpha9 = 57;
         public const int BackQuote = 96;
-        public const int A = 97, C = 99, D = 100, M = 109, R = 114, S = 115, W = 119, Z = 122;
+        public const int A = 97, C = 99, D = 100, F = 102, M = 109, R = 114, S = 115, W = 119, Z = 122;
         public const int Keypad0 = 256, Keypad9 = 265, KeypadEnter = 271;
         public const int UpArrow = 273, DownArrow = 274, RightArrow = 275, LeftArrow = 276;
         public const int F1 = 282, F15 = 296;
@@ -40,6 +40,7 @@ namespace IBlameYou.Player
             Put(b, P1Action.Run, LeftShift, RightShift);
             Put(b, P1Action.Dash, LeftControl);
             Put(b, P1Action.Teleport, Return, KeypadEnter);
+            Put(b, P1Action.Melee, F);
             return b;
         }
 
@@ -160,6 +161,11 @@ namespace IBlameYou.Player
 
             int colon = text.IndexOf(':');
             string[] parts = colon > 0 && text.Substring(0, colon) == Version ? text.Substring(colon + 1).Split(';') : null;
+            if (parts != null && parts.Length == ActionCount - 1) // 근접 베기(2026-12-02)가 생기기 전 저장: 앞 8개는 그대로, 근접 베기만 기본 키
+            {
+                System.Array.Resize(ref parts, ActionCount);
+                parts[ActionCount - 1] = defaults[ActionCount - 1, 0] + "," + defaults[ActionCount - 1, 1];
+            }
             if (parts == null || parts.Length != ActionCount) { repaired = true; return defaults; }
 
             var b = new int[ActionCount, Slots];
@@ -260,6 +266,7 @@ namespace IBlameYou.Player
                 case P1Action.Run: return "달리기";
                 case P1Action.Dash: return "대쉬";
                 case P1Action.Teleport: return "순간이동";
+                case P1Action.Melee: return "근접 베기";
             }
             return action.ToString();
         }
