@@ -75,6 +75,7 @@ namespace IBlameYou.Player
             if (control.ChantActive) return ControlKind.Circle;
             if (RoleInput.Dial.IsOpen || P2Input.GetMouseButton(1) || P2Input.mouseScrollDelta.y != 0f) return ControlKind.Pattern;
             if (AnyTopRowDown()) return ControlKind.Pattern;
+            if (RoleInput.PatternKeyDown(out _)) return ControlKind.Meditation; // 마법 패턴이 닫힌 채 치는 W/A/S/D = 명상
             if (P2Input.GetMouseButton(0)) return ControlKind.BasicAttack;
             if (moved) return ControlKind.Aim;
             return null;

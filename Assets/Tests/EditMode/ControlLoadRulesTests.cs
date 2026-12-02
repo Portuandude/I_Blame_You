@@ -103,14 +103,17 @@ namespace IBlameYou.Tests
         }
 
         [Test]
-        public void Sim_DecidedWithLeap_LiftsBelleToAboutTarget() // 제안: 벨 마력 도약을 더하면 벨이 목표(90%) 근처까지 오른다 (어림이라 ±2%)
+        public void Sim_DecidedWithMeditation_AboutTarget() // 2026-12-02 결정: 벨 명상을 더하면 벨이 목표(90%) 근처 (어림이라 ±2%)
         {
             var baseRun = ControlLoadSim.Run(ControlLoadSim.DecidedScheme());
-            var leapRun = ControlLoadSim.Run(ControlLoadSim.WithBelleLeap(ControlLoadSim.DecidedScheme()));
-            Assert.Greater(leapRun.Ratio(1), baseRun.Ratio(1) + 0.05f);
-            Assert.GreaterOrEqual(leapRun.Ratio(1), ControlLoadRules.TargetMin - 0.02f);
-            Assert.LessOrEqual(leapRun.Ratio(1), ControlLoadRules.TargetMax);
-            Assert.LessOrEqual(leapRun.Players[1].Monotony(out _), ControlLoadRules.MonotonyMax);
+            var r = ControlLoadSim.Run(ControlLoadSim.WithMeditation(ControlLoadSim.DecidedScheme()));
+            Assert.Greater(r.Ratio(1), baseRun.Ratio(1) + 0.05f);
+            for (int p = 0; p < 2; p++)
+            {
+                Assert.GreaterOrEqual(r.Ratio(p), ControlLoadRules.TargetMin - 0.02f, $"P{p + 1}");
+                Assert.LessOrEqual(r.Ratio(p), ControlLoadRules.TargetMax, $"P{p + 1}");
+                Assert.LessOrEqual(r.Players[p].Monotony(out _), ControlLoadRules.MonotonyMax, $"P{p + 1}");
+            }
         }
 
         [Test]

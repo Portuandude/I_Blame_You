@@ -8,7 +8,7 @@ namespace IBlameYou.Player
     //
     // 조작 중 = 마지막 입력에서 GraceSeconds 안. 사람은 0.3~0.6초마다 키를 누르거나 마우스를 움직이며, 그 사이 짧은 틈은 "보고 있다"로 친다.
     // 한 가지 쏠림 = 조작 중인 시간 가운데 가장 많이 한 한 가지(이동·전투·마법진 …)의 몫. 높을수록 단조롭고 피로하다.
-    public enum ControlKind { Move = 0, Jump, Dash, Teleport, Melee, Aim, BasicAttack, Pattern, Circle, Leap, Interact }
+    public enum ControlKind { Move = 0, Jump, Dash, Teleport, Melee, Aim, BasicAttack, Pattern, Circle, Meditation, Interact }
 
     public static class ControlLoadRules
     {
@@ -43,7 +43,7 @@ namespace IBlameYou.Player
                 case ControlKind.BasicAttack: return "마력탄";
                 case ControlKind.Pattern: return "마법 고르기·패턴";
                 case ControlKind.Circle: return "마법진";
-                case ControlKind.Leap: return "마력 도약";
+                case ControlKind.Meditation: return "명상";
                 case ControlKind.Interact: return "상호작용";
                 default: return "?";
             }
@@ -231,10 +231,11 @@ namespace IBlameYou.Player
             new ControlAction(1, ControlKind.Circle,      2.50f, 0.0f, 0.08f, 0.03f),
         };
 
-        // 제안 (결정 대기): 벨 Space = 마력 도약 (아루가 공중에 있을 때 한 번 더 띄움). 이동 구간에 벨이 할 일.
-        public static List<ControlAction> WithBelleLeap(List<ControlAction> scheme)
+        // 2026-12-02 사람 결정: 벨 명상 — 마법을 쓰지 않을 때 고정 패턴 W→D→S→A 한 바퀴마다 마나 +1 (이단 점프 대신).
+        // 한 바퀴 약 0.8초(가정). 이동 구간에 주로 하고, 전투 중에는 마나가 모자랄 때 가끔.
+        public static List<ControlAction> WithMeditation(List<ControlAction> scheme)
         {
-            scheme.Add(new ControlAction(1, ControlKind.Leap, 0.20f, 0.70f, 0.30f, 0.50f));
+            scheme.Add(new ControlAction(1, ControlKind.Meditation, 0.80f, 0.60f, 0.10f, 0.35f));
             return scheme;
         }
     }
