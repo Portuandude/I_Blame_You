@@ -157,7 +157,7 @@ namespace IBlameYou.Player
         public static Result Run(IList<ControlAction> scheme, int loops = 20, int seed = 12345)
         {
             const float dt = 1f / 60f;
-            var rng = new Random(seed);
+            uint state = (uint)seed * 2654435761u + 1u; // 플랫폼마다 System.Random이 달라 직접 (xorshift) — Unity와 로컬 mono 결과가 같게
             var result = new Result();
             var holdLeft = new float[scheme.Count];
             for (int l = 0; l < loops; l++)
@@ -174,7 +174,7 @@ namespace IBlameYou.Player
                         {
                             var a = scheme[i];
                             if (holdLeft[i] > 0f) holdLeft[i] -= dt;
-                            else if (rng.NextDouble() < a.RatePerSecond[(int)phase] * dt) holdLeft[i] = a.HoldSeconds;
+                            else if (Next01(ref state) < a.RatePerSecond[(int)phase] * dt) holdLeft[i] = a.HoldSeconds;
                             if (holdLeft[i] <= 0f) continue;
                             float elapsed = a.HoldSeconds - holdLeft[i];
                             if (elapsed < newest[a.Player])
@@ -189,6 +189,14 @@ namespace IBlameYou.Player
                 }
             }
             return result;
+        }
+
+        private static double Next01(ref uint s)
+        {
+            s ^= s << 13;
+            s ^= s >> 17;
+            s ^= s << 5;
+            return s / 4294967296.0;
         }
 
         // ---- 분담안 (가정 수치) ----
