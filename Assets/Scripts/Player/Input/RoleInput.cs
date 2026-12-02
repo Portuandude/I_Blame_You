@@ -119,11 +119,6 @@ namespace IBlameYou.Player
         public static bool MouseDashDown(PlayerControlState state) =>
             !ABlocked(state) && !state.MovementFrozen && AruMouse && Input.GetMouseButtonDown(1);
 
-        // 벨 마력 도약 (결정 대기 제안): 온라인 친구 Space, 한 키보드면 오른쪽 Ctrl (Space는 아루 점프라)
-        public static bool LeapDown(PlayerControlState state) =>
-            !BBlocked && !state.Locked && (P2Input.Remote ? P2Input.GetKeyDown(KeyCode.Space)
-                : Input.GetKeyDown(KeyCode.RightControl) && !KeyBindings.Uses(KeyCode.RightControl));
-
         // 아루 마우스가 가리키는 월드 자리 (아루 마우스가 없으면 fallback)
         public static Vector2 AruMouseWorld(Vector2 fallback)
         {

@@ -73,9 +73,6 @@ namespace IBlameYou.Player
         private float stepTimer = FirstStepDelay;
         private bool isRunning;
         private bool jumpQueued;
-        private bool leapQueued; // 벨 마력 도약 (다음 물리 프레임에 위로)
-        private bool leapUsed;   // 이번 공중에서 이미 썼는지
-        private ManaSystem mana;
         private float lastGroundedTime = float.NegativeInfinity;  // 마지막으로 땅에 서 있던 시각 (코요테 타임)
         private float jumpPressedTime = float.NegativeInfinity;   // 마지막으로 점프 키를 누른 시각 (입력 버퍼)
         private float jumpLockUntil;     // 점프 직후 발밑 확인이 아직 땅에 걸려 있어도 다시 점프·코요테로 보지 않는 시각
@@ -149,7 +146,6 @@ namespace IBlameYou.Player
         {
             rb = GetComponent<Rigidbody2D>();
             stamina = GetComponent<StaminaSystem>();
-            mana = GetComponent<ManaSystem>();
             health = GetComponent<HealthSystem>();
             hitStun = GetComponent<HitStun>();
             if (hitStun == null) hitStun = gameObject.AddComponent<HitStun>(); // 프리팹을 재생성하기 전의 구버전 대비
@@ -213,17 +209,6 @@ namespace IBlameYou.Player
 
             // 마력 안개(스위치 발판 낭떠러지) 안이나, 공중에서 안개 가까이에서는 대시를 시작하지 못한다 (기력도 쓰지 않음).
             // 같은 프레임에 순간이동도 눌렀으면 순간이동만 (두 컴포넌트의 Update 순서에 따라 둘 다 나가 마나·기력을 함께 쓰고 무적이 겹치던 것), 쓰러진 프레임에도 안 나간다 (버그 점검 2026-11-29)
-            // 벨 마력 도약: 아루가 공중에 있을 때 한 번 더 (AruActionRules.CanLeap, 마나는 벨 몫)
-            if (isGrounded) leapUsed = false;
-            if (RoleInput.LeapDown(control) && !stunned && !health.IsDead && !control.MovementFrozen
-                && AruActionRules.CanLeap(isGrounded, Time.time - lastGroundedTime <= coyoteTime, leapUsed, isDashing)
-                && !BlinkWard.Blocks(rb.position, false) && mana != null && mana.TryConsume(AruActionRules.LeapMana, ManaUser.PlayerB))
-            {
-                leapUsed = true;
-                leapQueued = true;
-                jumpQueued = false;
-            }
-
             bool mouseDash = RoleInput.MouseDashDown(control); // 온라인: 호스트 우클릭 = 아루 마우스 쪽 대시 (2026-12-02)
             if ((RoleInput.DashDown(control) || mouseDash) && !RoleInput.TeleportDown(control) && !health.IsDead && !isDashing && !stunned && !BlinkWard.Blocks(rb.position, IsGroundedStable) && stamina.TryConsume(dashStaminaCost))
             {
@@ -240,7 +225,6 @@ namespace IBlameYou.Player
             wasGrounded = true;
             lastGroundedTime = float.NegativeInfinity; // 옮긴 자리(공중일 수 있음)에서 예전 땅 기준 코요테 점프가 나오지 않게
             jumpQueued = false; // 같은 프레임에 땅에서 받아 둔 점프가 옮긴 자리(공중)에서 터지던 것 (버그 점검 2026-11-25)
-            leapQueued = false;
             jumpPressedTime = float.NegativeInfinity;
             jumpCutArmed = false;
             jumpCutRequested = false;
@@ -309,7 +293,6 @@ namespace IBlameYou.Player
             rb.gravityScale = 0f;
             health.Invulnerable = true;
             jumpQueued = false; // 같은 프레임에 누른 점프가 대쉬가 끝난 뒤 공중에서 터지지 않게
-            leapQueued = false;
             jumpPressedTime = float.NegativeInfinity;
             lastGroundedTime = float.NegativeInfinity; // 대시로 발판을 벗어난 뒤 코요테 점프로 거리를 늘리지 못하게
             jumpCutArmed = false;
@@ -364,7 +347,6 @@ namespace IBlameYou.Player
             {
                 isRunning = false;
                 jumpQueued = false;
-                leapQueued = false;
                 jumpCutArmed = false;
                 jumpCutRequested = false;
                 rb.linearVelocity = new Vector2(carryX, rb.linearVelocity.y);
@@ -378,15 +360,6 @@ namespace IBlameYou.Player
                 jumpCutArmed = true;
                 jumpCutRequested = false;
                 GameAudio.PlaySfx("Jump", 0.6f);
-            }
-            else if (leapQueued)
-            {
-                leapQueued = false;
-                rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce * JumpMultiplier * AruActionRules.LeapRatio);
-                jumpCutArmed = false; // 도약은 키를 떼도 잘리지 않는다 (벨 키라서)
-                jumpCutRequested = false;
-                GameAudio.PlaySfx("Jump", 0.5f);
-                EffectLibrary.PlayCast(Element.Wind, transform.position + new Vector3(0f, -0.4f, 0f), false, 0.7f);
             }
             else if (jumpCutArmed)
             {
