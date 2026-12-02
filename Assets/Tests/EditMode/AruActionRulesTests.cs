@@ -55,5 +55,16 @@ namespace IBlameYou.Tests
             Assert.AreEqual(-1f, x);
             Assert.AreEqual(0f, y);
         }
+
+        [Test]
+        public void Leap_OnlyAirborneOncePastCoyote()
+        {
+            Assert.IsTrue(AruActionRules.CanLeap(false, false, false, false));
+            Assert.IsFalse(AruActionRules.CanLeap(true, false, false, false));  // 땅
+            Assert.IsFalse(AruActionRules.CanLeap(false, true, false, false));  // 코요테 중 (아루 점프가 먼저)
+            Assert.IsFalse(AruActionRules.CanLeap(false, false, true, false));  // 이미 씀
+            Assert.IsFalse(AruActionRules.CanLeap(false, false, false, true));  // 대쉬 중
+            Assert.Less(AruActionRules.LeapRatio, 1f);
+        }
     }
 }

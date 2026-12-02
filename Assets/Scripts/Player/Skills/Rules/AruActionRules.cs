@@ -18,6 +18,14 @@ namespace IBlameYou.Player
         // 맞힌 적 수와 상관없이 휘두르기 한 번에 한 번만 마나를 준다
         public static float ManaFor(int enemiesHit) => enemiesHit > 0 ? MeleeManaGain : 0f;
 
+        // ---- 벨 마력 도약 (2026-12-02 제안, 결정 대기 — 이동 구간에 벨이 할 일) ----
+        // 아루가 공중에 있을 때(코요테 시간이 지난 뒤) 벨이 한 번 더 띄운다. 땅에 닿으면 다시 쓸 수 있다.
+        // 높이는 보통 점프의 LeapRatio배 속도, 마나 LeapMana. 마력 안개(BlinkWard) 근처에서는 안 된다 (퍼즐 선반을 건너뛰지 못하게).
+        public const float LeapRatio = 0.75f;
+        public const float LeapMana = 5f;
+
+        public static bool CanLeap(bool grounded, bool coyote, bool used, bool dashing) => !grounded && !coyote && !used && !dashing;
+
         // ---- 마우스 대시 ----
         // 던그리드처럼 마우스 쪽으로 대시하되, 위·아래로는 MaxDashAngle도까지만 기운다 (방·퍼즐의 높이 검증이 가로 대시 기준이라 벽 오르기 수단이 되지 않게).
         public const float MaxDashAngle = 30f;
