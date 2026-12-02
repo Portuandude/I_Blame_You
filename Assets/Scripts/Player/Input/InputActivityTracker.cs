@@ -16,6 +16,7 @@ namespace IBlameYou.Player
         private const float AimPixels = 3f; // 이만큼 이상 움직여야 조준으로 친다 (손 떨림·친구 화면 비율 반올림 무시)
 
         private PlayerControlState control;
+        private SpellCaster caster;
         private Vector3 lastMouse;
         private bool hasMouse;
         private Vector3 lastHostMouse; // 온라인에서 호스트 마우스 = 아루 마우스
@@ -69,9 +70,11 @@ namespace IBlameYou.Player
             lastMouse = mouse;
             hasMouse = true;
 
-            if (control.ChantActive) return ControlKind.Circle; // 패턴·마법진을 보는 동안은 손을 멈춰도 마법 입력 중
-            if (RoleInput.Dial.IsOpen || P2Input.GetMouseButton(1) || P2Input.mouseScrollDelta.y != 0f) return ControlKind.QuickSpell;
-            if (AnyTopRowDown()) return ControlKind.QuickSpell;
+            if (caster == null) caster = GetComponent<SpellCaster>();
+            if (caster != null && caster.PatternOpen) return ControlKind.Pattern; // 패턴·마법진을 보는 동안은 손을 멈춰도 마법 입력 중
+            if (control.ChantActive) return ControlKind.Circle;
+            if (RoleInput.Dial.IsOpen || P2Input.GetMouseButton(1) || P2Input.mouseScrollDelta.y != 0f) return ControlKind.Pattern;
+            if (AnyTopRowDown()) return ControlKind.Pattern;
             if (P2Input.GetMouseButton(0)) return ControlKind.BasicAttack;
             if (moved) return ControlKind.Aim;
             return null;

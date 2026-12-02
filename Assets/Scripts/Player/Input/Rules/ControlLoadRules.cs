@@ -8,7 +8,7 @@ namespace IBlameYou.Player
     //
     // 조작 중 = 마지막 입력에서 GraceSeconds 안. 사람은 0.3~0.6초마다 키를 누르거나 마우스를 움직이며, 그 사이 짧은 틈은 "보고 있다"로 친다.
     // 한 가지 쏠림 = 조작 중인 시간 가운데 가장 많이 한 한 가지(이동·전투·마법진 …)의 몫. 높을수록 단조롭고 피로하다.
-    public enum ControlKind { Move = 0, Jump, Dash, Teleport, Melee, Aim, BasicAttack, QuickSpell, Circle, Leap, Interact }
+    public enum ControlKind { Move = 0, Jump, Dash, Teleport, Melee, Aim, BasicAttack, Pattern, Circle, Leap, Interact }
 
     public static class ControlLoadRules
     {
@@ -41,7 +41,7 @@ namespace IBlameYou.Player
                 case ControlKind.Melee: return "근접 베기";
                 case ControlKind.Aim: return "조준";
                 case ControlKind.BasicAttack: return "마력탄";
-                case ControlKind.QuickSpell: return "빠른 마법";
+                case ControlKind.Pattern: return "마법 고르기·패턴";
                 case ControlKind.Circle: return "마법진";
                 case ControlKind.Leap: return "마력 도약";
                 case ControlKind.Interact: return "상호작용";
@@ -206,21 +206,28 @@ namespace IBlameYou.Player
             new ControlAction(1, ControlKind.Circle,      2.50f, 0.0f, 0.15f, 0.05f),
         };
 
-        // 추천안 (양손 분담·역할 고정): 아루는 마우스로 대시·근접 베기·순간이동 방향, 벨은 왼손 빠른 마법 4칸·마력 도약(2단 점프)과 대마법만 마법진.
-        public static List<ControlAction> SplitHandsScheme() => new List<ControlAction>
+        // 2026-12-02 사람 결정: 아루 = 이동 + 근접 베기 + 마우스 대시(온라인 호스트 마우스),
+        // 벨 = 마우스 조준·마력탄 + 마법마다 W/A/S/D 패턴(기본·중급 4, 대마법 8, 극대마법 12) → 중급부터 한붓그리기.
+        // 패턴 한 번 = 고르기 + 4~8키 약 1.8초(가정), 마법진 = 약 2.5초. 극대마법은 아직 마법이 없어 뺐다.
+        public static List<ControlAction> DecidedScheme() => new List<ControlAction>
         {
             new ControlAction(0, ControlKind.Move,        0.45f, 1.8f, 1.6f, 0.8f),
             new ControlAction(0, ControlKind.Jump,        0.25f, 0.9f, 0.5f, 0.4f),
             new ControlAction(0, ControlKind.Dash,        0.20f, 0.15f, 0.35f, 0.0f),
             new ControlAction(0, ControlKind.Teleport,    0.30f, 0.12f, 0.08f, 0.20f),
             new ControlAction(0, ControlKind.Melee,       0.25f, 0.05f, 1.1f, 0.05f),
-            new ControlAction(0, ControlKind.Interact,    0.20f, 0.10f, 0.05f, 0.35f),
-            new ControlAction(1, ControlKind.Aim,         0.35f, 0.45f, 1.4f, 0.45f),
-            new ControlAction(1, ControlKind.BasicAttack, 0.15f, 0.30f, 1.0f, 0.10f), // 이동 중에도 앞쪽 적·상자를 미리 쏨
-            new ControlAction(1, ControlKind.QuickSpell,  0.20f, 0.05f, 0.45f, 0.10f),
-            new ControlAction(1, ControlKind.Leap,        0.20f, 0.70f, 0.30f, 0.50f), // 아루가 뛰어오를 때마다 벨이 한 번 더 띄움
-            new ControlAction(1, ControlKind.Interact,    0.40f, 0.35f, 0.10f, 0.50f), // 마력 손: 커서 쪽 동전·구슬 끌어오기, 퍼즐 상자·레버
-            new ControlAction(1, ControlKind.Circle,      2.50f, 0.0f, 0.04f, 0.02f), // 대마법 게이지가 찼을 때만
+            new ControlAction(0, ControlKind.Aim,         0.30f, 0.20f, 0.8f, 0.10f), // 대시·베기 방향을 마우스로
+            new ControlAction(1, ControlKind.Aim,         0.35f, 0.30f, 1.4f, 0.35f),
+            new ControlAction(1, ControlKind.BasicAttack, 0.15f, 0.15f, 1.0f, 0.10f),
+            new ControlAction(1, ControlKind.Pattern,     1.80f, 0.05f, 0.25f, 0.15f),
+            new ControlAction(1, ControlKind.Circle,      2.50f, 0.0f, 0.08f, 0.03f),
         };
+
+        // 제안 (결정 대기): 벨 Space = 마력 도약 (아루가 공중에 있을 때 한 번 더 띄움). 이동 구간에 벨이 할 일.
+        public static List<ControlAction> WithBelleLeap(List<ControlAction> scheme)
+        {
+            scheme.Add(new ControlAction(1, ControlKind.Leap, 0.20f, 0.70f, 0.30f, 0.50f));
+            return scheme;
+        }
     }
 }

@@ -62,8 +62,8 @@ namespace IBlameYou.Tests
         [Test]
         public void Sim_SameSeed_SameResult()
         {
-            var a = ControlLoadSim.Run(ControlLoadSim.SplitHandsScheme(), 3, 7);
-            var b = ControlLoadSim.Run(ControlLoadSim.SplitHandsScheme(), 3, 7);
+            var a = ControlLoadSim.Run(ControlLoadSim.DecidedScheme(), 3, 7);
+            var b = ControlLoadSim.Run(ControlLoadSim.DecidedScheme(), 3, 7);
             Assert.AreEqual(a.Ratio(0), b.Ratio(0), 1e-6);
             Assert.AreEqual(a.Ratio(1), b.Ratio(1), 1e-6);
         }
@@ -84,29 +84,41 @@ namespace IBlameYou.Tests
         }
 
         [Test]
-        public void Sim_SplitHands_BothInTarget()
+        public void Sim_Decided_AruInTargetAndNotOnlyMoving() // 2026-12-02 결정: 아루 이동 + 근접 베기 + 마우스 대시
         {
-            var r = ControlLoadSim.Run(ControlLoadSim.SplitHandsScheme());
+            var m = ControlLoadSim.Run(ControlLoadSim.DecidedScheme()).Players[0];
+            Assert.GreaterOrEqual(m.Ratio, ControlLoadRules.TargetMin);
+            Assert.LessOrEqual(m.Ratio, ControlLoadRules.TargetMax);
+            Assert.LessOrEqual(m.Monotony(out _), ControlLoadRules.MonotonyMax);
+            Assert.Greater(m.KindTime(ControlKind.Melee) / m.Busy, 0.1);
+        }
+
+        [Test]
+        public void Sim_Decided_BelleBetterThanBeforeButIdleWhileTraversing() // 벨은 패턴으로 나아졌지만 이동 구간에 할 일이 적다 (어림 약 82%)
+        {
+            float before = ControlLoadSim.Run(ControlLoadSim.CurrentScheme()).Ratio(1);
+            float now = ControlLoadSim.Run(ControlLoadSim.DecidedScheme()).Ratio(1);
+            Assert.Greater(now, before + 0.03f);
+            Assert.Less(now, ControlLoadRules.TargetMin);
+        }
+
+        [Test]
+        public void Sim_DecidedWithLeap_BothInTarget() // 제안: 벨 마력 도약을 더하면 둘 다 목표 안
+        {
+            var r = ControlLoadSim.Run(ControlLoadSim.WithBelleLeap(ControlLoadSim.DecidedScheme()));
             for (int p = 0; p < 2; p++)
             {
                 Assert.GreaterOrEqual(r.Ratio(p), ControlLoadRules.TargetMin, $"P{p + 1}");
-                Assert.LessOrEqual(r.Ratio(p), ControlLoadRules.TargetMax, $"P{p + 1} (쉴 틈이 전혀 없으면 피로)");
+                Assert.LessOrEqual(r.Ratio(p), ControlLoadRules.TargetMax, $"P{p + 1}");
+                Assert.LessOrEqual(r.Players[p].Monotony(out _), ControlLoadRules.MonotonyMax, $"P{p + 1}");
             }
         }
 
         [Test]
-        public void Sim_SplitHands_NoSingleKindDominates()
+        public void Sim_Decided_CircleIsOccasional() // 벨이 게임 내내 마법진만 그리지 않게
         {
-            var r = ControlLoadSim.Run(ControlLoadSim.SplitHandsScheme());
-            for (int p = 0; p < 2; p++)
-                Assert.LessOrEqual(r.Players[p].Monotony(out _), ControlLoadRules.MonotonyMax, $"P{p + 1}");
-        }
-
-        [Test]
-        public void Sim_SplitHands_CircleIsOccasional() // 벨이 게임 내내 마법진만 그리지 않게
-        {
-            var m = ControlLoadSim.Run(ControlLoadSim.SplitHandsScheme()).Players[1];
-            Assert.Less(m.KindTime(ControlKind.Circle) / m.Busy, 0.10);
+            var m = ControlLoadSim.Run(ControlLoadSim.DecidedScheme()).Players[1];
+            Assert.Less(m.KindTime(ControlKind.Circle) / m.Busy, 0.15);
         }
 
         [Test]
