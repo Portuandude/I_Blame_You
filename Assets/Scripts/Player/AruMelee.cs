@@ -18,7 +18,7 @@ namespace IBlameYou.Player
         private ManaSystem mana;
         private HitStun hitStun;
         private float lastSwing = -10f;
-        private readonly Collider2D[] overlaps = new Collider2D[24];
+        private readonly List<Collider2D> overlaps = new List<Collider2D>(24);
         private readonly HashSet<HealthSystem> struck = new HashSet<HealthSystem>();
 
         public event System.Action<int> Swung; // 맞힌 적 수 (조작 비율 측정 등)
@@ -56,8 +56,8 @@ namespace IBlameYou.Player
             transform.localScale = new Vector3(facing, 1f, 1f); // 공격 동작(PlayerCombat)은 벨 평타 간격을 잡아 먹으므로 쓰지 않고 몸만 돌린다
 
             struck.Clear();
-            int count = Physics2D.OverlapCircleNonAlloc(center, AruActionRules.MeleeRadius, overlaps);
-            for (int i = 0; i < count; i++)
+            OverlapQuery.Circle(center, AruActionRules.MeleeRadius, overlaps); // 프로젝트 공용 조회 (NonAlloc은 Unity 6에서 사라지는 중)
+            for (int i = 0; i < overlaps.Count; i++)
             {
                 var target = overlaps[i].GetComponentInParent<HealthSystem>();
                 if (target == null || target == health || target.IsDead || !struck.Add(target)) continue;
