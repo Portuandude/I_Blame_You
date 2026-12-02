@@ -172,6 +172,8 @@ namespace IBlameYou.Core
             player = movement.gameObject;
             if (player.GetComponent<FallRecovery>() == null) player.AddComponent<FallRecovery>(); // 프리팹을 다시 굽기 전 대비
             if (player.GetComponent<PlayerProgression>() == null) player.AddComponent<PlayerProgression>();
+            if (player.GetComponent<InputActivityTracker>() == null) player.AddComponent<InputActivityTracker>(); // 조작 비율 (결과 창)
+            if (resume == null) InputActivityTracker.ResetAll(); // 새 판만 처음부터, 쉼터 뒤 다음 스테이지는 이어서 센다
             ApplyLearnedSpells(featureTest);
             if (!featureTest) ApplyTowerBonuses(); // 수정 탑 영구 능력치 (기능 테스트 제외). 이어하기 체력 복원보다 먼저
             if (resume != null) RestorePlayer(resume, start); // HUD를 붙이기 전에 (특성 다시 찍기가 HUD 알림으로 쏟아지지 않게)
