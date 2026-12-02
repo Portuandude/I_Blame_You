@@ -164,7 +164,7 @@ namespace IBlameYou.Enemies
         {
             if (aimLine == null) return;
             Vector2 origin = SafeArrowOrigin();
-            Vector2 aimAt = target != null ? (Vector2)target.position : origin + Vector2.right * facing;
+            Vector2 aimAt = target != null ? TargetCenter(target) : origin + Vector2.right * facing;
             float progress = 1f - Mathf.Clamp01(phaseTimeRemaining / DrawTime);
             aimLine.Aim(origin, aimAt, shootRange * 1.6f, obstacleLayer, progress);
         }
@@ -175,6 +175,13 @@ namespace IBlameYou.Enemies
             aimLine = null;
         }
 
+        // 화살은 플레이어 몸 가운데를 노린다 (예전 피벗 = 발끝을 노려 먼 거리에서 바닥에 먼저 박히거나 점프에 쉽게 빗나갔다, 2026-12-02)
+        private static Vector2 TargetCenter(Transform target)
+        {
+            var body = target.GetComponent<Collider2D>();
+            return body != null ? (Vector2)body.bounds.center : (Vector2)target.position + Vector2.up * 0.6f;
+        }
+
         private Vector2 ArrowOrigin() => (Vector2)transform.position + new Vector2(facing * 0.4f, arrowHeight);
 
         // 몸(활 높이)에서 대상까지 벽이 없는지. 벽 너머로는 시위를 당기지 않는다 (버그 점검 2026-11-24)
@@ -182,8 +189,8 @@ namespace IBlameYou.Enemies
         {
             if (target == null) return false;
             Vector2 eye = (Vector2)transform.position + Vector2.up * arrowHeight;
-            Vector2 goal = (Vector2)target.position + Vector2.up * 0.6f;
-            return !Physics2D.Linecast(eye, goal, obstacleLayer);
+            Vector2 goal = TargetCenter(target);
+            return SolidCast.Linecast(eye, goal, obstacleLayer).collider == null; // 발판은 화살이 지나가므로 시야를 가리지 않는다 (선반 위 궁수가 아래를 쏨)
         }
 
         // 벽에 바짝 붙어 있으면 화살 시작점이 벽 너머가 되지 않게 몸 쪽으로 당긴다
@@ -191,14 +198,14 @@ namespace IBlameYou.Enemies
         {
             Vector2 origin = ArrowOrigin();
             Vector2 eye = (Vector2)transform.position + Vector2.up * arrowHeight;
-            var hit = Physics2D.Linecast(eye, origin, obstacleLayer);
+            var hit = SolidCast.Linecast(eye, origin, obstacleLayer);
             return hit.collider != null ? hit.point + hit.normal * 0.05f : origin;
         }
 
         private void Release(Transform target)
         {
             Vector2 origin = SafeArrowOrigin();
-            Vector2 aimAt = target != null ? (Vector2)target.position : origin + Vector2.right * facing;
+            Vector2 aimAt = target != null ? TargetCenter(target) : origin + Vector2.right * facing;
             var direction = aimAt - origin;
             if (direction.sqrMagnitude < 0.01f) direction = Vector2.right * facing;
 

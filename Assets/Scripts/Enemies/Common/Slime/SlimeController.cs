@@ -56,6 +56,7 @@ namespace IBlameYou.Enemies
         [SerializeField] private LayerMask obstacleLayer;
 
         private const float ArrivalTolerance = 0.2f;
+        private const float MaxLeapHeightGap = 1.5f; // 고블린 휘두르기와 같은 높이 기준
 
         private readonly HashSet<HealthSystem> attackedThisLeap = new HashSet<HealthSystem>();
         private readonly List<Collider2D> leapOverlaps = new List<Collider2D>(); // 도약 중 물리 프레임마다 겹침 조회 (새 배열 대신)
@@ -147,12 +148,9 @@ namespace IBlameYou.Enemies
 
             if (chasing)
             {
-                float dx = target.position.x - transform.position.x;
-                moveDirection = Mathf.Abs(dx) > ArrivalTolerance ? Mathf.Sign(dx) : 0f;
+                // 위·아래 발판으로 간 플레이어도 뛰어오르거나 뚫고 내려가 따라간다 (EnemyController.ChaseStep). 같은 층에서는 붙을 때까지 다가간다.
+                moveDirection = ChaseStep(target, ArrivalTolerance, obstacleLayer);
                 if (moveDirection != 0f) SetFacing(moveDirection);
-
-                // 추적 중 벽에 막히면 뒤돌지 않고 그 자리에서 멈춘다.
-                if (moveDirection != 0f && WallAhead(moveDirection)) moveDirection = 0f;
                 return;
             }
 
@@ -216,6 +214,8 @@ namespace IBlameYou.Enemies
 
             float dx = target.position.x - transform.position.x;
             if (Mathf.Abs(dx) > attackRange) return false;
+            // 도약은 높이를 맞추지 않는다: 다른 층(발판 위·아래)의 플레이어에게는 덮치지 않고 먼저 따라 올라가거나 내려간다
+            if (Mathf.Abs(target.position.y - transform.position.y) > MaxLeapHeightGap) return false;
 
             SetFacing(dx >= 0f ? 1f : -1f);
             moveDirection = 0f;
