@@ -18,6 +18,8 @@ namespace IBlameYou.Player
         private PlayerControlState control;
         private Vector3 lastMouse;
         private bool hasMouse;
+        private Vector3 lastHostMouse; // 온라인에서 호스트 마우스 = 아루 마우스
+        private bool hasHostMouse;
 
         // 새 판마다 처음부터 (PlaytestBootstrap.BuildWorld가 플레이어에 붙이고, 새 판이면 부른다. 쉼터 뒤 다음 스테이지는 이어서 센다)
         public static void ResetAll()
@@ -34,18 +36,30 @@ namespace IBlameYou.Player
         private void Update()
         {
             float dt = control.Locked ? 0f : Time.deltaTime;
-            A.Tick(dt, KindA());
+            A.Tick(dt, KindA(control) ?? AruAim());
             B.Tick(dt, KindB());
         }
 
-        private static ControlKind? KindA()
+        private static ControlKind? KindA(PlayerControlState control)
         {
             if (KeyBindings.GetDown(P1Action.Teleport)) return ControlKind.Teleport;
-            if (KeyBindings.GetDown(P1Action.Dash)) return ControlKind.Dash;
+            if (KeyBindings.GetDown(P1Action.Dash) || RoleInput.MouseDashDown(control)) return ControlKind.Dash;
+            if (KeyBindings.Get(P1Action.Melee) || (RoleInput.AruMouse && Input.GetMouseButton(0))) return ControlKind.Melee;
             if (KeyBindings.Get(P1Action.Jump)) return ControlKind.Jump;
             if (KeyBindings.Get(P1Action.Left) || KeyBindings.Get(P1Action.Right) || KeyBindings.Get(P1Action.Up)
                 || KeyBindings.Get(P1Action.Down) || KeyBindings.Get(P1Action.Run)) return ControlKind.Move;
             return null;
+        }
+
+        // 온라인 아루가 마우스로 대시·베기 방향을 잡는 것 (호스트 마우스)
+        private ControlKind? AruAim()
+        {
+            if (!RoleInput.AruMouse) { hasHostMouse = false; return null; }
+            var mouse = Input.mousePosition;
+            bool moved = hasHostMouse && (mouse - lastHostMouse).sqrMagnitude >= AimPixels * AimPixels;
+            lastHostMouse = mouse;
+            hasHostMouse = true;
+            return moved ? ControlKind.Aim : (ControlKind?)null;
         }
 
         private ControlKind? KindB()
@@ -55,7 +69,7 @@ namespace IBlameYou.Player
             lastMouse = mouse;
             hasMouse = true;
 
-            if (control.ChantActive) return ControlKind.Circle; // 마법진을 보는 동안은 손을 멈춰도 그리는 중
+            if (control.ChantActive) return ControlKind.Circle; // 패턴·마법진을 보는 동안은 손을 멈춰도 마법 입력 중
             if (RoleInput.Dial.IsOpen || P2Input.GetMouseButton(1) || P2Input.mouseScrollDelta.y != 0f) return ControlKind.QuickSpell;
             if (AnyTopRowDown()) return ControlKind.QuickSpell;
             if (P2Input.GetMouseButton(0)) return ControlKind.BasicAttack;

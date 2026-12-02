@@ -108,6 +108,27 @@ namespace IBlameYou.Player
             return tap;
         }
 
+        // ---- 아루 근접 베기·마우스 대시 (2026-12-02 사람 결정 "아루는 이동 + 근접 베기 + 마우스 대시") ----
+        // 온라인이면 호스트 컴퓨터의 마우스는 아루 것이다 (벨은 친구 마우스, P2Input). 한 컴퓨터로 할 때는 마우스가 벨 것이라
+        // 근접 베기는 키(기본 F, 바꿀 수 있음), 대시는 예전처럼 대시 키로 바라보는 쪽.
+        public static bool AruMouse => P2Input.Remote;
+
+        public static bool MeleeDown(PlayerControlState state) =>
+            !ABlocked(state) && !state.MovementFrozen && (KeyBindings.GetDown(P1Action.Melee) || (AruMouse && Input.GetMouseButtonDown(0)));
+
+        public static bool MouseDashDown(PlayerControlState state) =>
+            !ABlocked(state) && !state.MovementFrozen && AruMouse && Input.GetMouseButtonDown(1);
+
+        // 아루 마우스가 가리키는 월드 자리 (아루 마우스가 없으면 fallback)
+        public static Vector2 AruMouseWorld(Vector2 fallback)
+        {
+            var cam = Camera.main;
+            if (!AruMouse || cam == null) return fallback;
+            var mouse = Input.mousePosition;
+            mouse.z = -cam.transform.position.z;
+            return cam.ScreenToWorldPoint(mouse);
+        }
+
         // 바람 구멍 기둥 안에서 S를 누르고 있으면 천천히 내려간다 (WindVent). 순간이동은 Enter를 눌러야 하므로 겹치지 않는다.
         public static bool DescendHeld(PlayerControlState state) =>
             !ABlocked(state) && !state.MovementFrozen && KeyBindings.Get(P1Action.Down);
