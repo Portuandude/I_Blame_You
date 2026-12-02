@@ -318,6 +318,7 @@ namespace IBlameYou.UI
             DrawArenaCount(); // 전투 구역 남은 적 수 (SkillHUD.Arena.cs)
             DrawNotice();
             DrawFeed();
+            DrawSpellPattern(); // P2 W/A/S/D 패턴 입력 (SkillHUD.SpellPattern.cs)
             DrawMagicCircle(); // P2 마법진 그리기 (SkillHUD.MagicCircle.cs)
             DrawHelp();
             DrawMouseSpellTag(); // P2 휠로 고른 공격 스킬을 커서 옆에 (SkillHUD.MouseSpell.cs)
