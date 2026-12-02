@@ -105,7 +105,7 @@ namespace IBlameYou.Systems
             if (!hitsEnemies) BendInWind(position);
             Vector2 step = velocity * Time.fixedDeltaTime;
 
-            var wall = groundMask != 0 ? Physics2D.Raycast(position, step.normalized, step.magnitude, groundMask) : default;
+            var wall = groundMask != 0 ? SolidCast.Raycast(position, step.normalized, step.magnitude, groundMask) : default; // 한쪽 발판은 지나간다 (SolidCast)
             if (wall.collider != null)
             {
                 // 플레이어 마법이 봉인문 같은 속성 장치에 맞으면 속성을 전달한다 (적이 쏜 화살은 제외).
@@ -193,7 +193,7 @@ namespace IBlameYou.Systems
 
             if (homingTarget == null) return;
 
-            Vector2 toTarget = (Vector2)homingTarget.transform.position + new Vector2(0f, 0.4f) - position;
+            Vector2 toTarget = AimPoint(homingTarget) - position;
             if (toTarget.sqrMagnitude < 0.0001f) return;
 
             float current = Mathf.Atan2(velocity.y, velocity.x) * Mathf.Rad2Deg;
@@ -202,6 +202,15 @@ namespace IBlameYou.Systems
             float speed = velocity.magnitude;
             velocity = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad)) * speed;
             transform.rotation = Quaternion.Euler(0f, 0f, angle);
+        }
+
+        private const float BehindPenalty = 2f; // 바로 뒤의 적은 거리 3배로 친다
+
+        // 유도 조준점: 몸(콜라이더) 가운데. 피벗(발) + 0.4로 노려 큰 적(정예·보스)의 발끝을 맴돌던 것 (2026-12-02)
+        private static Vector2 AimPoint(HealthSystem health)
+        {
+            var body = health.GetComponent<Collider2D>();
+            return body != null ? (Vector2)body.bounds.center : (Vector2)health.transform.position + new Vector2(0f, 0.4f);
         }
 
         // OverlapCircleAll과 같은 결과 (트리거 포함 여부는 프로젝트 설정 queriesHitTriggers를 따른다)
@@ -225,10 +234,18 @@ namespace IBlameYou.Systems
                 bool isEnemy = health.GetComponent<IBlameYou.Enemies.EnemyController>() != null;
                 if (isEnemy != hitsEnemies) continue;
 
-                float distance = ((Vector2)health.transform.position - position).sqrMagnitude;
-                if (distance < bestDistance)
+                // 벽(땅) 너머 적은 고르지 않는다: 벽에 박으며 꺾다가 사라지던 것. 한쪽 발판 너머는 지나가므로 고른다 (SolidCast)
+                Vector2 aim = AimPoint(health);
+                if (groundMask != 0 && SolidCast.Linecast(position, aim, groundMask).collider != null) continue;
+
+                // 거리 + 뒤쪽 벌점: 날아가는 방향 뒤의 적보다 앞의 적을 먼저 (가까운 뒤쪽 적에게 U턴하며 앞 적을 놓치던 것)
+                Vector2 to = aim - position;
+                float distance = to.magnitude;
+                float ahead = velocity.sqrMagnitude > 0f && distance > 0f ? Vector2.Dot(velocity.normalized, to / distance) : 1f;
+                float score = distance * (ahead >= 0f ? 1f : 1f + BehindPenalty * -ahead);
+                if (score < bestDistance)
                 {
-                    bestDistance = distance;
+                    bestDistance = score;
                     best = health;
                 }
             }
