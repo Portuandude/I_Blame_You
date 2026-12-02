@@ -15,6 +15,8 @@ namespace IBlameYou.UI
         private SpellDefinition mouseSpellShown;
         private GUIContent mouseSpellContent;
         private Vector2 mouseSpellSize;
+        private int mouseSpellWaitShown = -1;
+        private bool mouseSpellCircle;
 
         private void DrawMouseSpellTag()
         {
@@ -32,10 +34,17 @@ namespace IBlameYou.UI
 
             Vector2 mouse = P2Input.mousePosition; // 온라인이면 친구 커서 자리
             var pos = new Vector2(mouse.x + 16f, Screen.height - mouse.y + 14f); // GUI 좌표는 위가 0
-            if (spell != mouseSpellShown) // 고른 스킬이 바뀔 때만 글자·크기를 다시 만든다 (늘 보이는 표시라 매 프레임 할당하던 것)
+            // 빠른 마법(견습·숙련)은 재사용 대기를 0.1초 단위로, 대마법은 "마법진" 표시 (QuickCastRules, 2026-12-02)
+            if (spell != mouseSpellShown) mouseSpellCircle = QuickCastRules.UsesCircle(SpellBook.CircleTier(spell)); // 단계 계산은 목록을 만들므로 바뀔 때만
+            bool circle = mouseSpellCircle;
+            float wait = circle ? 0f : caster.QuickCooldownLeft(spell.Element);
+            int waitTenths = Mathf.CeilToInt(wait * 10f);
+            if (spell != mouseSpellShown || waitTenths != mouseSpellWaitShown) // 고른 스킬·대기 숫자가 바뀔 때만 글자·크기를 다시 만든다 (늘 보이는 표시라 매 프레임 할당하던 것)
             {
                 mouseSpellShown = spell;
-                mouseSpellContent = new GUIContent($"우클릭 {spell.Name}");
+                mouseSpellWaitShown = waitTenths;
+                string text = circle ? $"우클릭 {spell.Name} (마법진)" : waitTenths > 0 ? $"{spell.Name} {waitTenths / 10f:0.0}초" : $"우클릭 {spell.Name}";
+                mouseSpellContent = new GUIContent(text);
                 mouseSpellSize = mouseSpellStyle.CalcSize(mouseSpellContent);
             }
             var content = mouseSpellContent;
@@ -46,7 +55,7 @@ namespace IBlameYou.UI
             var previous = GUI.color;
             GUI.color = new Color(0f, 0f, 0f, 0.55f); // 글자 뒤 그림자 (배경이 밝아도 읽히게)
             GUI.Label(new Rect(pos.x + 1f, pos.y + 1f, size.x, size.y), content, mouseSpellStyle);
-            GUI.color = ElementInfo.Color(spell.Element);
+            GUI.color = waitTenths > 0 ? new Color(0.6f, 0.6f, 0.65f) : ElementInfo.Color(spell.Element); // 대기 중이면 흐리게
             GUI.Label(new Rect(pos.x, pos.y, size.x, size.y), content, mouseSpellStyle);
             GUI.color = previous;
         }
