@@ -105,6 +105,8 @@ namespace IBlameYou.Player
                 return;
             }
 
+            UpdateMeditation(); // 마법을 쓰지 않는 동안 벨 W→D→S→A 명상 (2026-12-02)
+
             if (WindingUp)
             {
                 RoleInput.CloseSpellDial();
@@ -133,6 +135,19 @@ namespace IBlameYou.Player
             }
 
             OpenPattern(spell);
+        }
+
+        // ---- 명상 (2026-12-02 사람 결정, MeditationRules) ----
+        // 마법 패턴·마법진이 닫혀 있을 때 벨이 고정 패턴 W → D → S → A를 치면 한 바퀴마다 공용 마나 +1. 이동 구간에 벨이 할 일.
+        public readonly MeditationState Meditation = new MeditationState();
+
+        private void UpdateMeditation()
+        {
+            if (control.Locked) return;
+            if (!RoleInput.PatternKeyDown(out var key)) return;
+            if (!Meditation.Press(key, Time.unscaledTime)) return;
+            mana.Restore(MeditationRules.ManaPerCycle);
+            GameAudio.PlaySfx("Pickup", 0.35f);
         }
 
         // ---- W/A/S/D 패턴 (2026-12-02 사람 결정, SpellPatternRules) ----
