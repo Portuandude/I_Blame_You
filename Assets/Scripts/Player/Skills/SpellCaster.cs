@@ -11,6 +11,7 @@ namespace IBlameYou.Player
     // 마우스를 떼는 순간(또는 제한 시간이 다 되면) 일치율로 판정한다: 50% 이하면 마나만 날아가고, 그 위는 피해 × 일치율 ÷ 75% (MagicCircleRules).
     // 그리는 동안 게임은 그대로 흐르고 P1 키보드도 막히지 않는다 (마우스만 쓰므로). 우클릭·Esc는 마나 소모 없이 취소.
     // 개발자 모드에서는 상단 1~5·6~9·0으로 마법진 없이 바로 발동한다 (피해 ×1).
+    // 2026-12-02 조작 분담 재설계: 마법진은 대마법(3단계)만. 견습·숙련 마법은 고르는 즉시 나간다 (×0.7, 속성마다 재사용 대기, QuickCastRules).
     // 마법진 그림은 UI(SkillHUD.MagicCircle)가 그리고, 판 자리(BoardCenter/BoardRadius)는 여기서 정한다.
     [RequireComponent(typeof(PlayerControlState))]
     [RequireComponent(typeof(ManaSystem))]
@@ -123,7 +124,43 @@ namespace IBlameYou.Player
                 return;
             }
 
+            // 견습·숙련 마법은 마법진 없이 바로 (위력 ×0.7, 속성마다 재사용 대기). 대마법만 마법진 (QuickCastRules, 2026-12-02)
+            if (!QuickCastRules.UsesCircle(SpellBook.CircleTier(spell)))
+            {
+                QuickCast(spell);
+                return;
+            }
             OpenCircle(spell);
+        }
+
+        // ---- 빠른 마법 ----
+        private readonly float[] quickReadyAt = new float[SpellDialRules.ElementCount]; // 속성별 다시 쓸 수 있는 시각 (Time.time)
+
+        public float QuickCooldownLeft(Element element)
+        {
+            int e = (int)element;
+            return e >= 0 && e < quickReadyAt.Length ? QuickCastRules.Remaining(quickReadyAt[e], Time.time) : 0f;
+        }
+
+        private void QuickCast(SpellDefinition spell)
+        {
+            int e = (int)spell.Element;
+            float wait = QuickCooldownLeft(spell.Element);
+            if (wait > 0f)
+            {
+                SkillMessages.Post(ManaUser.PlayerB, $"{spell.Name} 재사용 대기 {wait:0.0}초", true);
+                return;
+            }
+            float cost = CostOf(spell);
+            if (!mana.TryConsume(cost, ManaUser.PlayerB))
+            {
+                SkillMessages.Post(ManaUser.PlayerB, $"마나 부족: {spell.Name} (필요 {cost * mana.TotalCostMultiplier:0})", true);
+                return;
+            }
+            if (e >= 0 && e < quickReadyAt.Length) quickReadyAt[e] = Time.time + QuickCastRules.Cooldown(spell.ManaCost);
+            lockedAim = null; // 커서 자리 마법은 지금 커서 자리에
+            AfterCast(spell);
+            Cast(spell, QuickCastRules.Power, -1);
         }
 
         // ---- 마법진 ----
