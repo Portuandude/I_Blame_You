@@ -72,6 +72,7 @@ namespace IBlameYou.Core
 
         private void ShowMenu()
         {
+            finalRetryActive = false;
             GameAudio.PlayMusic("Menu");
             gameObject.AddComponent<StartMenu>().Initialize(() => BuildWorld(null), ContinueWorld, ShowCity);
         }
@@ -81,6 +82,7 @@ namespace IBlameYou.Core
 
         private void ShowCity(CityArrival arrival)
         {
+            finalRetryActive = false;
             gameObject.AddComponent<CityMenu>().Initialize(() => BuildWorld(null), () => Restart(true), arrival);
         }
 
@@ -182,7 +184,7 @@ namespace IBlameYou.Core
             hud = gameObject.AddComponent<SkillHUD>();
             hud.Initialize(player, cheats, Restart);
             if (!featureTest && streamer.IsRoomMode) hud.SetRestCallback(GoToRest); // 스테이지 1~4 클리어 → 쉼터
-            if (!featureTest && streamer.IsRoomMode) hud.SetRetryCallback(RetryFinalStage); // 스테이지 5 패배 라1 → 다시 도전
+            if (!featureTest && streamer.IsRoomMode) hud.SetRetryCallback(RetryFinalStage, finalRetryActive); // 스테이지 5 패배 라1 → 다시 도전 (재도전 판에서 또 지면 라2)
             if (streamer.IsRoomMode)
             {
                 minimap = gameObject.AddComponent<MinimapUI>();
@@ -351,6 +353,7 @@ namespace IBlameYou.Core
 
         private IEnumerator GoToRestRoutine(RunSave.Data data, bool toMenu)
         {
+            finalRetryActive = false; // 스테이지 1~4를 깬 것이면 재도전 판이 아니다 (저장이 없어 새 판으로 열린 재도전 등)
             TeardownWorld();
             yield return null; // Destroy가 끝난 다음 프레임에
             RunSave.Save(data); // 쉼터에 들어오는 순간 저장 (앱이 꺼져도 남게)
@@ -365,12 +368,18 @@ namespace IBlameYou.Core
 
         // 라1 (마지막 스테이지에서 졌지만 핵심 NPC의 희생으로 재도전, EndingRule): 판을 치우고 쉼터 저장(스테이지 5 앞)에서 이어 간다.
         // 저장이 없으면(개발자 모드로 스테이지 5부터 시작 등) ContinueWorld가 새 런을 연다.
+        // finalRetryActive: 지금 판이 라1 재도전인지. 개발자 모드는 핵심 NPC 희생을 저장하지 않아(SaveData 일반 모드만) 다시 져도 NPC가 살아 있는 것으로 읽혀
+        // 라1이 끝없이 되풀이되던 것 (2026-11-30 실행 메모) — 저장 대신 이 판 흐름에서 재도전 여부를 넘긴다 (EndingRule.Final retried).
+        // 시작 화면·도시·새 판(Restart)으로 나가면 지운다.
+        private bool finalRetryActive;
+
         private void RetryFinalStage() => StartCoroutine(RetryFinalStageRoutine());
 
         private IEnumerator RetryFinalStageRoutine()
         {
             TeardownWorld();
             yield return null; // Destroy가 끝난 다음 프레임에
+            finalRetryActive = true;
             ContinueWorld();
         }
 
@@ -462,6 +471,7 @@ namespace IBlameYou.Core
 
         private IEnumerator RestartRoutine(bool backToMenu)
         {
+            finalRetryActive = false;
             TeardownWorld();
             yield return null; // Destroy가 끝난 다음 프레임에 새로 만든다
 
