@@ -29,7 +29,7 @@ namespace IBlameYou.Player
         private static readonly float[] GlyphScale = { 0.52f, 0.42f, 0.30f };   // 룬 크기 (0~100 상자 → 반지름 비율)
         private static readonly float[] Tolerance = { 0.10f, 0.08f, 0.065f };   // 허용 폭 (판 반지름 비율)
         private static readonly float[] TimeLimit = { 3f, 4f, 6f };             // 제한 시간(초). 다 되면 그때까지 그린 것으로 판정
-        private static readonly string[] TierNames = { "견습", "숙련", "대마법" };
+        private static readonly string[] TierNames = { "쉬움", "중급", "고급" }; // 2026-12-02: 마법 단계(SpellPatternRules)와 따로, 마법진 난이도 이름
 
         public static float GlyphScaleOf(int tier) => GlyphScale[ClampTier(tier)];
         public static float TimeLimitOf(int tier) => TimeLimit[ClampTier(tier)];
