@@ -241,7 +241,7 @@ namespace IBlameYou.Systems
             foreach (var f in chunk.Features)
             {
                 if (f.Kind == FeatureKind.Enemy && f.Deferred)
-                    arenaSpawns.Add(new ArenaZone.Spawn { Kind = f.Enemy, Position = EnemyPosition(origin, f) });
+                    arenaSpawns.Add(new ArenaZone.Spawn { Kind = f.Enemy, Position = EnemyPosition(origin, f), Wave = f.Wave });
             }
 
             int platformOrdinal = 0;
