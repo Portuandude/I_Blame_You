@@ -9,7 +9,7 @@
 > "아루는 이동 + 근접 베기 + 마우스 대시. 벨은 wasd 랜덤 조작으로 기본 마법은 패턴 4개, 중급 4개 + 한붓 쉬움, 대마법 8개 + 한붓 중급, (극대마법) 12개 + 한붓 고급." "선악도 시스템은 아직 반영하지 말 것."
 
 설계·수치: [TwoPlayerControls.md](../TwoPlayerControls.md).
-- DONE (claude/project-thread-k2n7wu, PR #163): 벨 패턴+한붓 단계(`SpellPatternRules`), 아루 근접 베기(`AruMelee`)·온라인 마우스 대쉬, 조작 비율 측정(결과 창), 시뮬레이션(`ControlLoadSim`), 개발자 모드 라1 반복 수정. 벨 마력 도약(공중 2단, 친구 Space)도 추천안으로 먼저 넣음 — **사람 결정 대기** (빼라고 하면 `RoleInput.LeapDown`만 끄면 됨)
+- DONE (claude/project-thread-k2n7wu, PR #163): 벨 패턴+한붓 단계(`SpellPatternRules`), 아루 근접 베기(`AruMelee`)·온라인 마우스 대쉬, 조작 비율 측정(결과 창), 시뮬레이션(`ControlLoadSim`), 개발자 모드 라1 반복 수정. 벨 명상(마법을 쓰지 않을 때 W→D→S→A 한 바퀴마다 마나 +1, `MeditationRules`). 이단 점프는 넣지 않는다 (사람 결정)
 - TODO (사람 확인 — 친구와 온라인 플레이테스트): 패턴 길이·제한 시간·틀림 허용, 근접 베기 수치(×0.8·0.38초·마나 +3), 마우스 대쉬 30도가 방·퍼즐을 깨지 않는지, 결과 창 조작 비율이 목표(90~99%) 안인지
 - BLOCKED (사람 결정): 극대마법(12개 + 고급) 단계에 넣을 마법·이름. 선악도 관련 일은 하지 않는다.
 
