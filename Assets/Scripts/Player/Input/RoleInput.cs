@@ -231,6 +231,29 @@ namespace IBlameYou.Player
         public static bool CircleCancelledThisFrame => Time.frameCount == circleCancelFrame;
         public static bool CircleCancelDown() => P2Input.GetKeyDown(KeyCode.Escape) || (!BBlocked && P2Input.GetMouseButtonDown(1));
 
+        // ---- 마법 패턴 입력 (SpellCaster, SpellPatternRules, 2026-12-02 사람 결정) ----
+        // 벨 왼손 W/A/S/D. 온라인이면 친구 키보드의 W/A/S/D·방향키. 한 키보드를 같이 쓸 때는 W/A/S/D가 아루 이동이라 방향키만.
+        private static readonly KeyCode[] PatternWasd = { KeyCode.W, KeyCode.A, KeyCode.S, KeyCode.D };
+        private static readonly KeyCode[] PatternArrows = { KeyCode.UpArrow, KeyCode.LeftArrow, KeyCode.DownArrow, KeyCode.RightArrow };
+
+        public static bool PatternKeyDown(out PatternKey key)
+        {
+            key = PatternKey.Up;
+            if (BBlocked) return false;
+            for (int i = 0; i < 4; i++)
+            {
+                if ((P2Input.Remote && P2Input.GetKeyDown(PatternWasd[i])) || P2Input.GetKeyDown(PatternArrows[i]))
+                {
+                    key = (PatternKey)i;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // 패턴 입력 취소: Esc·우클릭 (마나 그대로)
+        public static bool PatternCancelDown() => CircleCancelDown();
+
         // B(P2)의 숫자줄: 온라인이면 친구 키보드
         private static bool GetIndexedKeyDownB(KeyCode[] keys, out Element element)
         {
