@@ -31,6 +31,7 @@ namespace IBlameYou.Core
         private static void ResetStatics()
         {
             loaded = false; // originalVSync/FrameRate는 남긴다: 지난 플레이가 바꾼 값을 '원래 값'으로 잡지 않게
+            NotApplied = false;
         }
 
         // 실행마다 한 번만 (시작 화면으로 돌아올 때마다 다시 적용하면 창이 깜빡이거나 손으로 바꾼 크기가 되돌아간다).
@@ -45,6 +46,11 @@ namespace IBlameYou.Core
                 : Screen.fullScreenMode == FullScreenMode.ExclusiveFullScreen ? DisplayRules.Fullscreen : DisplayRules.Borderless;
             Mode = DisplayRules.SanitizeMode(PlayerPrefs.GetInt(KeyWindowMode, defaultMode));
             if (PlayerPrefs.HasKey(KeyResolution)) Apply(); // 처음 실행(저장 없음)은 Unity 기본 화면을 그대로 둔다
+            else
+            {
+                var shown = DisplayRules.Resolutions[Resolution];
+                NotApplied = shown.width != Screen.width || shown.height != Screen.height;
+            }
             if (originalVSync < 0)
             {
                 originalVSync = QualitySettings.vSyncCount;
@@ -55,8 +61,13 @@ namespace IBlameYou.Core
             EnsureLetterbox();
         }
 
+        // 처음 실행에 지금 창 크기가 목록에 없어 설정 창이 실제와 다른 해상도를 "지금"으로 보이는 중 (적용 전).
+        // 이때 같은 해상도로 [적용]을 눌러도 바뀐 게 없다며 닫혀 창이 그대로이던 것 → 설정 창이 적용할 것으로 본다
+        public static bool NotApplied { get; private set; }
+
         public static void Set(int resolution, int mode)
         {
+            NotApplied = false;
             Resolution = DisplayRules.Sanitize(resolution, MonitorWidth, MonitorHeight);
             Mode = DisplayRules.SanitizeMode(mode);
             PlayerPrefs.SetInt(KeyResolution, Resolution);
