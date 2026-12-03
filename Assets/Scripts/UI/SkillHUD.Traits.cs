@@ -146,10 +146,20 @@ namespace IBlameYou.UI
             DrawCapsuleBar(new Rect(rect.x + 150f, rect.y + 6f, rect.width - 160f - BarGlow, BarHeight),
                 Mathf.Max(shown, flash), ratio, fill, glow, null);
 
-            string points = progression.Points > 0 ? $"  <color=#ffd84d>+{progression.Points}</color>" : "";
-            GUI.Label(new Rect(rect.x + 10f, rect.y + 4f, 140f, 24f), $"레벨 {progression.Level}{points}", small);
+            // 레벨·포인트가 바뀔 때만 글자를 만든다 (늘 보이는 줄이 OnGUI마다 문자열 둘을 만들던 것, TraitPoints 알약과 같게)
+            if (progression.Level != levelLabelLevel || progression.Points != levelLabelPoints || levelLabel == null)
+            {
+                levelLabelLevel = progression.Level;
+                levelLabelPoints = progression.Points;
+                string points = levelLabelPoints > 0 ? $"  <color=#ffd84d>+{levelLabelPoints}</color>" : "";
+                levelLabel = $"레벨 {levelLabelLevel}{points}";
+            }
+            GUI.Label(new Rect(rect.x + 10f, rect.y + 4f, 140f, 24f), levelLabel, small);
             DrawTraitPointsPill(new Vector2(rect.x, rect.y + 31f)); // gold 알약 + 숨쉬기 + 팝 (SkillHUD.TraitPoints.cs)
         }
+
+        private string levelLabel;
+        private int levelLabelLevel = -1, levelLabelPoints = -1;
 
         // 특성 창에서 찍은 순간: 소리 + 그 카드 막대 반짝 + 마일스톤이면 별 팝 (unscaledTime: 창이 열린 동안 게임이 멈춰 있다)
         private const float TraitRaiseFlashTime = 0.35f;

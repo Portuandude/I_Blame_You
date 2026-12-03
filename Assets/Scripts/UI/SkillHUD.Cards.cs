@@ -54,6 +54,20 @@ namespace IBlameYou.UI
             return Mathf.Lerp(1.08f, 1f, Mathf.SmoothStep(0f, 1f, (t - 0.65f) / 0.35f));
         }
 
+        // 창이 화면보다 높으면(낮은 창 해상도) 화면 가운데로 옮기고 높이에 맞게 줄인다 — 아래 닫기 버튼이 화면 밖으로 나가던 것 (쉼터 창의 fit과 같음).
+        // 돌려받은 행렬을 다 그린 뒤 GUI.matrix에 되돌린다.
+        private static Matrix4x4 FitWindowToScreen(ref Rect rect)
+        {
+            var previous = GUI.matrix;
+            float fit = Mathf.Min(1f, (Screen.height - 32f) / Mathf.Max(1f, rect.height));
+            if (fit < 1f)
+            {
+                rect.y = (Screen.height - rect.height) / 2f;
+                GUIUtility.ScaleAroundPivot(Vector2.one * Mathf.Max(0.3f, fit), rect.center);
+            }
+            return previous;
+        }
+
         // 카드 하나를 그리기 전에 부른다. 돌려받은 행렬을 그린 뒤 GUI.matrix에 되돌린다.
         private static Matrix4x4 BeginCardPop(Rect card, float openedAt, int index)
         {
