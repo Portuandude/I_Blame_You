@@ -15,7 +15,11 @@ namespace IBlameYou.Core
         public static int GoldSpent { get; private set; }  // 이번 판에 마을에서 쓴 골드 합계 (식당·상점, 결과 창 "씀")
         public static event System.Action<int> GoldSpentNow; // 골드를 썼다 (쓴 양). HUD 골드 알약 아래 빨간 "-N" (SkillHUD.Gold)
         public static bool Ended { get; set; } // 쓰러지거나 클리어한 뒤에는 더 세지 않는다
-        public static int HeartDust { get; private set; } // 이번 판에 얻은 영혼석 (도시 화폐, 얻는 순간 SaveData에 쌓인다 — Docs/CityDesign.md)
+        public static int HeartDust { get; private set; } // 이번 판에 얻은 영혼석 (도시 화폐 — Docs/CityDesign.md). 결과 창 표시용 합계
+        // 아직 SaveData에 쌓지 않은 영혼석 (2026-12-03 사람 결정: 런 도중 저장은 쉼터에서만, 쓰러지면 도시로 돌아와 저장).
+        // 쉼터에 들어갈 때·판이 끝날 때(쓰러짐·포기·스테이지 5 클리어)만 CommitHeartDust로 쌓는다.
+        // 스테이지 도중 시작 화면으로 나가 쉼터 저장을 이어 하면 그 스테이지에서 얻은 몫은 버려진다 (같은 영혼석을 다시 캐던 것 막기).
+        public static int PendingHeartDust { get; private set; }
         // 속성별(불/물/바람/땅/무) 사용 횟수: B 공격 마법 발동. 결과 창 "최애" 줄 (Chunks/RunTally).
         public static readonly int[] SpellCasts = new int[5];
 
@@ -42,12 +46,13 @@ namespace IBlameYou.Core
             GoldEarned = 0;
             GoldSpent = 0;
             HeartDust = 0;
+            PendingHeartDust = 0; // 쌓지 않은 몫은 버린다 (쌓을 때는 Reset 전에 CommitHeartDust)
             System.Array.Clear(SpellCasts, 0, SpellCasts.Length);
             Ended = false;
         }
 
         // 쉼터에서 다음 스테이지로 (또는 쉼터 저장 이어하기): 앞 스테이지까지의 판 기록을 되살린다 (Reset 뒤에 부른다).
-        // 영혼석은 얻을 때 이미 SaveData에 쌓였으니 이번 판 표시값만 되돌린다.
+        // 영혼석은 쉼터에 들어갈 때 이미 SaveData에 쌓였으니 이번 판 표시값만 되돌린다.
         public static void Restore(int gold, int earned, int spent, int heartDust, int picks, int[] casts)
         {
             Gold = System.Math.Max(0, gold);
@@ -93,12 +98,20 @@ namespace IBlameYou.Core
             return true;
         }
 
-        // 영혼석: 이번 판 집계 + 저장된 누적에 바로 더한다 (쓰러져도 남는다). 보스 처치·클리어는 판이 끝나는 순간과 겹쳐서 Ended여도 받는다.
+        // 영혼석: 이번 판 집계 + 아직 안 쌓은 몫에 더한다 (저장은 CommitHeartDust). 보스 처치·클리어는 판이 끝나는 순간과 겹쳐서 Ended여도 받는다.
         public static void AddHeartDust(int amount)
         {
             if (amount <= 0 || GameSession.FeatureTest) return; // 기능 테스트는 저장도 안 하므로 결과 창에도 안 보인다 (버그 점검 2026-11-24)
             HeartDust += amount;
-            SaveData.AddHeartDust(amount);
+            PendingHeartDust += amount;
+        }
+
+        // 안 쌓은 영혼석을 지금 캐릭터의 누적(SaveData)에 쌓는다. 쉼터 저장·판 끝(쓰러짐·포기·스테이지 5 클리어)에서만 부른다. 여러 번 불러도 한 번만 쌓인다.
+        public static void CommitHeartDust()
+        {
+            int amount = PendingHeartDust;
+            PendingHeartDust = 0;
+            if (amount > 0 && !GameSession.FeatureTest) SaveData.AddHeartDust(amount);
         }
 
         public static void AddArenaCleared()

@@ -134,8 +134,8 @@ namespace IBlameYou.Core
 
             if (mode == NetSession.Mode.Hosting)
             {
-                GUI.Label(new Rect(x, y, inner, 44f), $"<b>방을 열었어요.</b> 나는 <color=#73d9ff>P1</color> (키보드: 이동·순간이동). 친구는 <color=#ffa659>P2</color> (마우스: 공격).", note);
-                y += 48f;
+                GUI.Label(new Rect(x, y, inner, 58f), $"<b>방을 열었어요.</b> 나는 <color=#73d9ff>P1</color> (키보드: 이동·순간이동). 친구는 <color=#ffa659>P2</color> (마우스: 공격). {CharacterLine()}", note);
+                y += 62f;
                 GUI.Label(new Rect(x, y, inner, 22f), "친구에게 알려 줄 주소 (포트 " + NetSession.Port + "):", note);
                 y += 24f;
                 if (localAddresses == null) { localAddresses = LocalAddresses(); addressText = null; }
@@ -175,9 +175,9 @@ namespace IBlameYou.Core
             }
 
             // 꺼져 있음: 호스트 하기 / 참가하기
-            GUI.Label(new Rect(x, y, inner, 44f),
-                "한 사람이 방을 열고(호스트, <color=#73d9ff>P1</color> 이동), 다른 사람이 들어온다(<color=#ffa659>P2</color> 공격). 두 사람 모두 같은 빌드여야 해요.", note);
-            y += 52f;
+            GUI.Label(new Rect(x, y, inner, 58f),
+                "한 사람이 방을 열고(호스트, <color=#73d9ff>P1</color> 이동), 다른 사람이 들어온다(<color=#ffa659>P2</color> 공격). 두 사람 모두 같은 빌드, 같은 캐릭터 코드여야 해요. " + CharacterLine(), note);
+            y += 66f;
 
             GUI.Label(new Rect(x, y, 70f, 34f), "포트", body);
             portText = GUI.TextField(new Rect(x + 70f, y, 120f, 34f), portText ?? "", 5, field);
@@ -213,6 +213,13 @@ namespace IBlameYou.Core
                 GUI.Label(new Rect(x, y, inner, 40f), "<color=#fff3a0>" + NetSession.Status + "</color>", note);
 
             if (CuteButton.Button(new Rect(x, rect.yMax - 64f, inner, 44f), "닫기 (Esc)", button)) Close();
+        }
+
+        // "캐릭터 2 · 코드 ABC-DEF" (코드가 없으면 처음 같이 접속할 때 정해진다, CharacterSlotRule.Match)
+        private static string CharacterLine()
+        {
+            string code = SaveData.CharacterCode();
+            return $"<color=#fff3a0>{CharacterSlotRule.Label(GameSession.Character)} · 코드 {CharacterSlotRule.Format(code)}{(code.Length == 0 ? " (접속하면 맞춰져요)" : "")}</color>";
         }
 
         private static List<string> LocalAddresses()

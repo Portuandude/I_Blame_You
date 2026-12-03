@@ -10,7 +10,9 @@ namespace IBlameYou.Core
         private const string KeyDevMode = "Settings.DevMode";
         private const string KeyMusicVolume = "Settings.MusicVolume";
         private const string KeySfxVolume = "Settings.SfxVolume";
-        private const string KeySaveSlot = "Settings.SaveSlot";   // 마지막에 고른 저장 슬롯 (공용)
+        private const string KeyCharacter = "Settings.Character"; // 마지막에 고른 캐릭터 저장 슬롯 1~3 (공용, 2026-12-03)
+        private const string KeySaveSlot = "Settings.SaveSlot";   // 그 캐릭터에서 마지막에 고른 세이브 슬롯 (캐릭터별 키, 캐릭터 1은 예전 키 그대로)
+        private const string KeyCharacterCode = "Character.Code"; // 캐릭터 코드 (온라인 2인은 두 사람 코드가 같아야 한다, CharacterSlotRule). 캐릭터별
         private const string KeyBestClear = "Best.ClearTime";
         private const string KeyBestLevel = "Best.Level";
         private const string KeyBestGold = "Best.Gold"; // 한 판에 모은 골드(RunStats.GoldEarned) 최고
@@ -18,6 +20,7 @@ namespace IBlameYou.Core
         private const string KeyRecentDefeats = "Recent.DefeatRooms"; // 2026-11-12 진행도(%) "Recent.Defeats" → 방 거리. 예전 키는 읽지 않는다
         private const string KeyRelicCodex = "Codex.Relics";      // 0~30번 (예전 int 저장 그대로)
         private const string KeyRelicCodexHigh = "Codex.Relics2"; // 31~61번 (2026-11-12 유물 31종 한도 풀기)
+        // 도시 진행은 캐릭터마다 따로다 (CharKey, 캐릭터 1은 예전 키 그대로)
         private const string KeyHeartDust = "City.HeartDust";     // 영혼석 누적 (도시 화폐, Docs/CityDesign.md)
         private const string KeyCityVisited = "City.Visited";       // 도시에 한 번이라도 왔는지 (처음만 선생님 긴 설명, 모드 상관없음)
         private const string KeySpell = "City.Spell.";           // 아카데미에서 배운 마법 (뒤에 SpellDefinition.Id, 모드별)
@@ -41,7 +44,8 @@ namespace IBlameYou.Core
             GameSession.DevMode = PlayerPrefs.GetInt(KeyDevMode, GameSession.DevMode ? 1 : 0) != 0;
             GameAudio.MusicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(KeyMusicVolume, GameAudio.MusicVolume));
             GameAudio.SfxVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(KeySfxVolume, GameAudio.SfxVolume));
-            GameSession.SaveSlot = SaveSlotRule.Clamp(PlayerPrefs.GetInt(KeySaveSlot, 1));
+            GameSession.Character = CharacterSlotRule.Clamp(PlayerPrefs.GetInt(KeyCharacter, 1));
+            GameSession.SaveSlot = SaveSlotRule.Clamp(PlayerPrefs.GetInt(CharKey(KeySaveSlot), 1));
             DisplaySettings.Load(); // 해상도·창 모드 적용, 16:9 레터박스
         }
 
@@ -61,16 +65,54 @@ namespace IBlameYou.Core
             PlayerPrefs.Save();
         }
 
-        // 저장 슬롯을 고른다 (시작 화면). 바로 남긴다.
+        // 저장 슬롯을 고른다 (시작 화면). 바로 남긴다. 캐릭터마다 마지막 슬롯을 따로 기억한다.
         public static void SelectSaveSlot(int slot)
         {
             GameSession.SaveSlot = SaveSlotRule.Clamp(slot);
-            PlayerPrefs.SetInt(KeySaveSlot, GameSession.SaveSlot);
+            PlayerPrefs.SetInt(CharKey(KeySaveSlot), GameSession.SaveSlot);
             PlayerPrefs.Save();
         }
 
-        // 지금 슬롯의 키 (슬롯 1 = 예전 키 그대로). 숨은 능력치·런 저장이 쓴다.
-        public static string SlotKey(string key) => SaveSlotRule.Key(key, GameSession.SaveSlot);
+        // 캐릭터 저장 슬롯을 고른다 (시작 화면). 그 캐릭터에서 마지막에 고른 세이브 슬롯으로 간다.
+        public static void SelectCharacter(int character)
+        {
+            GameSession.Character = CharacterSlotRule.Clamp(character);
+            PlayerPrefs.SetInt(KeyCharacter, GameSession.Character);
+            GameSession.SaveSlot = SaveSlotRule.Clamp(PlayerPrefs.GetInt(CharKey(KeySaveSlot), 1));
+            PlayerPrefs.Save();
+        }
+
+        // 지금 캐릭터 + 세이브 슬롯의 키 (캐릭터 1 슬롯 1 = 예전 키 그대로). 숨은 능력치·런 저장이 쓴다.
+        public static string SlotKey(string key) => CharacterSlotRule.SaveKey(key, GameSession.Character, GameSession.SaveSlot);
+
+        // 지금 캐릭터의 키 (캐릭터 1 = 예전 키 그대로). 도시 진행·캐릭터 코드가 쓴다.
+        private static string CharKey(string key) => CharacterSlotRule.CharacterKey(key, GameSession.Character);
+
+        // 지금 캐릭터의 코드 (정규화된 6글자, 아직 없으면 빈 문자열). 처음 같이 접속할 때 정해진다 (Net/NetSession, CharacterSlotRule.Match).
+        public static string CharacterCode()
+        {
+            string code = CharacterSlotRule.Normalize(PlayerPrefs.GetString(CharKey(KeyCharacterCode), ""));
+            return CharacterSlotRule.IsValid(code) ? code : "";
+        }
+
+        // 지금 캐릭터의 코드를 정한다 (상대 코드로 맞추기). 형식이 틀리면 아무것도 안 한다.
+        public static void SetCharacterCode(string code)
+        {
+            code = CharacterSlotRule.Normalize(code);
+            if (!CharacterSlotRule.IsValid(code)) return;
+            PlayerPrefs.SetString(CharKey(KeyCharacterCode), code);
+            PlayerPrefs.Save();
+        }
+
+        // 코드가 없으면 새로 만들어 남기고 돌려준다 (둘 다 처음인 온라인 접속에서 호스트가 부른다).
+        public static string EnsureCharacterCode()
+        {
+            string code = CharacterCode();
+            if (code.Length > 0) return code;
+            code = CharacterSlotRule.NewCode(n => Random.Range(0, n));
+            SetCharacterCode(code);
+            return code;
+        }
 
         private static string ModeKey(string key, bool devMode) => key + (devMode ? ".Dev" : ".Normal");
 
@@ -81,34 +123,34 @@ namespace IBlameYou.Core
         public static int BestLevel(bool devMode) => PlayerPrefs.GetInt(ModeKey(KeyBestLevel, devMode), 0);
 
         // 영혼석 (도시 화폐): 모드별 누적. 기능 테스트 모드는 쌓지 않는다.
-        public static int HeartDust(bool devMode) => PlayerPrefs.GetInt(ModeKey(KeyHeartDust, devMode), 0);
+        public static int HeartDust(bool devMode) => PlayerPrefs.GetInt(CharKey(ModeKey(KeyHeartDust, devMode)), 0);
 
-        public static bool CityVisited() => PlayerPrefs.GetInt(KeyCityVisited, 0) != 0;
+        public static bool CityVisited() => PlayerPrefs.GetInt(CharKey(KeyCityVisited), 0) != 0;
 
         public static void MarkCityVisited()
         {
             if (CityVisited()) return;
-            PlayerPrefs.SetInt(KeyCityVisited, 1);
+            PlayerPrefs.SetInt(CharKey(KeyCityVisited), 1);
             PlayerPrefs.Save();
         }
 
         // 아카데미에서 배운 마법 (Docs/CityDesign.md 5절). 판 시작 때 SpellBook.Learn으로 다이얼·숫자줄에 나온다.
-        public static bool SpellLearned(string id, bool devMode) => PlayerPrefs.GetInt(ModeKey(KeySpell + id, devMode), 0) != 0;
+        public static bool SpellLearned(string id, bool devMode) => PlayerPrefs.GetInt(CharKey(ModeKey(KeySpell + id, devMode)), 0) != 0;
 
         // 영혼석을 내고 배운다. 이미 배웠거나 영혼석이 모자라면 false.
         public static bool LearnSpell(string id, int cost, bool devMode)
         {
             int dust = HeartDust(devMode);
             if (SpellLearned(id, devMode) || cost <= 0 || dust < cost) return false;
-            PlayerPrefs.SetInt(ModeKey(KeyHeartDust, devMode), dust - cost);
-            PlayerPrefs.SetInt(ModeKey(KeySpell + id, devMode), 1);
+            PlayerPrefs.SetInt(CharKey(ModeKey(KeyHeartDust, devMode)), dust - cost);
+            PlayerPrefs.SetInt(CharKey(ModeKey(KeySpell + id, devMode)), 1);
             PlayerPrefs.Save();
             return true;
         }
 
         // 수정 탑 단계 (0~5, CrystalTowerRule). 도시 메뉴에서 사고, 판 시작 때 플레이어에 더한다.
         public static int TowerLevel(TowerStat stat, bool devMode) =>
-            Mathf.Clamp(PlayerPrefs.GetInt(ModeKey(KeyTower + stat, devMode), 0), 0, CrystalTowerRule.MaxLevel);
+            Mathf.Clamp(PlayerPrefs.GetInt(CharKey(ModeKey(KeyTower + stat, devMode)), 0), 0, CrystalTowerRule.MaxLevel);
 
         // 영혼석을 내고 한 단계 올린다. 영혼석이 모자라거나 최대면 false (아무것도 안 바뀜).
         public static bool BuyTowerLevel(TowerStat stat, bool devMode)
@@ -116,8 +158,8 @@ namespace IBlameYou.Core
             int level = TowerLevel(stat, devMode);
             int dust = HeartDust(devMode);
             if (!CrystalTowerRule.CanBuy(stat, level, dust)) return false;
-            PlayerPrefs.SetInt(ModeKey(KeyHeartDust, devMode), dust - CrystalTowerRule.Cost(stat, level));
-            PlayerPrefs.SetInt(ModeKey(KeyTower + stat, devMode), level + 1);
+            PlayerPrefs.SetInt(CharKey(ModeKey(KeyHeartDust, devMode)), dust - CrystalTowerRule.Cost(stat, level));
+            PlayerPrefs.SetInt(CharKey(ModeKey(KeyTower + stat, devMode)), level + 1);
             PlayerPrefs.Save();
             return true;
         }
@@ -126,8 +168,8 @@ namespace IBlameYou.Core
         {
             if (amount <= 0 || GameSession.FeatureTest) return;
             bool dev = GameSession.DevMode;
-            PlayerPrefs.SetInt(ModeKey(KeyHeartDust, dev), HeartDust(dev) + amount);
-            PlayerPrefs.Save(); // 쓰러져 끝난 판도 바로 저장 (게임이 꺼지면 영혼석을 잃지 않게)
+            PlayerPrefs.SetInt(CharKey(ModeKey(KeyHeartDust, dev)), HeartDust(dev) + amount);
+            PlayerPrefs.Save(); // 부르는 쪽(RunStats.CommitHeartDust)은 쉼터·판이 끝난 때만 부른다 (2026-12-03: 런 도중 저장은 쉼터에서만)
         }
 
         // 한 판에 모은 골드(쓴 것 포함, RunStats.GoldEarned) 최고. 기록이 없으면 0.
@@ -181,7 +223,7 @@ namespace IBlameYou.Core
             PlayerPrefs.Save();
         }
 
-        // 숨은 능력치 (2026-11-24, HiddenStatsRule). 화면에 보이지 않는다. 저장 슬롯(99개)이 생기면 슬롯별 키로 옮긴다.
+        // 숨은 능력치 (2026-11-24, HiddenStatsRule). 화면에 보이지 않는다. 캐릭터·세이브 슬롯별 키 (SlotKey).
         // 부활: 쓰러져 도시에서 다시 깨어날 때 한 번. 개발자 모드·기능 테스트 모드는 세지 않는다.
         public static void RecordRevival()
         {
