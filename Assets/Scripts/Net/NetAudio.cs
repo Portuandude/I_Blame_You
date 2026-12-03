@@ -105,7 +105,7 @@ namespace IBlameYou.Net
                         case AudioOp.StopMusic: GameAudio.StopMusic(); break;
                         case AudioOp.MusicPitch: GameAudio.SetMusicPitch(Finite(r.ReadFloat(), 1f)); break;
                         case AudioOp.MusicDuck: GameAudio.SetMusicDuck(Finite(r.ReadFloat(), 1f)); break;
-                        case AudioOp.Silence: GameAudio.SilenceMusic(Finite(r.ReadFloat(), 0f)); break;
+                        case AudioOp.Silence: GameAudio.SilenceMusic(Mathf.Clamp(Finite(r.ReadFloat(), 0f), 0f, 10f)); break; // 호스트의 정적은 1초 남짓
                         case AudioOp.Muffle: GameAudio.SetMusicMuffled(r.ReadFloat() > 0.5f); break;
                         default: throw new System.FormatException("모르는 소리 사건 " + op);
                     }
