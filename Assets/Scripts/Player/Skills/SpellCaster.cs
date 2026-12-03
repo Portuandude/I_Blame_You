@@ -143,7 +143,7 @@ namespace IBlameYou.Player
 
         private void UpdateMeditation()
         {
-            if (control.Locked) return;
+            if (control.Locked || Time.timeScale <= 0f) return; // 일시정지·창이 떠 있는 동안 친 키로 마나가 차지 않게
             if (!RoleInput.PatternKeyDown(out var key)) return;
             if (!Meditation.Press(key, Time.unscaledTime)) return;
             mana.Restore(MeditationRules.ManaPerCycle);
@@ -192,7 +192,7 @@ namespace IBlameYou.Player
             }
 
             Pattern.Tick(Time.deltaTime);
-            if (RoleInput.PatternKeyDown(out var key))
+            if (Time.timeScale > 0f && RoleInput.PatternKeyDown(out var key)) // 일시정지·창 동안 친 키는 패턴에 넣지 않는다
             {
                 bool hit = Pattern.Press(key, Time.unscaledTime);
                 GameAudio.PlaySfx(hit ? "UiClick" : "Fizzle", hit ? 0.5f : 0.6f);
