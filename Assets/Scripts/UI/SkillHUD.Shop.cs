@@ -126,6 +126,7 @@ namespace IBlameYou.UI
             var rect = new Rect((Screen.width - width) / 2f, Mathf.Max(16f, (Screen.height - height) / 2f), width, height);
 
             DrawVillageBackdrop();
+            var fitMatrix = FitWindowToScreen(ref rect);
             var previousMatrix = BeginCardPop(rect, villageOpenedAt, 0);
             DrawCard(rect, "공용");
             // label·small·cardButton은 처음부터 richText라 그대로 쓴다 (OnGUI마다 새 스타일을 만들지 않게)
@@ -196,6 +197,7 @@ namespace IBlameYou.UI
                 GUI.Label(new Rect(rect.x + 20f, y + 2f, rect.width - 40f, 22f), villageMessage, smallCenter);
             if (CuteButton.Button(new Rect(rect.center.x - 70f, rect.yMax - 44f, 140f, 32f), "닫기", cardButton)) CloseVillage(false, true);
             GUI.matrix = previousMatrix;
+            GUI.matrix = fitMatrix;
         }
 
         // 아이콘 + 이름 + 능력치 한 줄

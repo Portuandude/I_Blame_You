@@ -543,9 +543,10 @@ namespace IBlameYou.Enemies
 
             if (player != null && !health.IsDead && grabbing)
             {
+                bool guarded = health.IsInvulnerable; // 끌려오는 사이 무적(대쉬·순간이동 은혜)이면 피해와 함께 경직도 막는다 (기사 돌진의 화상과 같게)
                 StrikePlayer(health, multiplier);
                 var stun = player.GetComponent<HitStun>();
-                if (stun != null) stun.Apply(stunTime);
+                if (stun != null && !guarded) stun.Apply(stunTime);
                 Shake(0.25f, 0.3f);
                 GameAudio.PlaySfx("Hit_Earth", 0.7f);
             }

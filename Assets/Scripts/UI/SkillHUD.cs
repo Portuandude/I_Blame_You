@@ -261,8 +261,9 @@ namespace IBlameYou.UI
 
             if (GameOverReady || stageCleared)
             {
-                if (Input.GetKeyDown(KeyCode.R)) RequestRestart(false);
-                else if (Input.GetKeyDown(KeyCode.M)) RequestRestart(true);
+                // R·M도 버튼 줄이 다 나타난 뒤에만 (클리어하는 순간 누른 R이 결과·엔딩 줄을 보기도 전에 쉼터·도시로 넘기던 것)
+                if (EndButtonsReady && Input.GetKeyDown(KeyCode.R)) RequestRestart(false);
+                else if (EndButtonsReady && Input.GetKeyDown(KeyCode.M)) RequestRestart(true);
                 else UpdateEndButtonsInput(); // ←→·A/D 고르기, Enter·Space 누르기 (SkillHUD.EndScreen.cs)
             }
         }

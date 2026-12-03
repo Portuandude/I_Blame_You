@@ -20,6 +20,7 @@ namespace IBlameYou.Enemies
         private Color baseColor = Color.white;
         private int rage;
         private bool fallen;
+        private bool pendingFall; // 쓰러졌고 남은 몸 광폭화·처치 연출 판정이 남았다 (LateUpdate, SlimeKnight와 같음)
         private float killY = float.NegativeInfinity; // 나타난 방 기준 낙사선 (방을 떠나는 프레임에 FloorY가 바뀌어도 낙사로 치지 않게, 버그 점검 2026-11-24)
 
         public bool IsChief { get; set; }
@@ -64,10 +65,23 @@ namespace IBlameYou.Enemies
         {
             if (fallen) return;
             fallen = true;
+            // 판정은 이번 프레임 끝에: 광역 마법으로 둘이 같은 프레임에 쓰러지면 먼저 쓰러진 쪽이 곧 쓰러질 몸을 화나게 하고 "날뛴다!" 알림을 내던 것
+            pendingFall = true;
+        }
+
+        private void LateUpdate()
+        {
+            if (pendingFall) ResolveFall();
+        }
+
+        private void ResolveFall()
+        {
+            pendingFall = false;
             bool anyAlive = false;
             foreach (var other in members)
             {
                 if (other == this || other.fallen || other.transform.parent != transform.parent) continue;
+                if (other.health != null && other.health.IsDead) continue; // 같은 프레임에 쓰러진 몸
                 anyAlive = true;
                 other.Enrage();
             }
@@ -83,6 +97,8 @@ namespace IBlameYou.Enemies
                 var at = transform.position + Vector3.up * 0.6f;
                 at.y = Mathf.Max(at.y, killY + 3f);
                 BossDefeatFx.Play(at, DisplayName);
+                foreach (var other in members) // 같은 프레임에 함께 쓰러진 몸이 처치 연출을 한 번 더 내지 않게
+                    if (other != this && other.transform.parent == transform.parent) other.pendingFall = false;
             }
         }
 
@@ -97,6 +113,7 @@ namespace IBlameYou.Enemies
 
         private void OnDestroy()
         {
+            if (pendingFall) ResolveFall(); // 낙사로 치워지는 프레임: LateUpdate 전에 사라져도 판정은 한다
             members.Remove(this);
             if (health != null)
             {

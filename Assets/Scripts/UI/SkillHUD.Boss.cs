@@ -157,9 +157,18 @@ namespace IBlameYou.UI
         {
             DrawBossBand(Time.unscaledTime - bossIntroStart, bossIntroName, "강적 등장!");
             // 격파 띠: 등장 띠와 같은 모양으로 "이름 격파!" + "승리!" (BossDefeatFx가 머리 위 월드 띠 대신 이걸 쓴다)
-            if (!string.IsNullOrEmpty(BossDefeatFx.LastName))
-                DrawBossBand(Time.unscaledTime - BossDefeatFx.LastTime, $"{BossDefeatFx.LastName} 격파!", "승리!");
+            if (string.IsNullOrEmpty(BossDefeatFx.LastName)) return;
+            float since = Time.unscaledTime - BossDefeatFx.LastTime;
+            if (since < 0f || since > IntroTime) return; // 띠가 끝난 뒤에도 OnGUI마다 "이름 격파!" 문자열을 만들던 것
+            if (defeatBandName != BossDefeatFx.LastName)
+            {
+                defeatBandName = BossDefeatFx.LastName;
+                defeatBandTitle = $"{defeatBandName} 격파!";
+            }
+            DrawBossBand(since, defeatBandTitle, "승리!");
         }
+
+        private string defeatBandName, defeatBandTitle;
 
         // 화면 가운데 띠 (팔레트 night 바탕 + gold 위아래 테두리 + gold 큰 글자 + 작은 아래 글). since가 0~IntroTime일 때만 그린다.
         private void DrawBossBand(float since, string title, string sub)
