@@ -92,12 +92,14 @@ namespace IBlameYou.Core
             }
             if (openedAt < 0f) openedAt = Time.unscaledTime;
 
-            float width = Mathf.Min(560f, Screen.width - 20f); // 좁은 창에서도 화면 안에
-            float height = Mathf.Min(academyOpen || towerOpen ? 640f : 520f, Screen.height - 20f); // 수정 탑 6항목 (2026-11-24)
+            float height = academyOpen || towerOpen ? 640f : 520f; // 수정 탑 6항목 (2026-11-24)
+            // 낮은 창: 높이를 자르면 BeginArea가 아래 "돌아가기"·"출발"을 잘라 마우스로 못 눌렀다 → 창 전체를 줄인다 (쉼터 창의 fit과 같음)
+            float fit = Mathf.Clamp(Mathf.Min(1f, (Screen.height - 20f) / height), 0.5f, 1f);
+            float width = Mathf.Min(560f, (Screen.width - 20f) / fit); // 좁은 창에서도 화면 안에 (줄인 뒤 기준)
             var area = new Rect((Screen.width - width) / 2f, (Screen.height - height) / 2f, width, height);
             float t = Mathf.Clamp01((Time.unscaledTime - openedAt) / 0.3f);
             var screenMatrix = GUI.matrix;
-            float pop = t >= 1f ? 1f : Mathf.Lerp(0.88f, 1f, Mathf.SmoothStep(0f, 1f, t));
+            float pop = (t >= 1f ? 1f : Mathf.Lerp(0.88f, 1f, Mathf.SmoothStep(0f, 1f, t))) * fit;
             if (pop != 1f) GUIUtility.ScaleAroundPivot(new Vector2(pop, pop), area.center);
             GUI.Box(area, GUIContent.none, panel);
             GUI.Box(area, GUIContent.none, panel); // 두 겹으로 덜 비치게 (시작 화면과 같은 방식)
@@ -333,7 +335,7 @@ namespace IBlameYou.Core
             var left = bodyLeft.Get(body, s => s.alignment = TextAnchor.MiddleLeft);
             var note = noteLeft.Get(small, s => s.alignment = TextAnchor.UpperLeft);
             const float rowHeight = 62f;
-            float viewHeight = Mathf.Max(140f, Mathf.Min(Screen.height - 20f, 640f) - 300f);
+            float viewHeight = 640f - 300f; // 창 높이는 고정 640 (낮은 화면은 창 전체를 줄인다, OnGUI의 fit)
             // 키보드로 고른 줄이 바뀔 때만 그 줄이 보이게 스크롤 (마우스 휠과 다투지 않게, 리뷰 LOW)
             if (keyboardUsed && towerSelection != lastScrollSelection && towerSelection < SpellBook.Academy.Length)
                 academyScroll.y = Mathf.Clamp(academyScroll.y, (towerSelection + 1) * rowHeight - viewHeight, towerSelection * rowHeight);
