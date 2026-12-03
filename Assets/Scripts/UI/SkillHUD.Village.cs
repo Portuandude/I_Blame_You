@@ -307,6 +307,7 @@ namespace IBlameYou.UI
             var rect = new Rect((Screen.width - width) / 2f, Mathf.Max(16f, (Screen.height - height) / 2f), width, height);
 
             DrawVillageBackdrop();
+            var fitMatrix = FitWindowToScreen(ref rect);
             var previousMatrix = BeginCardPop(rect, villageOpenedAt, 0);
             DrawCard(rect, "공용");
 
@@ -357,6 +358,7 @@ namespace IBlameYou.UI
                     smallCenter);
             if (CuteButton.Button(new Rect(rect.center.x - 70f, rect.yMax - 44f, 140f, 32f), "닫기", cardButton)) CloseVillage(false, true);
             GUI.matrix = previousMatrix;
+            GUI.matrix = fitMatrix;
         }
     }
 }
