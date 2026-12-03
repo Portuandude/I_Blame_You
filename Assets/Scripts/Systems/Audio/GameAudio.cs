@@ -21,6 +21,8 @@ namespace IBlameYou.Systems
         private readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
         private readonly Dictionary<string, float> lastPlayed = new Dictionary<string, float>();
         private AudioSource[] voices;
+        private float[] voiceVolume;   // 칸마다 요청한 크기 (효과음 볼륨 막대를 바꾸면 이미 나는 소리에도 곱해 다시 적용)
+        private float appliedSfxVolume;
         private int nextVoice;
         private AudioSource musicA;
         private AudioSource musicB;
@@ -126,6 +128,8 @@ namespace IBlameYou.Systems
         {
             voices = new AudioSource[SfxVoices];
             for (int i = 0; i < SfxVoices; i++) voices[i] = CreateSource(false);
+            voiceVolume = new float[SfxVoices];
+            appliedSfxVolume = SfxVolume;
             var musicObject = new GameObject("Music");
             musicObject.transform.SetParent(transform, false);
             musicA = CreateSource(true, musicObject);
@@ -175,6 +179,7 @@ namespace IBlameYou.Systems
             nextVoice = (pick + 1) % voices.Length;
             source.Stop();
             source.clip = clip;
+            voiceVolume[pick] = volume;
             source.volume = SfxVolume * volume;
             source.pitch = basePitch + Random.Range(-pitchJitter, pitchJitter);
             if (delay > 0f) source.PlayDelayed(delay);
@@ -219,6 +224,14 @@ namespace IBlameYou.Systems
             Fade(musicB, step, silent);
             if (currentMusic != null) currentMusic.pitch = Mathf.MoveTowards(currentMusic.pitch, musicPitch, Time.unscaledDeltaTime * MusicPitchSpeed);
             UpdateMusicFilter();
+            if (appliedSfxVolume != SfxVolume) ApplySfxVolume();
+        }
+
+        // 일시정지 창에서 효과음 크기를 바꾸면 이미 나는 긴 소리(결과 징글·예약된 소리)에도 바로 (버그 점검 2026-12-03)
+        private void ApplySfxVolume()
+        {
+            appliedSfxVolume = SfxVolume;
+            for (int i = 0; i < voices.Length; i++) voices[i].volume = SfxVolume * voiceVolume[i];
         }
 
         private void UpdateMusicFilter()
