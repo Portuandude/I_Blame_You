@@ -190,8 +190,18 @@ namespace IBlameYou.Systems
             musicPitch = 1f; // 곡 파일이 없어도 이전 곡 빠르기는 원래대로
             if (clip == null) return;
 
-            // 지금 곡의 반대쪽. 지금 곡이 없으면(StopMusic 뒤 줄어드는 중) 더 작은 쪽을 써서, 줄어들던 곡을 갑자기 끊어 딸깍 소리가 나지 않게 (버그 점검 2026-11-25)
-            var next = currentMusic == musicA ? musicB : currentMusic == musicB ? musicA : (musicA.volume <= musicB.volume ? musicA : musicB);
+            // 줄어들던 곡으로 곧바로 돌아오면(마을 문턱을 빠르게 오감) 그 소리를 끊고 처음부터 틀지 않고 다시 키운다
+            var fading = currentMusic == musicA ? musicB : currentMusic == musicB ? musicA : null;
+            if (fading == null) fading = musicA.clip == clip ? musicA : musicB; // 지금 곡이 없으면(StopMusic 뒤) 같은 곡을 가진 쪽
+            if (fading.isPlaying && fading.clip == clip)
+            {
+                currentMusic = fading; // 볼륨은 Fade가 다시 올린다
+                return;
+            }
+
+            // 지금 들리는 크기가 더 작은 쪽을 쓴다: 보통은 꺼진 반대쪽이고, 세 곡을 빠르게 바꿔 둘 다 울리는 중이면 덜 들리는 쪽을 끊어 딸깍 소리를 줄인다
+            // (지금 곡이 없을 때도 같다, 버그 점검 2026-11-25)
+            var next = Audible(musicA) <= Audible(musicB) ? musicA : musicB;
             next.clip = clip;
             next.volume = 0f;
             next.pitch = 1f;
@@ -221,6 +231,8 @@ namespace IBlameYou.Systems
             musicFilter.cutoffFrequency = Mathf.Exp(log);
             if (!musicMuffled && musicFilter.cutoffFrequency >= OpenCutoff - 1f) musicFilter.enabled = false;
         }
+
+        private static float Audible(AudioSource source) => source.isPlaying ? source.volume : 0f;
 
         private void Fade(AudioSource source, float step, bool silent)
         {
