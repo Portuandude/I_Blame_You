@@ -338,7 +338,7 @@ namespace IBlameYou.Core
         private void Apply()
         {
             if (Applying) return;
-            bool screenChanged = resolution != DisplaySettings.Resolution || mode != DisplaySettings.Mode;
+            bool screenChanged = resolution != DisplaySettings.Resolution || mode != DisplaySettings.Mode || DisplaySettings.NotApplied;
             bool comfortChanged = shake != ComfortSettings.ShakePercent || flash != ComfortSettings.FlashPercent;
             bool frameChanged = frameLimit != DisplaySettings.FrameLimit;
             if (!screenChanged && !comfortChanged && !frameChanged)

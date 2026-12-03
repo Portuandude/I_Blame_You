@@ -221,8 +221,8 @@ namespace IBlameYou.Enemies
             GoblinArrowFx.Released(origin);
             GoblinArrowFx.Attach(go, target);
             Vector2 flight = direction.normalized;
-            arrow.Impact = point => GoblinArrowFx.Stick(point, flight, look);
-            arrow.Hit = health => GoblinArrowFx.Splinter(go.transform.position, flight);
+            arrow.Impact = point => GoblinArrowFx.Stick(point, flight, look, go.transform.parent); // 박힌 화살도 방에 묶는다 (방을 옮기면 같이 치워지게)
+            arrow.Hit = health => { if (!arrow.LastHitBlocked) GoblinArrowFx.Splinter(go.transform.position, flight); }; // 무적(대시 등)으로 막히면 맞은 것처럼 조각을 튀기지 않는다
         }
 
         private void EndShot()

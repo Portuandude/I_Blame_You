@@ -176,8 +176,8 @@ namespace IBlameYou.Systems
             if (CameraNear()) GameAudio.PlaySfxPitched("BowTwang", 1.35f, 0.4f); // 시위 대신 기계 발사대: 높고 짧게
             IBlameYou.Enemies.GoblinArrowFx.Attach(go, player);
             var flight = new Vector2(direction, 0f);
-            arrow.Impact = point => IBlameYou.Enemies.GoblinArrowFx.Stick(point, flight, look);
-            arrow.Hit = health => IBlameYou.Enemies.GoblinArrowFx.Splinter(go.transform.position, flight);
+            arrow.Impact = point => IBlameYou.Enemies.GoblinArrowFx.Stick(point, flight, look, go.transform.parent); // 박힌 화살도 방에 묶는다
+            arrow.Hit = health => { if (!arrow.LastHitBlocked) IBlameYou.Enemies.GoblinArrowFx.Splinter(go.transform.position, flight); }; // 무적으로 막히면 조각 없이
         }
     }
 }

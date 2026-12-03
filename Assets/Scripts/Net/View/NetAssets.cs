@@ -168,12 +168,25 @@ namespace IBlameYou.Net
             var filter = (FilterMode)r.ReadByte();
             var wrap = (TextureWrapMode)r.ReadByte();
             byte[] png = r.ReadBytes();
+            // 깨진 메시지의 터무니없는 크기로 거대한 텍스처를 만들지 않게 (호출한 쪽 NetSession.Handle이 예외를 잡는다)
+            if (width < 0 || height < 0 || width > MaxTextureSide || height > MaxTextureSide)
+                throw new System.FormatException($"texture {id} size {width}x{height}");
             var texture = new Texture2D(Mathf.Max(1, width), Mathf.Max(1, height), TextureFormat.RGBA32, false);
-            if (png != null) texture.LoadImage(png);
+            // 호스트가 PNG 만들기에 실패해 빈 바이트가 오면 초기화 안 된 픽셀(회색·쓰레기)이 보이던 것: 투명으로 둔다
+            if (png == null || png.Length == 0 || !texture.LoadImage(png)) ClearTexture(texture);
             texture.filterMode = filter;
             texture.wrapMode = wrap;
             if (textures.TryGetValue(id, out var old) && old != null) NetUnity.Destroy(old);
             textures[id] = texture;
+        }
+
+        private const int MaxTextureSide = 8192;
+
+        private static void ClearTexture(Texture2D texture)
+        {
+            var pixels = new Color32[texture.width * texture.height];
+            texture.SetPixels32(pixels);
+            texture.Apply(false);
         }
 
         public void ReadSprite(NetReader r)

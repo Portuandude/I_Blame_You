@@ -73,7 +73,7 @@ namespace IBlameYou.Systems
         // 최대 마나를 늘린다 (늘어난 만큼 현재 마나도 채운다).
         public void AddMax(float amount, bool fillCurrent = true)
         {
-            if (float.IsNaN(amount)) return;
+            if (float.IsNaN(amount) || float.IsInfinity(amount)) return; // 기력과 같게
             maxMana = Mathf.Max(1f, maxMana + amount); // 최대치가 0 이하면 재생이 영영 멈추던 것 (버그 점검 2026-11-25)
             SetCurrent(fillCurrent ? current + Mathf.Max(amount, 0f) : current); // fillCurrent false: 장비처럼 끼고 빼기를 반복해도 회복되지 않게
         }
@@ -94,6 +94,7 @@ namespace IBlameYou.Systems
         public bool TryConsume(float amount, ManaUser user)
         {
             LastPaidByCover = false;
+            if (float.IsNaN(amount)) return false; // NaN이 피의 계약 대체로 넘어가 값 없이 "냈다"가 되던 것 (기력과 같게)
             if (amount <= 0f) return true;
             amount *= TotalCostMultiplier;
             if (!HasEnough(amount))

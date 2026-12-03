@@ -204,12 +204,9 @@ namespace IBlameYou.Systems
             transform.rotation = Quaternion.Euler(0f, 0f, angle);
         }
 
-        // OverlapCircleAll과 같은 결과 (트리거 포함 여부는 프로젝트 설정 queriesHitTriggers를 따른다)
-        private void Overlap(Vector2 center, float r)
-        {
-            var filter = new ContactFilter2D { useTriggers = Physics2D.queriesHitTriggers };
-            Physics2D.OverlapCircle(center, r, filter, overlaps);
-        }
+        // OverlapCircleAll과 같은 결과: Ignore Raycast 레이어는 빼고, 트리거 포함 여부는 queriesHitTriggers (OverlapQuery와 같은 필터.
+        // 예전엔 레이어 마스크가 빠져 Ignore Raycast에 둔 콜라이더도 맞히거나 유도 대상으로 잡을 수 있었다)
+        private void Overlap(Vector2 center, float r) => OverlapQuery.Circle(center, r, overlaps);
 
         // 아직 맞히지 않은 살아 있는 대상 중 가장 가까운 것. 지금 무적인 대상(대시·순간이동·등장 중)은 고르지 않는다.
         private HealthSystem FindTarget(Vector2 position)

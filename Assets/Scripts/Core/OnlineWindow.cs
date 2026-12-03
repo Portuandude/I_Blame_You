@@ -27,6 +27,22 @@ namespace IBlameYou.Core
         private string address;
         private string portText;
         private List<string> localAddresses;
+        private string addressText; // 주소 목록 글 (주소를 다시 찾을 때만 새로 만든다)
+
+        // 가상 어댑터(VirtualBox·Hyper-V·WSL·Docker)가 많은 PC에서 주소가 여러 줄이 되어 아래 방화벽 안내와 겹치던 것:
+        // 앞(우선순위 높은, AddressRanking) 3개만 보이고 나머지는 "외 N개"
+        private const int ShownAddresses = 3;
+
+        private static string AddressText(List<string> addresses)
+        {
+            if (addresses.Count == 0) return "(찾지 못함)";
+            var labels = new List<string>(ShownAddresses + 1);
+            for (int i = 0; i < addresses.Count && i < ShownAddresses; i++)
+                labels.Add(AddressRanking.IsVirtualLan(addresses[i]) ? addresses[i] + " (가상 LAN)" : addresses[i]);
+            if (addresses.Count > ShownAddresses) labels.Add($"외 {addresses.Count - ShownAddresses}개");
+            return string.Join("   ", labels);
+        }
+
         private int openedFrame = -1;
         private float copiedAt = -10f;
         private string addressError;
@@ -122,10 +138,9 @@ namespace IBlameYou.Core
                 y += 48f;
                 GUI.Label(new Rect(x, y, inner, 22f), "친구에게 알려 줄 주소 (포트 " + NetSession.Port + "):", note);
                 y += 24f;
-                if (localAddresses == null) localAddresses = LocalAddresses();
-                var labels = new List<string>(localAddresses.Count);
-                foreach (var ip in localAddresses) labels.Add(AddressRanking.IsVirtualLan(ip) ? ip + " (가상 LAN)" : ip);
-                string list = localAddresses.Count > 0 ? string.Join("   ", labels) : "(찾지 못함)";
+                if (localAddresses == null) { localAddresses = LocalAddresses(); addressText = null; }
+                if (addressText == null) addressText = AddressText(localAddresses);
+                string list = addressText;
                 bool canCopy = localAddresses.Count > 0;
                 float labelWidth = canCopy ? inner - 150f : inner;
                 GUI.Label(new Rect(x, y, labelWidth, 44f), "<b>" + list + "</b>", note);

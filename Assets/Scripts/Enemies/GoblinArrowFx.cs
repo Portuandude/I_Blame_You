@@ -60,7 +60,7 @@ namespace IBlameYou.Enemies
         }
 
         // 벽·바닥에 박힌 화살. point: 부딪힌 자리, direction: 날아가던 방향, look: 날아가던 화살 그림 (모양·크기를 그대로 쓴다).
-        public static void Stick(Vector2 point, Vector2 direction, SpriteRenderer look)
+        public static void Stick(Vector2 point, Vector2 direction, SpriteRenderer look, Transform parent = null)
         {
             if (direction.sqrMagnitude < 0.0001f) direction = Vector2.right;
             direction.Normalize();
@@ -92,6 +92,7 @@ namespace IBlameYou.Enemies
 
             fx.sprite.color = fx.baseColor;
             fx.sprite.sortingOrder = 5;
+            if (parent != null) go.transform.SetParent(parent, true); // 크기를 정한 뒤에 (월드 크기·자리 유지). 방이 치워지면 같이 사라진다
 
             // 부딪힌 자리 작은 먼지 조각
             for (int i = 0; i < 2; i++)

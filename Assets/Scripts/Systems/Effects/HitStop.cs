@@ -44,6 +44,15 @@ namespace IBlameYou.Systems
             Time.timeScale = StopScale;
         }
 
+        // 다른 연출(보스 격파 슬로모션)이 시간을 넘겨받을 때: 히트스톱을 치운다. 파괴는 프레임 끝이라 OnDestroy는 그때의
+        // timeScale이 StopScale이 아니면(넘겨받은 쪽이 바꿨으면) 건드리지 않는다.
+        public static void Cancel()
+        {
+            if (instance == null) return;
+            Destroy(instance.gameObject);
+            instance = null;
+        }
+
         private void Update()
         {
             if (Time.unscaledTime >= endTime) Destroy(gameObject);

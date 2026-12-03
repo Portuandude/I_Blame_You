@@ -47,6 +47,7 @@ namespace IBlameYou.Systems
 
         private void OnTriggerEnter2D(Collider2D other)
         {
+            if (other.isTrigger) return; // 감지 범위 같은 트리거는 몸이 아니다 (멀리 있는 적까지 느려지던 것). Exit도 같이 거른다
             var stats = other.GetComponentInParent<CombatStats>();
             if (stats == null) return;
             inside.TryGetValue(stats, out int count);
@@ -56,6 +57,7 @@ namespace IBlameYou.Systems
 
         private void OnTriggerExit2D(Collider2D other)
         {
+            if (other.isTrigger) return;
             var stats = other.GetComponentInParent<CombatStats>();
             if (stats == null || !inside.TryGetValue(stats, out int count)) return;
             if (count > 1) { inside[stats] = count - 1; return; } // 아직 다른 콜라이더가 덩굴 위

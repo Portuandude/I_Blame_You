@@ -29,6 +29,10 @@ namespace IBlameYou.Core
 
         private static bool settingsLoaded;
 
+        // 도메인 리로드 없이 다시 플레이하면 저장된 설정을 다시 읽지 않던 것 (DisplaySettings와 같음)
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetSettingsLoaded() => settingsLoaded = false;
+
         // 처음 한 번만 저장된 설정을 GameSession/GameAudio에 적용한다 (없으면 지금 기본값 유지).
         public static void LoadSettings()
         {

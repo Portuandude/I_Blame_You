@@ -34,6 +34,9 @@ namespace IBlameYou.Core
         private float lookX, lookXVelocity;   // 앞보기: 움직이는 쪽으로 더 보기
         private float lookY, lookYVelocity;   // 빠르게 떨어질 때 아래로 더 보기
         private Rect? bounds;
+        private float boundsEaseUntil = -1f; // 이때까지(실제 시간) 좁아진 경계 안으로 천천히 들어간다 (SetBounds ease)
+        private const float BoundsEaseTime = 0.5f;  // 14유닛/초 × 0.5초 = 7유닛 (구역 경계는 방보다 한두 칸 좁다)
+        private const float BoundsEaseSpeed = 14f; // 유닛/초
 
         // 흔들림을 얹기 전의 순수 추적 위치. SmoothDamp 상태가 흔들림에 오염되지 않도록 따로 들고 있는다.
         private Vector3 followPosition;
@@ -67,6 +70,7 @@ namespace IBlameYou.Core
             if (target == null) return;
 
             lookX = lookXVelocity = 0f; // 방을 옮기면 앞보기는 다시 천천히 쌓는다
+            boundsEaseUntil = -1f;
             lookY = lookYVelocity = 0f;
             followPosition = Clamp(DesiredPosition());
             velocity = Vector3.zero;
@@ -75,9 +79,12 @@ namespace IBlameYou.Core
 
         public Rect? Bounds => bounds;
 
-        public void SetBounds(Rect worldBounds)
+        // ease: 지금 화면이 새 경계 밖이면 한 프레임에 튀지 않고 짧게 미끄러져 들어간다 (전투 구역이 잠기며 경계가 좁아질 때).
+        // 방을 옮길 때는 SnapToTarget이 바로 맞춘다.
+        public void SetBounds(Rect worldBounds, bool ease = false)
         {
             bounds = worldBounds;
+            boundsEaseUntil = ease ? Time.unscaledTime + BoundsEaseTime : -1f;
         }
 
         public void Shake(float duration, float magnitude)
@@ -114,10 +121,17 @@ namespace IBlameYou.Core
 
             UpdateLook();
             Vector3 unclamped = Vector3.SmoothDamp(followPosition, DesiredPosition(), ref velocity, smoothTime);
-            followPosition = Clamp(unclamped);
+            Vector3 clamped = Clamp(unclamped);
             // 방 경계에 막힌 축은 쌓인 속도를 버린다 (앞보기로 목표가 경계 밖에 있다가 방향을 바꿀 때 한쪽으로 쏠리지 않게)
-            if (!Mathf.Approximately(unclamped.x, followPosition.x)) velocity.x = 0f;
-            if (!Mathf.Approximately(unclamped.y, followPosition.y)) velocity.y = 0f;
+            if (!Mathf.Approximately(unclamped.x, clamped.x)) velocity.x = 0f;
+            if (!Mathf.Approximately(unclamped.y, clamped.y)) velocity.y = 0f;
+            if (Time.unscaledTime < boundsEaseUntil && (Clamp(followPosition) - followPosition).sqrMagnitude > 0.0001f)
+                followPosition = Vector3.MoveTowards(followPosition, clamped, BoundsEaseSpeed * Time.unscaledDeltaTime); // 아직 새 경계 밖: 지난 자리에서 안으로 미끄러지기
+            else
+            {
+                boundsEaseUntil = -1f; // 경계 안에 들어왔으면 평소대로
+                followPosition = clamped;
+            }
 
             Vector3 shake = Vector3.zero;
             if (shakeTimeRemaining > 0f && Time.timeScale > 0f) // 멈춘 동안(일시정지·창)은 흔들지 않는다: 시간이 안 흘러 같은 세기로 계속 떨렸다 (버그 점검 2026-11-22)
