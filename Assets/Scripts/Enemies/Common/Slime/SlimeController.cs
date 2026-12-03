@@ -216,6 +216,8 @@ namespace IBlameYou.Enemies
 
             float dx = target.position.x - transform.position.x;
             if (Mathf.Abs(dx) > attackRange) return false;
+            // 아래층 플레이어를 향해 발판 끝에서 도약하면 낭떠러지로 떨어지던 것 (추적은 LedgeAhead로 멈추는데 공격은 안 봤다)
+            if (target.position.y < transform.position.y - 1.5f && LedgeAhead(dx >= 0f ? 1f : -1f, obstacleLayer)) return false;
 
             SetFacing(dx >= 0f ? 1f : -1f);
             moveDirection = 0f;

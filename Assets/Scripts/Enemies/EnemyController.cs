@@ -254,6 +254,9 @@ namespace IBlameYou.Enemies
             Physics2D.OverlapBox(bounds.center, bounds.size, 0f, filter, contactOverlaps);
             foreach (var hit in contactOverlaps)
             {
+                // 지형(강체 없음)과 자기 몸은 건너뛴다: 발밑 타일 콜라이더마다 GetComponentInParent로 계층을 올라가던 것 (맞을 대상인 플레이어는 강체가 있다)
+                var body = hit.attachedRigidbody;
+                if (body == null || body == Rb) continue;
                 var targetHealth = hit.GetComponentInParent<HealthSystem>();
                 if (targetHealth == null || targetHealth == Health) continue;
                 if (targetHealth.GetComponent<EnemyController>() != null) continue; // 적끼리는 피해 없음
@@ -280,8 +283,8 @@ namespace IBlameYou.Enemies
                 VfxPlayer.DeathPop(transform.position + Vector3.up * 0.4f, Mathf.Abs(transform.localScale.y));
             if (IBlameYou.Core.RunGold.RankOf(this) == EnemyRank.Elite) PlayEliteDefeatFx();
             OnDied();
+            Destroy(gameObject, destroyDelayAfterDeath); // 먼저 예약: Killed 구독자가 예외를 내도 시체가 남지 않게 (지연 파괴라 구독자는 아직 이 몸을 읽을 수 있다)
             Killed?.Invoke(this, Stats != null ? Stats.Stats.experience : 0f);
-            Destroy(gameObject, destroyDelayAfterDeath);
         }
 
         // 정예 처치 연출 (전투 손맛, 2026-11-12): 어미 슬라임·고블린 대전사를 쓰러뜨리면 작은 화면 흔들림 + 몸 가운데에 큰 별 펑.
