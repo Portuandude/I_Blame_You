@@ -270,7 +270,7 @@ namespace IBlameYou.Net
                     if (mode == Mode.Joining)
                     {
                         status = "연결됨, 호스트 대답을 기다리는 중...";
-                        transport.Send(HelloMessage.Write(SystemInfo.deviceName));
+                        transport.Send(HelloMessage.Write(SystemInfo.deviceName, IBlameYou.Core.SaveData.CharacterCode())); // 고른 캐릭터 코드 (없으면 빈 문자열)
                     }
                     else if (mode == Mode.Hosting)
                     {
@@ -326,6 +326,30 @@ namespace IBlameYou.Net
             GUI.Box(new Rect((Screen.width - w) / 2f, 14f, w, 56f), line + "\n<size=13>F10: 그만두기</size>", reconnectStyle);
         }
 
+        // 호스트: 친구 캐릭터 코드와 내 캐릭터 코드를 맞춘다 (IBlameYou.Systems.CharacterSlotRule.Match).
+        // 받아 주면 true와 두 사람이 쓸 코드, 거절하면 false와 이유.
+        private static bool AgreeCharacterCode(string friendCode, out string sharedCode, out string refuse)
+        {
+            string hostCode = IBlameYou.Core.SaveData.CharacterCode();
+            refuse = null;
+            sharedCode = hostCode;
+            switch (IBlameYou.Systems.CharacterSlotRule.Match(hostCode, friendCode))
+            {
+                case IBlameYou.Systems.CharacterSlotRule.MatchResult.Mismatch:
+                    refuse = IBlameYou.Systems.CharacterSlotRule.MismatchReason(hostCode, friendCode);
+                    return false;
+                case IBlameYou.Systems.CharacterSlotRule.MatchResult.HostAdopts:
+                    sharedCode = IBlameYou.Systems.CharacterSlotRule.Normalize(friendCode);
+                    IBlameYou.Core.SaveData.SetCharacterCode(sharedCode);
+                    return true;
+                case IBlameYou.Systems.CharacterSlotRule.MatchResult.BothNew:
+                    sharedCode = IBlameYou.Core.SaveData.EnsureCharacterCode();
+                    return true;
+                default: // Same, ClientAdopts
+                    return true;
+            }
+        }
+
         private void HandleMessage(byte[] data)
         {
             var type = (MsgType)data[0];
@@ -335,16 +359,23 @@ namespace IBlameYou.Net
                 switch (type)
                 {
                     case MsgType.Hello:
-                        HelloMessage.Read(r, out ushort version, out string name);
+                        HelloMessage.Read(r, out ushort version, out string name, out string friendCode);
                         if (version != NetProtocol.Version)
                         {
                             transport.Send(WelcomeMessage.Write(false, $"게임 버전이 달라요 (호스트 {NetProtocol.Version}, 친구 {version}). 같은 빌드로 해 주세요."));
                             return;
                         }
+                        // 캐릭터 코드 (2026-12-03): 두 사람 코드가 같아야 진행. 코드 없는(처음 같이 하는) 쪽은 상대 코드로 맞춘다
+                        if (!AgreeCharacterCode(friendCode, out string sharedCode, out string refuse))
+                        {
+                            transport.Send(WelcomeMessage.Write(false, refuse));
+                            status = "친구를 받지 않았어요: " + refuse;
+                            return;
+                        }
                         peerReady = true;
                         peerName = string.IsNullOrEmpty(name) ? "친구" : name;
                         tracker.Reset();
-                        transport.Send(WelcomeMessage.Write(true, null));
+                        transport.Send(WelcomeMessage.Write(true, null, sharedCode));
                         ping.Reset(Time.unscaledTime);
                         status = $"{peerName} 접속! P2(공격)는 친구 마우스로 해요.";
                         PeerJoined?.Invoke();
@@ -366,13 +397,15 @@ namespace IBlameYou.Net
 
             if (mode == Mode.Joining && type == MsgType.Welcome)
             {
-                WelcomeMessage.Read(r, out _, out bool accepted, out string reason);
+                WelcomeMessage.Read(r, out _, out bool accepted, out string reason, out string sharedCode);
                 if (!accepted)
                 {
-                    reconnect.Forget(); // 버전이 다르면 다시 해 봐야 같다
+                    reconnect.Forget(); // 버전·캐릭터 코드가 다르면 다시 해 봐야 같다
                     Shutdown(reason ?? "호스트가 거절했어요.");
                     return;
                 }
+                // 내 캐릭터에 코드가 없었으면 호스트 코드로 맞춘다 (다음부터 이 캐릭터로 같이 할 수 있게)
+                if (IBlameYou.Core.SaveData.CharacterCode().Length == 0) IBlameYou.Core.SaveData.SetCharacterCode(sharedCode);
                 bool again = reconnect.InProgress;
                 reconnect.Remember(joinAddress, joinPort);
                 clientViewKept = false;
