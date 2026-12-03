@@ -4,7 +4,7 @@ using NUnit.Framework;
 
 namespace IBlameYou.Tests
 {
-    // 스테이지 1→5 연속·쉼터·저장 슬롯 규칙 (Chunks/RunFlowRule·RestRule·SaveSlotRule).
+    // 스테이지 1→5 연속·쉼터·저장 슬롯·캐릭터 슬롯 규칙 (Chunks/RunFlowRule·RestRule·SaveSlotRule·CharacterSlotRule).
     public class RunFlowRuleTests
     {
         [Test]
@@ -73,6 +73,65 @@ namespace IBlameYou.Tests
             Assert.AreEqual(1, SaveSlotRule.Clamp(0));
             Assert.AreEqual(99, SaveSlotRule.Clamp(500));
             Assert.AreEqual("슬롯 05", SaveSlotRule.Label(5));
+        }
+
+        [Test]
+        public void CharacterSlotsKeepOldKeysForCharacterOne()
+        {
+            // 캐릭터 1은 예전 키 그대로 (지금까지의 저장이 캐릭터 1에 보인다), 캐릭터 2·3은 앞에 CharN.
+            Assert.AreEqual("City.HeartDust.Normal", CharacterSlotRule.CharacterKey("City.HeartDust.Normal", 1));
+            Assert.AreEqual("Char2.City.HeartDust.Normal", CharacterSlotRule.CharacterKey("City.HeartDust.Normal", 2));
+            Assert.AreEqual("Run.Save", CharacterSlotRule.SaveKey("Run.Save", 1, 1));
+            Assert.AreEqual("Slot07.Run.Save", CharacterSlotRule.SaveKey("Run.Save", 1, 7));
+            Assert.AreEqual("Char3.Run.Save", CharacterSlotRule.SaveKey("Run.Save", 3, 1));
+            Assert.AreEqual("Char2.Slot99.Hidden.Revivals", CharacterSlotRule.SaveKey("Hidden.Revivals", 2, 99));
+            Assert.AreEqual("Char3.Run.Save", CharacterSlotRule.SaveKey("Run.Save", 9, 0), "범위 밖은 1~3·1~99로");
+            Assert.AreEqual(1, CharacterSlotRule.Step(3, 1));
+            Assert.AreEqual(3, CharacterSlotRule.Step(1, -1));
+            Assert.AreEqual("캐릭터 2", CharacterSlotRule.Label(2));
+
+            // 캐릭터 3개 × 세이브 슬롯 99개의 키가 모두 다르다
+            var keys = new HashSet<string>();
+            for (int c = CharacterSlotRule.Min; c <= CharacterSlotRule.Max; c++)
+            for (int slot = SaveSlotRule.Min; slot <= SaveSlotRule.Max; slot++)
+                Assert.IsTrue(keys.Add(CharacterSlotRule.SaveKey("Run.Save", c, slot)), $"캐릭터 {c} 슬롯 {slot}");
+            Assert.AreEqual(297, keys.Count);
+        }
+
+        [Test]
+        public void CharacterCodesAreReadableAndNormalize()
+        {
+            var rng = new System.Random(7);
+            for (int i = 0; i < 200; i++)
+            {
+                string code = CharacterSlotRule.NewCode(rng.Next);
+                Assert.AreEqual(CharacterSlotRule.CodeLength, code.Length);
+                Assert.IsTrue(CharacterSlotRule.IsValid(code), code);
+                StringAssert.DoesNotContain("O", code);
+                StringAssert.DoesNotContain("0", code);
+                StringAssert.DoesNotContain("I", code);
+                StringAssert.DoesNotContain("1", code);
+            }
+            Assert.AreEqual("ABC-DEF", CharacterSlotRule.Format("abcdef"));
+            Assert.AreEqual("ABCDEF", CharacterSlotRule.Normalize(" abc-def "));
+            Assert.IsTrue(CharacterSlotRule.IsValid("abc-def"));
+            Assert.IsFalse(CharacterSlotRule.IsValid("ABCDE"));
+            Assert.IsFalse(CharacterSlotRule.IsValid("ABCDEO"), "쓰지 않는 글자가 섞이면 틀린 코드");
+            Assert.IsFalse(CharacterSlotRule.IsValid(null));
+            Assert.AreEqual("없음", CharacterSlotRule.Format(""));
+        }
+
+        [Test]
+        public void OnlineNeedsSameCharacterCode()
+        {
+            Assert.AreEqual(CharacterSlotRule.MatchResult.Same, CharacterSlotRule.Match("ABCDEF", "abc-def"));
+            Assert.AreEqual(CharacterSlotRule.MatchResult.Mismatch, CharacterSlotRule.Match("ABCDEF", "ABCDEG"));
+            Assert.AreEqual(CharacterSlotRule.MatchResult.ClientAdopts, CharacterSlotRule.Match("ABCDEF", ""));
+            Assert.AreEqual(CharacterSlotRule.MatchResult.HostAdopts, CharacterSlotRule.Match("", "ABCDEF"));
+            Assert.AreEqual(CharacterSlotRule.MatchResult.BothNew, CharacterSlotRule.Match("", null));
+            Assert.AreEqual(CharacterSlotRule.MatchResult.ClientAdopts, CharacterSlotRule.Match("ABCDEF", "XY"), "깨진 친구 코드는 없는 것으로");
+            StringAssert.Contains("ABC-DEF", CharacterSlotRule.MismatchReason("ABCDEF", "ABCDEG"));
+            StringAssert.Contains("ABC-DEG", CharacterSlotRule.MismatchReason("ABCDEF", "ABCDEG"));
         }
 
         [Test]
