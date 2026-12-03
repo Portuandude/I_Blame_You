@@ -23,10 +23,15 @@ namespace IBlameYou.Player
         private bool hasHostMouse;
 
         // 새 판마다 처음부터 (PlaytestBootstrap.BuildWorld가 플레이어에 붙이고, 새 판이면 부른다. 쉼터 뒤 다음 스테이지는 이어서 센다)
+        // 이번 판 벨 명상 바퀴 수 (SpellCaster가 센다, 결과 창 줄 끝)
+        public static int MeditationCycles { get; private set; }
+        public static void AddMeditationCycle() => MeditationCycles++;
+
         public static void ResetAll()
         {
             A.Reset();
             B.Reset();
+            MeditationCycles = 0;
         }
 
         private void Awake()
@@ -92,7 +97,8 @@ namespace IBlameYou.Player
         public static string ResultLine()
         {
             if (A.Total < 1.0) return "";
-            return ControlLoadRules.Line(A.Ratio, B.Ratio);
+            string line = ControlLoadRules.Line(A.Ratio, B.Ratio);
+            return MeditationCycles > 0 ? line + $" · 명상 {MeditationCycles}바퀴" : line;
         }
     }
 }

@@ -91,8 +91,12 @@ namespace IBlameYou.Player
                 interactFrame = Time.frameCount;
                 interactTap = UpdateInteractTap(state);
             }
-            return !ABlocked(state) && !state.MovementFrozen && (interactTap || (Input.GetKeyDown(KeyCode.UpArrow) && !KeyBindings.Uses(KeyCode.UpArrow))); // ↑를 P1 키로 바꿨으면 그 키는 위 톡으로만 (누르자마자 들어가지 않게)
+            return !ABlocked(state) && !state.MovementFrozen && (interactTap || (ArrowUpIsAru && Input.GetKeyDown(KeyCode.UpArrow) && !KeyBindings.Uses(KeyCode.UpArrow))); // ↑를 P1 키로 바꿨으면 그 키는 위 톡으로만 (누르자마자 들어가지 않게)
         }
+
+        // 한 키보드 일반 모드에서는 방향키가 벨의 마법 패턴·명상 키라 ↑ 들어가기는 끈다 (W 톡은 그대로, 2026-12-02).
+        // 온라인(호스트 키보드는 모두 아루)·개발자 모드(한 사람이 둘 다)에서는 예전처럼 ↑도 들어가기.
+        private static bool ArrowUpIsAru => P2Input.Remote || GameSession.DevMode;
 
         private static bool UpdateInteractTap(PlayerControlState state)
         {
@@ -263,7 +267,8 @@ namespace IBlameYou.Player
             if (BBlocked) return false;
             for (int i = 0; i < 4; i++)
             {
-                if ((P2Input.Remote && P2Input.GetKeyDown(PatternWasd[i])) || P2Input.GetKeyDown(PatternArrows[i]))
+                if ((P2Input.Remote && P2Input.GetKeyDown(PatternWasd[i]))
+                    || (P2Input.GetKeyDown(PatternArrows[i]) && (P2Input.Remote || !KeyBindings.Uses(PatternArrows[i])))) // 한 키보드에서 아루가 방향키를 자기 키로 바꿨으면 그 키는 아루 것
                 {
                     key = (PatternKey)i;
                     return true;
