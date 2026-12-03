@@ -422,7 +422,7 @@ namespace IBlameYou.Core
 
         private void DrawHelp()
         {
-            string mode = GameSession.DevMode ? "개발자 모드 (숫자키 즉시)" : "일반 모드 (마법진 그리기)";
+            string mode = GameSession.DevMode ? "개발자 모드 (숫자키 즉시)" : "일반 모드 (W/A/S/D 패턴 → 마법진)";
             string text =
                 "<b>기능 테스트</b>  (F6 접기)\n" +
                 $"F7 몬스터·이벤트: <color=#ffd84d>{PickName()}</color>   F8 부르기\n" +
