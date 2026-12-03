@@ -200,6 +200,7 @@ namespace IBlameYou.Net
 
         private void OnDestroy()
         {
+            ReleaseBackground(); // 연결 중에 사라져도 창이 백그라운드에서 계속 도는 설정이 남지 않게
             transport?.Dispose();
             if (instance == this) instance = null;
         }

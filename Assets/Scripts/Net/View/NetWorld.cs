@@ -432,6 +432,8 @@ namespace IBlameYou.Net
         private void ReadLine(NetReader r, Piece p)
         {
             int count = (int)r.ReadVarUInt();
+            // 깨진 메시지의 터무니없는 개수로 수 GB 배열을 만들지 않게 (점 하나 = float 3개 = 12바이트)
+            if (count < 0 || count > r.Remaining / 12) throw new System.FormatException($"line point count {count}");
             if (p.Points == null || p.Points.Length != count) p.Points = new Vector3[count]; // SetPositions가 배열 길이를 쓰므로 딱 맞게
             for (int i = 0; i < count; i++) p.Points[i] = new Vector3(r.ReadFloat(), r.ReadFloat(), r.ReadFloat());
             var line = p.Line;
