@@ -147,6 +147,7 @@ namespace IBlameYou.Player
             if (!RoleInput.PatternKeyDown(out var key)) return;
             if (!Meditation.Press(key, Time.unscaledTime)) return;
             mana.Restore(MeditationRules.ManaPerCycle);
+            InputActivityTracker.AddMeditationCycle();
             GameAudio.PlaySfx("Pickup", 0.35f);
         }
 
