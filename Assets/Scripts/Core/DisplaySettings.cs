@@ -25,6 +25,14 @@ namespace IBlameYou.Core
 
         private static bool loaded;
 
+        // 에디터는 도메인 리로드를 꺼 두어 loaded가 다음 플레이에 남는다: 그러면 Load가 바로 돌아가 지난 플레이 끝에 지워진
+        // 레터박스(DontDestroyOnLoad)를 다시 만들지 않아 16:9 검은 띠가 사라지던 것
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            loaded = false; // originalVSync/FrameRate는 남긴다: 지난 플레이가 바꾼 값을 '원래 값'으로 잡지 않게
+        }
+
         // 실행마다 한 번만 (시작 화면으로 돌아올 때마다 다시 적용하면 창이 깜빡이거나 손으로 바꾼 크기가 되돌아간다).
         public static void Load()
         {
@@ -37,8 +45,11 @@ namespace IBlameYou.Core
                 : Screen.fullScreenMode == FullScreenMode.ExclusiveFullScreen ? DisplayRules.Fullscreen : DisplayRules.Borderless;
             Mode = DisplayRules.SanitizeMode(PlayerPrefs.GetInt(KeyWindowMode, defaultMode));
             if (PlayerPrefs.HasKey(KeyResolution)) Apply(); // 처음 실행(저장 없음)은 Unity 기본 화면을 그대로 둔다
-            originalVSync = QualitySettings.vSyncCount;
-            originalFrameRate = Application.targetFrameRate;
+            if (originalVSync < 0)
+            {
+                originalVSync = QualitySettings.vSyncCount;
+                originalFrameRate = Application.targetFrameRate;
+            }
             FrameLimit = DisplayRules.SanitizeFrameLimit(PlayerPrefs.GetInt(KeyFrameLimit, DisplayRules.FrameDefault));
             if (FrameLimit != DisplayRules.FrameDefault) ApplyFrameLimit();
             EnsureLetterbox();
