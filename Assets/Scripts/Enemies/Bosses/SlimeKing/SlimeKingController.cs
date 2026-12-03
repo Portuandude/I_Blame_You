@@ -110,6 +110,9 @@ namespace IBlameYou.Enemies
         private AimLineFx tentacleLine;      // 첫 촉수가 나갈 쪽
         private readonly List<LandingMarkFx> summonMarks = new List<LandingMarkFx>(); // 어미 슬라임이 나올 자리
         private bool grabbing;
+        // 지금 플레이어를 붙든 킹 (분열 뒤 두 몸). 두 킹이 0.35초 안에 함께 그랩하면 둘째가 첫째의 잠금을 "원래 잠김"으로 기억해
+        // 끝나도 풀지 않아 조작이 영영 잠기던 것: 한 번에 한 킹만 그랩한다. 사라진 킹은 Unity null이 되어 자리를 비운다
+        private static SlimeKingController grabOwner;
         private PlayerControlState grabbedControl;
         private HealthSystem grabbedHealth;
         private bool grabbedWasLocked;
@@ -515,10 +518,12 @@ namespace IBlameYou.Enemies
             // 촉수 둘이 거의 같은 순간 붙으면 그랩이 두 번 시작될 수 있다: 먼저 끝난 쪽의 ReleaseGrab이 grabbedHealth를 비워
             // 남은 쪽이 null을 밟았다 (2026-11-14 플레이테스트 NullReferenceException). 이미 잡고 있으면 새 그랩은 무시하고, 체력은 지역 변수로 든다.
             if (player == null || IsDead || grabbing) yield break;
+            if (grabOwner != null && grabOwner != this) yield break; // 다른 킹이 이미 끌어당기는 중
             var health = player.GetComponent<HealthSystem>();
             if (health == null) yield break;
 
             grabbing = true;
+            grabOwner = this;
             grabbedControl = player.GetComponent<PlayerControlState>();
             grabbedHealth = health;
             grabbedWasLocked = grabbedControl != null && grabbedControl.Locked;
@@ -561,6 +566,7 @@ namespace IBlameYou.Enemies
             grabbedControl = null;
             grabbedHealth = null;
             grabbing = false;
+            if (grabOwner == this) grabOwner = null;
         }
 
         // ---- 패턴 4: 박치기 ----
