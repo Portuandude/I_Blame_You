@@ -404,7 +404,7 @@ namespace IBlameYou.Systems
             if (follow == null) return;
             previousCameraBounds = follow.Bounds;
             lockedCameraBounds = new Rect(area.xMin, FallRecovery.FloorY - 1f, area.width, ChunkData.Height + 1f); // 방 격자 모드에서는 지금 방 바닥 기준
-            follow.SetBounds(lockedCameraBounds);
+            follow.SetBounds(lockedCameraBounds, ease: true); // 방 가장자리에서 잠겨 경계가 좁아져도 화면이 한 프레임에 튀지 않게
         }
 
         private void UnlockCamera()
