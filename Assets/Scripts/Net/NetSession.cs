@@ -26,6 +26,7 @@ namespace IBlameYou.Net
         private ITransport transport;
         private Mode mode;
         private bool peerReady; // 호스트: 친구가 Hello를 보내고 받아들여짐
+        private int helloCharacter = -1; // 친구: 인사를 보낼 때 고른 캐릭터 (환영의 코드는 이 캐릭터에만 맞춘다)
         private string status = "";
         private string peerName = "";
         private bool previousRunInBackground;
@@ -270,6 +271,7 @@ namespace IBlameYou.Net
                     if (mode == Mode.Joining)
                     {
                         status = "연결됨, 호스트 대답을 기다리는 중...";
+                        helloCharacter = IBlameYou.Core.GameSession.Character; // 인사 뒤 환영 전에 캐릭터를 바꾸면 받은 코드를 엉뚱한 캐릭터에 쓰지 않게
                         transport.Send(HelloMessage.Write(SystemInfo.deviceName, IBlameYou.Core.SaveData.CharacterCode())); // 고른 캐릭터 코드 (없으면 빈 문자열)
                     }
                     else if (mode == Mode.Hosting)
@@ -359,6 +361,7 @@ namespace IBlameYou.Net
                 switch (type)
                 {
                     case MsgType.Hello:
+                        if (peerReady) return; // 이미 받은 접속의 두 번째 인사는 무시 (다시 받으면 친구 화면 전체 재전송·효과음이 또 났다)
                         HelloMessage.Read(r, out ushort version, out string name, out string friendCode);
                         if (version != NetProtocol.Version)
                         {
@@ -405,7 +408,7 @@ namespace IBlameYou.Net
                     return;
                 }
                 // 내 캐릭터에 코드가 없었으면 호스트 코드로 맞춘다 (다음부터 이 캐릭터로 같이 할 수 있게)
-                if (IBlameYou.Core.SaveData.CharacterCode().Length == 0) IBlameYou.Core.SaveData.SetCharacterCode(sharedCode);
+                if (IBlameYou.Core.GameSession.Character == helloCharacter && IBlameYou.Core.SaveData.CharacterCode().Length == 0) IBlameYou.Core.SaveData.SetCharacterCode(sharedCode);
                 bool again = reconnect.InProgress;
                 reconnect.Remember(joinAddress, joinPort);
                 clientViewKept = false;
