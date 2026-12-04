@@ -2,6 +2,13 @@
 
 최신 실행이 맨 위. 최근 3개만 두고 오래된 기록은 [LOG_ARCHIVE.md](LOG_ARCHIVE.md)로 옮긴다.
 
+## 2026-12-04 13:33 UTC
+- 브랜치/PR: `claude/project-thread-vbxctx` → #168 (머지됨, editmode 성공), 리뷰 반영·문서 후속 PR
+- 범위: 백로그는 아트·사람 확인 대기. #163(조작)·#161(추적 AI) 파일과 선악도는 건드리지 않음. 두 PR 밖 코드 짧은 점검(정적 이벤트 해제·플레이어 찾기 간격·무작위 범위·이동 발판·순간이동·촉수·스위치 룬·등불 퍼즐)에서 확정 버그 없음
+- 완료: ① **초대 코드 온라인 (Unity Relay, 기획 F1 ②)** — "초대 코드로 방 열기"·"코드로 참가", 코드로 다시 붙기, 직접 IP 그대로. 새 패키지 multiplayer 2.5.1·transport 2.7.4. 순수 `ChunkSendQueue`·`InviteCode`·`ReconnectPlan.RememberInviteCode` 테스트 8개 (적대적 리뷰 APPROVE, LOW 3건 후속 PR로 반영)
+- 사람 확인 필요: Unity Cloud 프로젝트 연결 + Relay 켜기(`Docs/OnlinePlay.md`), 서로 다른 인터넷 두 대로 플레이테스트. PR #161은 develop과 충돌(`SlimeController.cs`·`Projectile.cs`)
+- 로컬 테스트: EditMode 373개 통과
+
 ## 2026-12-04 11:08 UTC
 - 브랜치/PR: `claude/project-thread-pwxhn8` → #167 (auto-merge 켬)
 - 범위: 백로그는 아트·사람 확인 대기. 열린 PR #163(조작 재설계)·#161(추적 AI)의 파일과 선악도는 건드리지 않음. 예약은 하루 2번(한국 10:33·22:33)으로 새로 켬

@@ -58,6 +58,13 @@ namespace IBlameYou.Core
             portText = PlayerPrefs.GetInt(PortKey, NetProtocol.DefaultPort).ToString();
             localAddresses = null;
             addressError = null;
+            // 친구가 메신저에서 초대 코드를 복사해 두고 창을 열면 코드 칸에 미리 넣는다 (코드 모양일 때만)
+            if (string.IsNullOrEmpty(codeText))
+            {
+                string pasted = "";
+                try { pasted = InviteCode.Normalize(GUIUtility.systemCopyBuffer); } catch (System.Exception) { }
+                if (pasted.Length == 6 && InviteCode.IsValid(pasted)) codeText = pasted; // 6자리(중계 서버 코드 길이)만: 다른 복사 글을 화면에 띄우지 않게
+            }
             GameAudio.PlaySfx("PauseOpen", 0.5f, 0.03f);
         }
 
