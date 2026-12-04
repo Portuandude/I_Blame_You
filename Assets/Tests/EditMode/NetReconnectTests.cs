@@ -7,6 +7,24 @@ namespace IBlameYou.Tests
     public class NetReconnectTests
     {
         [Test]
+        public void InviteCodeIsRememberedAndClearedByAddressOrForget()
+        {
+            var plan = new ReconnectPlan();
+            plan.RememberInviteCode("K7Q2MX");
+            Assert.IsTrue(plan.IsInviteCode);
+            Assert.AreEqual("K7Q2MX", plan.Address);
+            Assert.AreEqual(0, plan.Port);
+            Assert.IsTrue(plan.Lost(0f), "코드로 받아 준 호스트도 다시 붙는다");
+            Assert.IsTrue(plan.IsInviteCode, "다시 붙기 중에도 코드로 기억");
+            plan.Remember("192.168.0.2", 27777);
+            Assert.IsFalse(plan.IsInviteCode, "주소로 받아 주면 코드 표시는 지운다");
+            plan.RememberInviteCode("ABC123");
+            plan.Forget();
+            Assert.IsFalse(plan.IsInviteCode);
+            Assert.IsFalse(plan.HasTarget);
+        }
+
+        [Test]
         public void WithoutAcceptedHost_LossDoesNotRetry()
         {
             var plan = new ReconnectPlan();
