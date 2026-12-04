@@ -68,7 +68,9 @@ namespace IBlameYou.Core
         // 저장 슬롯을 고른다 (시작 화면). 바로 남긴다. 캐릭터마다 마지막 슬롯을 따로 기억한다.
         public static void SelectSaveSlot(int slot)
         {
-            GameSession.SaveSlot = SaveSlotRule.Clamp(slot);
+            int next = SaveSlotRule.Clamp(slot);
+            if (next != GameSession.SaveSlot) RunStats.DiscardHeartDust(); // 앞 슬롯에서 버린 몫이 이 슬롯에 쌓이지 않게
+            GameSession.SaveSlot = next;
             PlayerPrefs.SetInt(CharKey(KeySaveSlot), GameSession.SaveSlot);
             PlayerPrefs.Save();
         }
@@ -76,7 +78,9 @@ namespace IBlameYou.Core
         // 캐릭터 저장 슬롯을 고른다 (시작 화면). 그 캐릭터에서 마지막에 고른 세이브 슬롯으로 간다.
         public static void SelectCharacter(int character)
         {
-            GameSession.Character = CharacterSlotRule.Clamp(character);
+            int next = CharacterSlotRule.Clamp(character);
+            if (next != GameSession.Character) RunStats.DiscardHeartDust(); // 앞 캐릭터에서 버린 몫이 이 캐릭터에 쌓이지 않게
+            GameSession.Character = next;
             PlayerPrefs.SetInt(KeyCharacter, GameSession.Character);
             GameSession.SaveSlot = SaveSlotRule.Clamp(PlayerPrefs.GetInt(CharKey(KeySaveSlot), 1));
             PlayerPrefs.Save();
@@ -164,10 +168,12 @@ namespace IBlameYou.Core
             return true;
         }
 
-        public static void AddHeartDust(int amount)
+        public static void AddHeartDust(int amount) => AddHeartDust(amount, GameSession.DevMode);
+
+        // devMode: 영혼석을 번 모드 (RunStats가 기억한다 — 이어한 개발자 모드 런이 끝나 설정 모드로 돌아간 뒤에 쌓아도 맞는 칸으로)
+        public static void AddHeartDust(int amount, bool dev)
         {
             if (amount <= 0 || GameSession.FeatureTest) return;
-            bool dev = GameSession.DevMode;
             PlayerPrefs.SetInt(CharKey(ModeKey(KeyHeartDust, dev)), HeartDust(dev) + amount);
             PlayerPrefs.Save(); // 부르는 쪽(RunStats.CommitHeartDust)은 쉼터·판이 끝난 때만 부른다 (2026-12-03: 런 도중 저장은 쉼터에서만)
         }
