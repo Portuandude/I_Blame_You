@@ -138,10 +138,11 @@ namespace IBlameYou.Systems
             var health = player.GetComponent<HealthSystem>();
             if (health == null || health.IsDead || health.IsInvulnerable) return;
 
-            if (TrapCommon.Strike(player, DamageKind.Magic, Element.Fire, DamageMultiplier) <= 0f) return; // 피했으면(회피 유물 등) 화상도 없음 (가시 덤불과 같게)
+            bool hit = TrapCommon.Strike(player, DamageKind.Magic, Element.Fire, DamageMultiplier) > 0f;
+            nextTick = Time.time + TickInterval; // 피해도 다음 틱까지 기다린다 (매 물리 프레임 다시 굴려 회피가 사실상 없던 것, 버그 점검 2026-12-04)
+            if (!hit) return; // 피했으면(회피 유물 등) 화상도 없음 (가시 덤불과 같게)
             StatusEffects.TryApply(player, StatusDebuff.Burn, TrapCommon.Source);
             TrapHitFx.FlameTouch(other.bounds.center); // 연출: 몸에서 불똥 + "치익"
-            nextTick = Time.time + TickInterval;
         }
     }
 }

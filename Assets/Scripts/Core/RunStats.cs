@@ -20,6 +20,8 @@ namespace IBlameYou.Core
         // 쉼터에 들어갈 때·판이 끝날 때(쓰러짐·포기·스테이지 5 클리어)만 CommitHeartDust로 쌓는다.
         // 스테이지 도중 시작 화면으로 나가 쉼터 저장을 이어 하면 그 스테이지에서 얻은 몫은 버려진다 (같은 영혼석을 다시 캐던 것 막기).
         public static int PendingHeartDust { get; private set; }
+        // 안 쌓은 영혼석을 번 모드 (개발자/일반). 판이 끝나 설정 모드로 되돌린 뒤에 쌓아도 번 모드 칸에 들어가게 (버그 점검 2026-12-04)
+        private static bool pendingDevMode;
         // 속성별(불/물/바람/땅/무) 사용 횟수: B 공격 마법 발동. 결과 창 "최애" 줄 (Chunks/RunTally).
         public static readonly int[] SpellCasts = new int[5];
 
@@ -102,16 +104,21 @@ namespace IBlameYou.Core
         public static void AddHeartDust(int amount)
         {
             if (amount <= 0 || GameSession.FeatureTest) return; // 기능 테스트는 저장도 안 하므로 결과 창에도 안 보인다 (버그 점검 2026-11-24)
+            if (PendingHeartDust == 0) pendingDevMode = GameSession.DevMode;
             HeartDust += amount;
             PendingHeartDust += amount;
         }
+
+        // 안 쌓은 영혼석을 버린다. 시작 화면에서 캐릭터·세이브 슬롯을 바꿀 때 (쉼터 저장을 두고 스테이지 도중 나가 버린 몫이
+        // 다른 캐릭터·슬롯의 도시 메뉴 Esc·새 판에서 쌓이던 것 막기, 버그 점검 2026-12-04)
+        public static void DiscardHeartDust() => PendingHeartDust = 0;
 
         // 안 쌓은 영혼석을 지금 캐릭터의 누적(SaveData)에 쌓는다. 쉼터 저장·판 끝(쓰러짐·포기·스테이지 5 클리어)에서만 부른다. 여러 번 불러도 한 번만 쌓인다.
         public static void CommitHeartDust()
         {
             int amount = PendingHeartDust;
             PendingHeartDust = 0;
-            if (amount > 0 && !GameSession.FeatureTest) SaveData.AddHeartDust(amount);
+            if (amount > 0 && !GameSession.FeatureTest) SaveData.AddHeartDust(amount, pendingDevMode);
         }
 
         public static void AddArenaCleared()

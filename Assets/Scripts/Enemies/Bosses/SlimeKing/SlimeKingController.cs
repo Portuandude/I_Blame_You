@@ -115,7 +115,6 @@ namespace IBlameYou.Enemies
         private static SlimeKingController grabOwner;
         private PlayerControlState grabbedControl;
         private HealthSystem grabbedHealth;
-        private bool grabbedWasLocked;
 
         public bool Dead => IsDead;
         public Vector2 TentacleOrigin => BodyBounds.center;
@@ -526,7 +525,6 @@ namespace IBlameYou.Enemies
             grabOwner = this;
             grabbedControl = player.GetComponent<PlayerControlState>();
             grabbedHealth = health;
-            grabbedWasLocked = grabbedControl != null && grabbedControl.Locked;
             if (grabbedControl != null) grabbedControl.Locked = true;
             var body = player.GetComponent<Rigidbody2D>();
 
@@ -561,7 +559,10 @@ namespace IBlameYou.Enemies
 
         private void ReleaseGrab()
         {
-            if (grabbedControl != null && !grabbedWasLocked && grabbedHealth != null && !grabbedHealth.IsDead)
+            // 판이 끝났으면(쓰러짐·클리어 — 결과 창이 잠금을 쥔다) 그대로 둔다. 그 밖에는 푼다:
+            // 조작을 잠그는 창은 모두 시간을 멈춰 그랩이 시작될 수 없고, 잡은 순간의 잠금은 창이 닫히며 한 프레임 남은 값일 수 있다
+            // (예전엔 그 값을 "원래 잠김"으로 믿고 안 풀어 조작이 영영 잠겼다, 공유 상태 점검 2026-12-04). 킹이 쓰러지며 클리어된 뒤 풀어 버리던 것도 막는다.
+            if (grabbedControl != null && grabbedHealth != null && !grabbedHealth.IsDead && !IBlameYou.Core.RunStats.Ended)
                 grabbedControl.Locked = false;
             grabbedControl = null;
             grabbedHealth = null;

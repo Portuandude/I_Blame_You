@@ -49,6 +49,8 @@ namespace IBlameYou.Core
         private int talkIndex;        // 처음 방문은 선생님 세 줄을 말풍선을 눌러 넘긴다
         private int talkSeed;
         private int lastScrollSelection = -1;
+        // 아카데미 줄마다 실제로 그려진 위·아래 (스크롤 안 좌표, Repaint 때 잰다). 설명이 길어 줄 높이가 달라도 키보드로 고른 줄이 가려지지 않게 (버그 점검 2026-12-04)
+        private float[] academyRowTop, academyRowBottom;
         private int runDust;          // 방금 끝난 판에 얻은 영혼석 (말풍선 아래)
 
         public void Initialize(Action departCallback, Action backCallback, CityArrival cameFrom = CityArrival.FromStart)
@@ -338,9 +340,20 @@ namespace IBlameYou.Core
             float viewHeight = 640f - 300f; // 창 높이는 고정 640 (낮은 화면은 창 전체를 줄인다, OnGUI의 fit)
             // 키보드로 고른 줄이 바뀔 때만 그 줄이 보이게 스크롤 (마우스 휠과 다투지 않게, 리뷰 LOW)
             if (keyboardUsed && towerSelection != lastScrollSelection && towerSelection < SpellBook.Academy.Length)
-                academyScroll.y = Mathf.Clamp(academyScroll.y, (towerSelection + 1) * rowHeight - viewHeight, towerSelection * rowHeight);
+            {
+                int sel = towerSelection;
+                bool measured = academyRowBottom != null && sel < academyRowBottom.Length && academyRowBottom[sel] > academyRowTop[sel];
+                float top = measured ? academyRowTop[sel] : sel * rowHeight;
+                float bottom = measured ? academyRowBottom[sel] : (sel + 1) * rowHeight;
+                academyScroll.y = Mathf.Clamp(academyScroll.y, bottom - viewHeight, top);
+            }
             lastScrollSelection = towerSelection;
             academyScroll = GUILayout.BeginScrollView(academyScroll, GUILayout.Height(viewHeight));
+            if (academyRowTop == null || academyRowTop.Length != SpellBook.Academy.Length)
+            {
+                academyRowTop = new float[SpellBook.Academy.Length];
+                academyRowBottom = new float[SpellBook.Academy.Length];
+            }
             for (int i = 0; i < SpellBook.Academy.Length; i++)
             {
                 var spell = SpellBook.Academy[i];
@@ -360,6 +373,12 @@ namespace IBlameYou.Core
                 if (keyboardUsed && towerSelection == i) CuteButton.DrawSelection(GUILayoutUtility.GetLastRect());
                 GUI.enabled = wasEnabled;
                 GUILayout.EndHorizontal();
+                if (Event.current.type == EventType.Repaint)
+                {
+                    var rowRect = GUILayoutUtility.GetLastRect();
+                    academyRowTop[i] = rowRect.yMin;
+                    academyRowBottom[i] = rowRect.yMax;
+                }
                 GUILayout.Space(6f);
                 if (buy || pressed == i) LearnSpell(spell, i, dev);
             }
