@@ -193,7 +193,11 @@ namespace IBlameYou.Systems
             var clip = Load($"Audio/Music/{name}");
             currentMusicName = name;
             musicPitch = 1f; // 곡 파일이 없어도 이전 곡 빠르기는 원래대로
-            if (clip == null) return;
+            if (clip == null)
+            {
+                currentMusic = null; // 없는 곡이면 이전 곡을 줄여 끈다 (이름만 바뀌고 이전 곡이 계속 나오던 것, 버그 점검 2026-12-04)
+                return;
+            }
 
             // 줄어들던 곡으로 곧바로 돌아오면(마을 문턱을 빠르게 오감) 그 소리를 끊고 처음부터 틀지 않고 다시 키운다
             var fading = currentMusic == musicA ? musicB : currentMusic == musicB ? musicA : null;
