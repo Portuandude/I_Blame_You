@@ -40,6 +40,8 @@ namespace IBlameYou.Enemies
             }
             if (target == null)
             {
+                // 예고 중 플레이어가 사라졌으면 예고도 취소 (남은 예고로 새 플레이어에게 바로 던지던 것, 버그 점검 2026-12-04)
+                if (windupLeft >= 0f) { windupLeft = -1f; EnemySquash.For(gameObject).Cancel(); }
                 if (Time.time < nextSearchTime) return; // 플레이어가 없는 동안 매 프레임 씬 전체를 찾지 않게 (버그 점검 2026-11-24)
                 nextSearchTime = Time.time + 0.5f;
                 var player = FindFirstObjectByType<IBlameYou.Player.PlayerMovement>();
