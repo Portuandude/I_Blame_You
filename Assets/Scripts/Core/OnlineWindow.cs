@@ -63,7 +63,7 @@ namespace IBlameYou.Core
             {
                 string pasted = "";
                 try { pasted = InviteCode.Normalize(GUIUtility.systemCopyBuffer); } catch (System.Exception) { }
-                if (InviteCode.IsValid(pasted)) codeText = pasted;
+                if (pasted.Length == 6 && InviteCode.IsValid(pasted)) codeText = pasted; // 6자리(중계 서버 코드 길이)만: 다른 복사 글을 화면에 띄우지 않게
             }
             GameAudio.PlaySfx("PauseOpen", 0.5f, 0.03f);
         }
