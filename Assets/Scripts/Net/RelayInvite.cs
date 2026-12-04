@@ -38,11 +38,12 @@ namespace IBlameYou.Net
                 await AuthenticationService.Instance.SignInAnonymouslyAsync();
         }
 
-        // 호스트: 친구 한 명 자리를 잡고 초대 코드를 받는다.
+        // 호스트: 자리를 잡고 초대 코드를 받는다. 친구는 한 명이지만 자리는 둘: 끊긴 친구의 옛 자리가 중계 서버에서 풀리기 전에
+        // 같은 코드로 다시 붙을 수 있게 (셋째 접속은 RelayTransport가 받자마자 닫는다).
         public static async Task<HostTicket> CreateAsync()
         {
             await EnsureSignedIn();
-            var allocation = await RelayService.Instance.CreateAllocationAsync(1);
+            var allocation = await RelayService.Instance.CreateAllocationAsync(2);
             string code = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
             var endpoint = FindEndpoint(allocation.ServerEndpoints);
             var server = new RelayServerData(endpoint.Host, (ushort)endpoint.Port, allocation.AllocationIdBytes,

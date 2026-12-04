@@ -226,6 +226,7 @@ namespace IBlameYou.Net
         public void DropPeer(string reason)
         {
             if (disposed) return;
+            if (!isHost && !connected && connection == default(NetworkConnection)) return; // 친구: 이미 끊겼다 (끊김 사건을 두 번 내지 않게)
             if (connected && connection != default(NetworkConnection)) driver.Disconnect(connection);
             if (connected || !isHost) Lose(reason);
         }

@@ -165,8 +165,8 @@ namespace IBlameYou.Net
         {
             var s = Ensure();
             s.reconnect.Forget();
-            s.ConnectRelay(code, false);
             s.status = $"초대 코드 {code}로 연결하는 중...";
+            s.ConnectRelay(code, false); // 상태 글을 먼저: 실패 이유가 덮이지 않게
         }
 
         private void ConnectRelay(string code, bool retry)
