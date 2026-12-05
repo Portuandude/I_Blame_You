@@ -35,9 +35,9 @@ namespace IBlameYou.Core
         private bool firstFrame = true;
         private bool done;
         private float openedAt = -1f;
-        private RestArea area;        // 걸어 다니는 쉼터 (없으면 창만)
+        private RestArea walkArea;        // 걸어 다니는 쉼터 (없으면 창만)
         private bool menuOpen;        // 걷다가 연 쉼터 창
-        private bool PanelVisible => area == null || menuOpen;
+        private bool PanelVisible => walkArea == null || menuOpen;
         private const int EscapePressed = 100;
 
         // 칸: 0 샘 · 1..진열 수 상인 · 그다음 다음 스테이지 · 저장하고 시작 화면
@@ -56,8 +56,8 @@ namespace IBlameYou.Core
             line = RestRule.Line(data.seed, data.stage);
             keySelection = SlotNext;
             GameAudio.PlayMusic("Menu");
-            area = RestArea.Create(data.stage, data.health, Mathf.Max(data.maxHealth, data.health));
-            if (area != null) area.SpotChosen += OnAreaSpot;
+            walkArea = RestArea.Create(data.stage, data.health, Mathf.Max(data.maxHealth, data.health));
+            if (walkArea != null) walkArea.SpotChosen += OnAreaSpot;
         }
 
         private float MaxHealth => Mathf.Max(data.maxHealth, data.health);
@@ -94,10 +94,10 @@ namespace IBlameYou.Core
 
         private void TeardownArea()
         {
-            if (area == null) return;
-            area.SpotChosen -= OnAreaSpot;
-            area.Teardown();
-            area = null;
+            if (walkArea == null) return;
+            walkArea.SpotChosen -= OnAreaSpot;
+            walkArea.Teardown();
+            walkArea = null;
         }
 
         // 걷는 동안: 위쪽 가운데에 쉼터 이름·체력·골드·한마디·방금 한 일, 아래에 안내 한 줄. Esc = 쉼터 창.
@@ -155,7 +155,7 @@ namespace IBlameYou.Core
                 firstFrame = false;
                 activateKeyHeld = Input.GetKey(KeyCode.Return) || Input.GetKey(KeyCode.KeypadEnter) || Input.GetKey(KeyCode.Space);
             }
-            if (area != null) area.Lock(PanelVisible);
+            if (walkArea != null) walkArea.Lock(PanelVisible);
             if (!PanelVisible)
             {
                 DrawWalkHud();
@@ -210,13 +210,13 @@ namespace IBlameYou.Core
             bool next = MenuButton(nextSlot, $"다음 스테이지 {data.stage}로", 50f, pressed);
             GUILayout.Space(6f);
             bool quit = MenuButton(quitSlot, "저장하고 시작 화면", 38f, pressed);
-            GUILayout.Label(area != null ? "↑↓ 고르기 · Enter 누르기 · Esc 걷기로 · 저장은 쉼터에서만" : "↑↓ 고르기 · Enter 누르기 · 저장은 쉼터에서만", small);
+            GUILayout.Label(walkArea != null ? "↑↓ 고르기 · Enter 누르기 · Esc 걷기로 · 저장은 쉼터에서만" : "↑↓ 고르기 · Enter 누르기 · 저장은 쉼터에서만", small);
             GUILayout.EndArea();
             GUI.matrix = screenMatrix;
 
             if (next) Leave(onNext);
             else if (quit) Leave(onSaveQuit);
-            else if (pressed == EscapePressed && area != null) menuOpen = false; // 그리기가 끝난 뒤 닫는다 (Layout과 KeyDown 모양이 같게)
+            else if (pressed == EscapePressed && walkArea != null) menuOpen = false; // 그리기가 끝난 뒤 닫는다 (Layout과 KeyDown 모양이 같게)
         }
 
         private void Leave(Action<RunSave.Data> callback)
@@ -239,7 +239,7 @@ namespace IBlameYou.Core
             feedback = "<color=#9fe8ff>샘물을 마셨다. 몸이 가볍다.</color>";
             RunSave.Save(data); // 쉼터 안에서 바뀐 것도 바로 남긴다 (앱을 꺼도)
             GameAudio.PlaySfx("Pickup", 0.7f, 0.05f);
-            if (area != null) area.ShowHealth(data.health, MaxHealth);
+            if (walkArea != null) walkArea.ShowHealth(data.health, MaxHealth);
         }
 
         // 산 칸은 빠지고 뒤 장비가 당겨지므로 연타·더블클릭으로 다른 장비까지 사지 않게 잠깐 쉰다 (버그 점검 2026-11-24)
@@ -279,7 +279,7 @@ namespace IBlameYou.Core
             feedback = $"{got.Name}을(를) 꼈다" + (current != null ? $" ({current.Name}은(는) 상인에게)" : "") + $" · -{cost}G";
             GameAudio.PlaySfx("Coin", 0.7f, 0.05f);
             RunSave.Save(data);
-            if (area != null) area.ShowHealth(data.health, MaxHealth);
+            if (walkArea != null) walkArea.ShowHealth(data.health, MaxHealth);
             keySelection = Mathf.Min(keySelection, SlotCount - 1);
         }
 
@@ -321,7 +321,7 @@ namespace IBlameYou.Core
             if (e.type == EventType.KeyUp && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter || e.keyCode == KeyCode.Space))
                 activateKeyHeld = false;
             if (e.type != EventType.KeyDown) return -1;
-            if (e.keyCode == KeyCode.Escape && area != null)
+            if (e.keyCode == KeyCode.Escape && walkArea != null)
             {
                 e.Use();
                 return EscapePressed;
