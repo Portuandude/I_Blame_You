@@ -27,7 +27,7 @@ namespace IBlameYou.UI
         {
             if (!equipmentIcons.TryGetValue(id, out var icon))
             {
-                icon = Resources.Load<Texture2D>("UI/HUD/Equipment/" + id);
+                icon = Resources.Load<Texture2D>("UI/HUD/Equipment/" + EquipmentBook.IconId(id)); // 새 장비는 그림이 생길 때까지 빌린 그림
                 equipmentIcons[id] = icon; // 없어도(null) 기억해서 매 프레임 다시 찾지 않는다
             }
             return icon;
