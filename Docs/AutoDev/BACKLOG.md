@@ -3,6 +3,13 @@
 맨 위 `TODO`부터 처리한다. 상태: `TODO` / `DOING` / `DONE (브랜치)` / `BLOCKED (이유)`.
 사람이 순서를 바꾸거나 항목을 추가해도 된다. 끝난 항목(`DONE`)은 [BACKLOG_ARCHIVE.md](BACKLOG_ARCHIVE.md)로 옮겨 이 파일을 짧게 유지한다 (실행마다 읽는 토큰 절약).
 
+## 최우선: 2026-12-05 사람 지시 — 기능 구현·개발 위주, 온라인은 천천히
+
+> 사람 (2026-12-05 20:21 KST): "5시간 주기로 자동 개발, 온라인 개발은 천천히, 기능 구현과 개발 위주로". 온라인(Net/)은 빌드가 깨질 때만 고친다. 버그 점검만 하지 말고 정해진 기획에서 새 기능을 만든다 (아트는 자리 표시로, 정식 그림은 사람 확인 뒤).
+
+- DONE (claude/project-thread-gzpcmb): 걸어 다니는 도시 광장 (D1·A2, `Core/CityPlaza`, `Chunks/CityPlazaRule`, CityDesign 6-1). 남은 것: 탑지기·선생님 NPC가 서 있는 장면·건물 정식 그림 (아트 BLOCKED)
+- TODO: 걸어 다니는 쉼터 장면 (C2: 샘·떠돌이 상인·다음 스테이지 문, 3~5분 안에 지나감) — 광장과 같은 방식으로 `RestMenu`를 걷는 방 + 창으로. 그림은 자리 표시
+
 ## 최우선: 2026-11-24 사람 결정 (새 기획 — 이 절이 아래 모든 절보다 앞선다)
 
 > 결정 원본: [DesignDecisionsTodo.md](../DesignDecisionsTodo.md) (✅ 정함), [OpenDecisions.md](../OpenDecisions.md) (→ ✅), 유물 [RelicList.md](../RelicList.md). 아래 옛 절과 다르면 **이 절과 그 문서들이 이긴다.** 옛 절의 "사람 확인 필요" 항목은 그대로 두고 건너뛴다.
