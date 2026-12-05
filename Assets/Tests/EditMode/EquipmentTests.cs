@@ -9,7 +9,7 @@ namespace IBlameYou.Tests
     public class EquipmentTests
     {
         [Test]
-        public void BookHasSixItemsPerSlotInIdOrder()
+        public void BookHasEightItemsPerSlotInIdOrder()
         {
             var all = EquipmentBook.All;
             Assert.AreEqual(Enum.GetValues(typeof(EquipmentId)).Length, all.Count);
@@ -21,7 +21,7 @@ namespace IBlameYou.Tests
             }
 
             foreach (EquipSlot slot in Enum.GetValues(typeof(EquipSlot)))
-                Assert.AreEqual(6, EquipmentBook.OfSlot(slot).Count, slot.ToString()); // 2026-12-05 부위마다 2종 늘림
+                Assert.AreEqual(8, EquipmentBook.OfSlot(slot).Count, slot.ToString()); // 2026-12-05·12-06 부위마다 2종씩 늘림
         }
 
         [Test]
