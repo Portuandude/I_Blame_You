@@ -62,6 +62,8 @@ namespace IBlameYou.UI
             if (!finished) return; // 쓰러짐·클리어로 닫히면 행동도 선악도도 없던 일
             IBlameYou.Core.SaveData.AddAlignment("A", ChoiceRouletteRule.AlignmentDelta(choiceAlignment, choiceA));
             IBlameYou.Core.SaveData.AddAlignment("B", ChoiceRouletteRule.AlignmentDelta(choiceAlignment, choiceB));
+            IBlameYou.Core.Achievements.Report(AchievementStat.Choices, 1); // 업적 "둘이서 정하기"
+            if (choiceSpun) IBlameYou.Core.Achievements.Report(AchievementStat.SplitChoices, 1); // 업적 "누구 탓이야?"·"룰렛 단골"
             done?.Invoke(choiceResult);
         }
 
