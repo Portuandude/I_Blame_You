@@ -9,6 +9,9 @@ using GUILayout = IBlameYou.Net.NetGUILayout;
 namespace IBlameYou.Core
 {
     // 런 사이 도시 클라리온 — 메뉴 창 (Docs/CityDesign.md 6절 2단계, 2026-11-15 사람 결정 "도시 방식은 C": 메뉴 먼저, 걸어 다니는 광장은 베타 뒤).
+    // 2026-12-05 걸어 다니는 광장 (CityPlaza, 사람 결정 D1·A2): 도시에 오면 광장을 걷고, 건물 앞 W로 수정 탑·아카데미 창, 성문에서 출발.
+    // 광장에서는 메뉴 창을 감추고 위쪽에 영혼석·한마디만 보인다. Esc = 이 메뉴 창(예전과 같은 버튼, 시작 화면 포함), 다시 Esc = 광장.
+    // 광장을 만들 수 없으면(그림·카메라 문제 등) 예전처럼 메뉴 창만 쓴다.
     // 시작 화면 "시작" → 스토리 소개 → 이 창 → 출발 → 판. 판이 끝나면 결과 창 "도시로 (R)" → 이 창.
     // 수정 탑(영구 능력치, 3단계)·아카데미(새 마법, 4단계)는 자리만 있고 아직 닫혀 있다. 기능 테스트는 이 창을 거치지 않는다.
     // IMGUI로 그린다 (시작 화면과 같은 둥근 패널·젤리 버튼).
@@ -52,6 +55,9 @@ namespace IBlameYou.Core
         // 아카데미 줄마다 실제로 그려진 위·아래 (스크롤 안 좌표, Repaint 때 잰다). 설명이 길어 줄 높이가 달라도 키보드로 고른 줄이 가려지지 않게 (버그 점검 2026-12-04)
         private float[] academyRowTop, academyRowBottom;
         private int runDust;          // 방금 끝난 판에 얻은 영혼석 (말풍선 아래)
+        private CityPlaza plaza;      // 걸어 다니는 광장 (없으면 메뉴 창만)
+        private bool menuOpen;        // 광장에서 Esc로 연 메뉴 창
+        private bool PanelVisible => plaza == null || menuOpen || SubOpen;
 
         public void Initialize(Action departCallback, Action backCallback, CityArrival cameFrom = CityArrival.FromStart)
         {
@@ -62,6 +68,37 @@ namespace IBlameYou.Core
             talkSeed = UnityEngine.Random.Range(0, 1000);
             runDust = cameFrom == CityArrival.AfterRun ? RunStats.HeartDust : 0;
             GameAudio.PlayMusic("Menu");
+            plaza = CityPlaza.Create(cameFrom, TotalTowerLevels(GameSession.DevMode));
+            if (plaza != null) plaza.SpotChosen += OnPlazaSpot;
+        }
+
+        private static int TotalTowerLevels(bool dev)
+        {
+            int total = 0;
+            for (int i = 0; i < CrystalTowerRule.StatCount; i++) total += SaveData.TowerLevel((TowerStat)i, dev);
+            return total;
+        }
+
+        // 광장 건물 앞 W: 수정 탑·아카데미 창을 열고, 성문이면 출발
+        private void OnPlazaSpot(CityPlazaSpot spot)
+        {
+            if (done || PanelVisible) return;
+            switch (spot)
+            {
+                case CityPlazaSpot.Tower: OpenSub(true); break;
+                case CityPlazaSpot.Academy: OpenSub(false); break;
+                case CityPlazaSpot.Gate: Depart(); return;
+                default: return;
+            }
+            keyboardUsed = false; // W 톡으로 열었다: 첫 화살표·Enter는 고른 칸을 보여 주기만
+            openedAt = -1f;       // 창이 톡 튀어나오게
+        }
+
+        private void OnDestroy()
+        {
+            // 온라인 친구로 들어가며 이 창이 치워질 때 등: 광장·광장 플레이어도 같이
+            if (plaza != null) plaza.Teardown();
+            plaza = null;
         }
 
         private void EnsureStyles()
@@ -91,6 +128,12 @@ namespace IBlameYou.Core
             {
                 firstFrame = false;
                 activateKeyHeld = Input.GetKey(KeyCode.Return) || Input.GetKey(KeyCode.KeypadEnter) || Input.GetKey(KeyCode.Space);
+            }
+            if (plaza != null) plaza.Lock(PanelVisible);
+            if (!PanelVisible)
+            {
+                DrawPlazaHud();
+                return;
             }
             if (openedAt < 0f) openedAt = Time.unscaledTime;
 
@@ -131,10 +174,10 @@ namespace IBlameYou.Core
                 GUILayout.Space(14f);
                 depart = MenuButton(SlotDepart, "출발 — 성문 밖 스테이지 1로", 54f, pressed);
                 GUILayout.Space(6f);
-                back = MenuButton(SlotBack, "시작 화면 (Esc)", 40f, pressed);
+                back = MenuButton(SlotBack, plaza != null ? "시작 화면" : "시작 화면 (Esc)", 40f, pressed);
             }
             GUILayout.FlexibleSpace();
-            GUILayout.Label(towerOpen ? "↑↓ 고르기 · Enter 바치기 · Esc 돌아가기" : academyOpen ? "↑↓ 고르기 · Enter 배우기 · Esc 돌아가기" : "↑↓ 고르기 · Enter 누르기", small);
+            GUILayout.Label(towerOpen ? "↑↓ 고르기 · Enter 바치기 · Esc 돌아가기" : academyOpen ? "↑↓ 고르기 · Enter 배우기 · Esc 돌아가기" : plaza != null ? "↑↓ 고르기 · Enter 누르기 · Esc 광장으로" : "↑↓ 고르기 · Enter 누르기", small);
             GUILayout.EndArea();
             GUI.matrix = screenMatrix;
 
@@ -147,7 +190,39 @@ namespace IBlameYou.Core
             }
             if (SubOpen) return;
             if (depart) Depart();
-            else if (back || pressed == EscapePressed) Back();
+            else if (back) Back();
+            else if (pressed == EscapePressed)
+            {
+                if (plaza != null) menuOpen = false; // 광장으로 돌아가 걷기
+                else Back();
+            }
+        }
+
+        // 광장을 걷는 동안: 위쪽 가운데에 도시 이름·영혼석·한마디, 아래에 안내 한 줄. Esc = 메뉴 창.
+        private void DrawPlazaHud()
+        {
+            var e = Event.current;
+            if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape)
+            {
+                e.Use();
+                menuOpen = true;
+                keyboardUsed = false;
+                keySelection = SlotDepart;
+                openedAt = -1f;
+                GameAudio.PlaySfx("UiClick", 0.5f, 0.04f);
+                return;
+            }
+            bool dev = GameSession.DevMode;
+            float width = Mathf.Min(620f, Screen.width - 20f);
+            var area = new Rect((Screen.width - width) / 2f, 10f, width, 118f);
+            GUI.Box(area, GUIContent.none, panel);
+            GUILayout.BeginArea(new Rect(area.x + 16f, area.y + 8f, width - 32f, area.height - 16f));
+            string mode = dev ? "개발자 모드" : "일반 모드";
+            GUILayout.Label($"<b>마법 도시 클라리온</b>   <color=#f0b8ff><b>영혼석 {SaveData.HeartDust(dev)}</b></color>  <size=12>({mode})</size>", body);
+            DrawTalk();
+            GUILayout.EndArea();
+            var hint = new Rect(10f, Screen.height - 34f, Screen.width - 20f, 26f);
+            GUI.Label(hint, CityPlazaRule.Hint, small);
         }
 
         // ↑↓·W/S 고르기, Enter·Space 누르기 → 눌린 칸 번호, Esc → EscapePressed. 없으면 -1. 수정 탑 창이 열려 있으면 그 창의 칸.
@@ -406,6 +481,7 @@ namespace IBlameYou.Core
         private void Depart()
         {
             done = true;
+            TeardownPlaza(); // 새 판 플레이어·카메라를 만들기 전에 광장 플레이어를 끈다
             Destroy(this);
             onDepart?.Invoke();
             GameAudio.PlaySfx("RunStart", 0.8f);
@@ -415,8 +491,17 @@ namespace IBlameYou.Core
         private void Back()
         {
             done = true;
+            TeardownPlaza();
             Destroy(this);
             onBack?.Invoke();
+        }
+
+        private void TeardownPlaza()
+        {
+            if (plaza == null) return;
+            plaza.SpotChosen -= OnPlazaSpot;
+            plaza.Teardown();
+            plaza = null;
         }
     }
 }
