@@ -67,6 +67,13 @@ namespace IBlameYou.Tests
         }
 
         [Test]
+        public void RecordLineSkipsZeroes()
+        {
+            Assert.AreEqual("쓰러뜨린 적 12 · 보물 고블린 1", AchievementRule.RecordLine(12, 0, 0, 1, 0, 0));
+            StringAssert.Contains("기록이 없다", AchievementRule.RecordLine(0, 0, 0, 0, 0, 0));
+        }
+
+        [Test]
         public void HiddenStatsAreNeverAchievements()
         {
             // 숨은 능력치(선악도·인과율)는 숫자·힌트 없음 (B0 7번): 통계 목록에 없어야 한다

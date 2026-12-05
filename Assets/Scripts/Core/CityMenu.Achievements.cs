@@ -33,9 +33,12 @@ namespace IBlameYou.Core
             var progress = achievementProgress.Get(small, s => s.alignment = TextAnchor.MiddleRight);
             int unlocked = Achievements.UnlockedCount(dev);
             GUILayout.Label($"<color=#ffd98a><b>달성 {AchievementRule.Summary(unlocked)}</b></color>  <size=12>({(dev ? "개발자 모드" : "일반 모드")} 기록)</size>", body);
-            GUILayout.Space(6f);
+            GUILayout.Label(AchievementRule.RecordLine(Achievements.Stat(AchievementStat.Kills, dev), Achievements.Stat(AchievementStat.EliteKills, dev),
+                Achievements.Stat(AchievementStat.MidBossKills, dev), Achievements.Stat(AchievementStat.TreasureGoblins, dev),
+                Achievements.Stat(AchievementStat.SplitChoices, dev), Achievements.Stat(AchievementStat.SoulStones, dev)), small); // 누적 기록 (길면 두 줄로 접힘)
+            GUILayout.Space(4f);
 
-            float viewHeight = 640f - 330f; // 창 높이는 고정 640 (낮은 화면은 창 전체를 줄인다, OnGUI의 fit)
+            float viewHeight = 640f - 354f; // 창 높이는 고정 640 (낮은 화면은 창 전체를 줄인다, OnGUI의 fit)
             float maxScroll = Mathf.Max(0f, AchievementRule.Count * AchievementRowHeight - viewHeight);
             achievementScroll.y = Mathf.Min(achievementScroll.y, maxScroll); // ↑↓로 끝을 넘겨 내려가지 않게
             achievementScroll = GUILayout.BeginScrollView(achievementScroll, GUILayout.Height(viewHeight));
