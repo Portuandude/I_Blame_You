@@ -226,7 +226,9 @@ namespace IBlameYou.Systems
             float step = Time.unscaledDeltaTime / (silent ? MusicCutTime : MusicFadeTime) * Mathf.Max(MusicVolume, 0.1f); // 볼륨이 0이어도 이전 곡은 꺼지게
             Fade(musicA, step, silent);
             Fade(musicB, step, silent);
-            if (currentMusic != null) currentMusic.pitch = Mathf.MoveTowards(currentMusic.pitch, musicPitch, Time.unscaledDeltaTime * MusicPitchSpeed);
+            // 인과율이 오르면 같은 곡이 조금 낮게 (GloomRule, K3). 다른 쪽이 정한 빠르기(광폭화 등)에 곱한다
+            float target = musicPitch * GloomRule.MusicPitch(Core.GloomState.Current);
+            if (currentMusic != null) currentMusic.pitch = Mathf.MoveTowards(currentMusic.pitch, target, Time.unscaledDeltaTime * MusicPitchSpeed);
             UpdateMusicFilter();
             if (appliedSfxVolume != SfxVolume) ApplySfxVolume();
         }
