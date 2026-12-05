@@ -227,7 +227,8 @@ namespace IBlameYou.Net
         {
             if (disposed) return;
             if (!isHost && !connected && connection == default(NetworkConnection)) return; // 친구: 이미 끊겼다 (끊김 사건을 두 번 내지 않게)
-            if (connected && connection != default(NetworkConnection)) driver.Disconnect(connection);
+            // 친구가 아직 붙는 중(connected=false)이어도 시작한 연결은 닫는다 (반쯤 열린 연결이 남지 않게)
+            if ((connected || !isHost) && connection != default(NetworkConnection)) driver.Disconnect(connection);
             if (connected || !isHost) Lose(reason);
         }
 
