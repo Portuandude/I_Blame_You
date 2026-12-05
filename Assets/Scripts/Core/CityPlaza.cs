@@ -31,15 +31,16 @@ namespace IBlameYou.Core
             BuildDecor(ground);
             BuildAcademy(ground);
             BuildTower(ground, towerLevels);
+            BuildMonument(ground);
             BuildGate(ground);
         }
 
         private void BuildDecor(float ground)
         {
             // 판 마을과 같은 가로등·꽃 (Resources/Village). 건물 문 앞은 비운다
-            float[] lamps = { 6f, 15f, 20f, 28f, 33f, 40f };
+            float[] lamps = { 6f, 15f, 20f, 28f, 31.5f, 40f }; // 업적 비석(35.5칸) 앞은 비운다
             foreach (float x in lamps) Place(VillageSprite("Lamp"), x, ground, -4, Color.white);
-            float[] flowers = { 4f, 13f, 17.5f, 30.5f, 36f };
+            float[] flowers = { 4f, 13f, 17.5f, 30f, 38.5f };
             for (int i = 0; i < flowers.Length; i++) Place(VillageSprite("Flowers" + (i % 3)), flowers[i], ground, -1, Color.white);
         }
 
@@ -85,6 +86,29 @@ namespace IBlameYou.Core
 
             Label(CityPlazaRule.Name(CityPlazaSpot.Tower), x, ground + 7.6f, 0.042f, new Color(0.94f, 0.72f, 1f));
             AddPrompt((int)CityPlazaSpot.Tower, CityPlazaRule.Prompt(CityPlazaSpot.Tower), ground + 3.9f);
+        }
+
+        // 업적 비석 (2026-12-06, 자리 표시 그림): 회색 돌판 위에 달성한 업적 수만큼 금별 (최대 한 줄 8개 × 3줄), 돌판 아래쪽에 "업적 N/M".
+        private void BuildMonument(float ground)
+        {
+            float x = origin.x + CityPlazaRule.SpotX(CityPlazaSpot.Monument);
+            var stone = TrapCommon.AddSprite(transform, "MonumentStone", null, Vector2.zero, new Vector2(2.2f, 3f), new Color(0.46f, 0.44f, 0.52f), -3);
+            stone.transform.position = new Vector3(x, ground + 1.5f, 0f);
+            var cap = TrapCommon.AddSprite(transform, "MonumentCap", null, Vector2.zero, new Vector2(2.6f, 0.4f), new Color(0.38f, 0.36f, 0.44f), -2);
+            cap.transform.position = new Vector3(x, ground + 3.1f, 0f);
+            bool dev = GameSession.DevMode;
+            int unlocked = Achievements.UnlockedCount(dev);
+            int stars = Mathf.Min(unlocked, 24);
+            for (int i = 0; i < stars; i++)
+            {
+                int row = i / 8, col = i % 8;
+                var star = TrapCommon.AddSprite(transform, "MonumentStar", null, Vector2.zero, new Vector2(0.16f, 0.16f), new Color(1f, 0.82f, 0.3f), -1);
+                star.transform.position = new Vector3(x - 0.77f + col * 0.22f, ground + 2.6f - row * 0.3f, 0f);
+                star.transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            }
+            Label(CityPlazaRule.Name(CityPlazaSpot.Monument), x, ground + 4.4f, 0.04f, new Color(1f, 0.86f, 0.45f));
+            Label($"업적 {AchievementRule.Summary(unlocked)}", x, ground + 1.1f, 0.03f, new Color(1f, 0.95f, 0.8f));
+            AddPrompt((int)CityPlazaSpot.Monument, CityPlazaRule.Prompt(CityPlazaSpot.Monument), ground + 3.8f);
         }
 
         private void BuildGate(float ground)

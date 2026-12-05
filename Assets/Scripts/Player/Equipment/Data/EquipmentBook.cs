@@ -32,7 +32,14 @@ namespace IBlameYou.Player
         PebbleStaff,
         CrystalStaff,
         MonkSandals,
-        GaleShoes
+        GaleShoes,
+        // 2026-12-06 장비 종류 늘리기 둘째 묶음 (C6, 가안): 부위마다 2종 더, 지금 있는 능력치만 써서 조합을 넓힘
+        DownCape,
+        BreezeRobe,
+        ThornStaff,
+        SeaBreezeStaff,
+        SandBoots,
+        SparkShoes
     }
 
     // 속성 능력치는 Element 순서(불, 물, 바람, 땅)로 붙여 둔다: FireDamage + 속성 번호.
@@ -100,7 +107,14 @@ namespace IBlameYou.Player
             Def(EquipmentId.PebbleStaff, EquipSlot.Staff, "조약돌 지팡이", 50, S(EquipStat.PhysicalDamage, 1), S(EquipStat.EarthDamage, 5)),
             Def(EquipmentId.CrystalStaff, EquipSlot.Staff, "수정 지팡이", 65, S(EquipStat.MagicPower, 0.08f)),
             Def(EquipmentId.MonkSandals, EquipSlot.Shoes, "수도승 샌들", 55, S(EquipStat.MaxStamina, 10), S(EquipStat.ManaCost, -0.06f)),
-            Def(EquipmentId.GaleShoes, EquipSlot.Shoes, "돌개바람 신발", 55, S(EquipStat.MoveSpeed, 0.04f), S(EquipStat.WindDamage, 3))
+            Def(EquipmentId.GaleShoes, EquipSlot.Shoes, "돌개바람 신발", 55, S(EquipStat.MoveSpeed, 0.04f), S(EquipStat.WindDamage, 3)),
+            // 2026-12-06 둘째 묶음 (가안): 체력 몰기·치명타 몰기·두 속성 피해·땅/불 신발
+            Def(EquipmentId.DownCape, EquipSlot.Robe, "솜털 망토", 45, S(EquipStat.Defense, 2), S(EquipStat.MaxHealth, 20)),
+            Def(EquipmentId.BreezeRobe, EquipSlot.Robe, "바람결 로브", 55, S(EquipStat.Defense, 3), S(EquipStat.WindDefense, 12), S(EquipStat.MoveSpeed, 0.02f)),
+            Def(EquipmentId.ThornStaff, EquipSlot.Staff, "가시나무 지팡이", 60, S(EquipStat.PhysicalDamage, 2), S(EquipStat.CritChance, 0.04f)),
+            Def(EquipmentId.SeaBreezeStaff, EquipSlot.Staff, "바닷바람 지팡이", 55, S(EquipStat.WaterDamage, 3), S(EquipStat.WindDamage, 3)),
+            Def(EquipmentId.SandBoots, EquipSlot.Shoes, "모래 장화", 50, S(EquipStat.MaxStamina, 10), S(EquipStat.EarthDamage, 3), S(EquipStat.EarthDefense, 6)),
+            Def(EquipmentId.SparkShoes, EquipSlot.Shoes, "불똥 신발", 50, S(EquipStat.MoveSpeed, 0.03f), S(EquipStat.FireDamage, 3))
         };
 
         // 아이콘 그림 이름 (Resources/UI/HUD/Equipment/<이름>.png). 새 장비 그림은 pixelfx 시안을 사람이 확인하기 전까지 같은 부위 비슷한 장비 그림을 빌려 쓴다.
@@ -114,6 +128,12 @@ namespace IBlameYou.Player
                 case EquipmentId.CrystalStaff: return EquipmentId.DropletStaff;
                 case EquipmentId.MonkSandals: return EquipmentId.ClothShoes;
                 case EquipmentId.GaleShoes: return EquipmentId.FeatherShoes;
+                case EquipmentId.DownCape: return EquipmentId.ApprenticeRobe;
+                case EquipmentId.BreezeRobe: return EquipmentId.MistRobe;
+                case EquipmentId.ThornStaff: return EquipmentId.WhirlStaff;
+                case EquipmentId.SeaBreezeStaff: return EquipmentId.DropletStaff;
+                case EquipmentId.SandBoots: return EquipmentId.MudBoots;
+                case EquipmentId.SparkShoes: return EquipmentId.BoltShoes;
                 default: return id;
             }
         }

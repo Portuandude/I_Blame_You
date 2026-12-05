@@ -15,7 +15,7 @@ namespace IBlameYou.Core
     // 시작 화면 "시작" → 스토리 소개 → 이 창 → 출발 → 판. 판이 끝나면 결과 창 "도시로 (R)" → 이 창.
     // 수정 탑(영구 능력치, 3단계)·아카데미(새 마법, 4단계)는 자리만 있고 아직 닫혀 있다. 기능 테스트는 이 창을 거치지 않는다.
     // IMGUI로 그린다 (시작 화면과 같은 둥근 패널·젤리 버튼).
-    public class CityMenu : MonoBehaviour
+    public partial class CityMenu : MonoBehaviour
     {
         private Action onDepart;
         private Action onBack;
@@ -26,7 +26,7 @@ namespace IBlameYou.Core
         private GUIStyle panel;
         private readonly DerivedStyle bodyLeft = new DerivedStyle();  // 탑·아카데미 줄 (OnGUI마다 새로 만들지 않게)
         private readonly DerivedStyle noteLeft = new DerivedStyle();
-        private int keySelection = SlotDepart; // 0 수정 탑 · 1 아카데미 · 2 출발 · 3 시작 화면
+        private int keySelection = SlotDepart; // 0 수정 탑 · 1 아카데미 · 2 업적 · 3 출발 · 4 시작 화면
         private bool keyboardUsed;
         private bool activateKeyHeld; // 스토리 소개를 Space로 넘기고 누르고 있으면 그 키가 바로 출발로 새지 않게
         private bool firstFrame = true;
@@ -34,9 +34,10 @@ namespace IBlameYou.Core
         private float openedAt = -1f;
         private const int SlotTower = 0;
         private const int SlotAcademy = 1;
-        private const int SlotDepart = 2;
-        private const int SlotBack = 3;
-        private const int SlotCount = 4;
+        private const int SlotAchievements = 2; // 업적 목록 (CityMenu.Achievements.cs)
+        private const int SlotDepart = 3;
+        private const int SlotBack = 4;
+        private const int SlotCount = 5;
         private const int EscapePressed = 100;
         private const int CloseSubPressed = 101; // 수정 탑·아카데미에서 Esc: 그리기가 끝난 뒤 닫는다 (같은 이벤트 안에서 레이아웃이 바뀌지 않게)
         private bool towerOpen;       // 수정 탑 창 (도시 3단계)
@@ -45,8 +46,8 @@ namespace IBlameYou.Core
         private int towerFlashRow = -1;
         private Vector2 academyScroll; // 마법 8개가 창에 다 안 들어가서 줄 목록은 스크롤 (리뷰 LOW)
         private bool academyOpen;     // 아카데미 창 (도시 4단계). 칸 고르기는 towerSelection을 같이 쓴다
-        private bool SubOpen => towerOpen || academyOpen;
-        private int SubSlotCount => towerOpen ? CrystalTowerRule.StatCount + 1 : SpellBook.Academy.Length + 1;
+        private bool SubOpen => towerOpen || academyOpen || achievementsOpen;
+        private int SubSlotCount => towerOpen ? CrystalTowerRule.StatCount + 1 : achievementsOpen ? 1 : SpellBook.Academy.Length + 1; // 업적은 돌아가기 하나 (↑↓는 목록 스크롤)
 
         private CityArrival arrival;
         private int talkIndex;        // 처음 방문은 선생님 세 줄을 말풍선을 눌러 넘긴다
@@ -68,6 +69,7 @@ namespace IBlameYou.Core
             talkSeed = UnityEngine.Random.Range(0, 1000);
             runDust = cameFrom == CityArrival.AfterRun ? RunStats.HeartDust : 0;
             GameAudio.PlayMusic("Menu");
+            Achievements.SyncSaved(); // 업적: 도감·도시·기록에서 이미 넘은 목표를 맞춰 본다 (업적이 생기기 전 저장도)
             plaza = CityPlaza.Create(cameFrom, TotalTowerLevels(GameSession.DevMode));
             if (plaza != null) plaza.SpotChosen += OnPlazaSpot;
         }
@@ -87,6 +89,7 @@ namespace IBlameYou.Core
             {
                 case CityPlazaSpot.Tower: OpenSub(true); break;
                 case CityPlazaSpot.Academy: OpenSub(false); break;
+                case CityPlazaSpot.Monument: OpenAchievements(); break;
                 case CityPlazaSpot.Gate: Depart(); return;
                 default: return;
             }
@@ -138,7 +141,7 @@ namespace IBlameYou.Core
             }
             if (openedAt < 0f) openedAt = Time.unscaledTime;
 
-            float height = academyOpen || towerOpen ? 640f : 520f; // 수정 탑 6항목 (2026-11-24)
+            float height = SubOpen ? 640f : 580f; // 수정 탑 6항목 (2026-11-24), 업적 버튼 한 줄 (2026-12-06)
             // 낮은 창: 높이를 자르면 BeginArea가 아래 "돌아가기"·"출발"을 잘라 마우스로 못 눌렀다 → 창 전체를 줄인다 (쉼터 창의 fit과 같음)
             float fit = Mathf.Clamp(Mathf.Min(1f, (Screen.height - 20f) / height), 0.5f, 1f);
             float width = Mathf.Min(560f, (Screen.width - 20f) / fit); // 좁은 창에서도 화면 안에 (줄인 뒤 기준)
@@ -154,9 +157,10 @@ namespace IBlameYou.Core
             bool dev = GameSession.DevMode;
 
             GUILayout.BeginArea(new Rect(area.x + 28f, area.y + 18f, width - 56f, height - 36f));
-            GUILayout.Label(towerOpen ? "수정 탑" : academyOpen ? "아카데미" : "마법 도시 클라리온", title, GUILayout.Height(52f));
+            GUILayout.Label(towerOpen ? "수정 탑" : academyOpen ? "아카데미" : achievementsOpen ? "업적" : "마법 도시 클라리온", title, GUILayout.Height(52f));
             GUILayout.Label(towerOpen ? "영혼석을 바치면 몸이 튼튼해진다. 바칠수록 수정의 금이 메워진다."
                 : academyOpen ? "\"역사상 가장 시끄러운 입학생들이군.\" 영혼석을 내면 이 세계의 주문을 가르쳐 준다."
+                : achievementsOpen ? "둘이 함께 해낸 일들. 누구 덕인지는 묻지 말자."
                 : "금이 간 수정 탑 아래 광장. 성문 밖에는 괴물이 다가오고 있다.", small);
             GUILayout.Space(10f);
             string mode = dev ? "개발자 모드" : "일반 모드";
@@ -167,18 +171,21 @@ namespace IBlameYou.Core
             bool depart = false, back = false;
             if (towerOpen) DrawTower(pressed, dev);
             else if (academyOpen) DrawAcademy(pressed, dev);
+            else if (achievementsOpen) DrawAchievements(pressed, dev);
             else
             {
                 if (MenuButton(SlotTower, $"수정 탑 — 영구 능력치 ({TowerSummary(dev)})", 46f, pressed)) OpenSub(true);
                 GUILayout.Space(6f);
                 if (MenuButton(SlotAcademy, $"아카데미 — 새 마법 배우기 ({AcademySummary(dev)})", 46f, pressed)) OpenSub(false);
+                GUILayout.Space(6f);
+                if (MenuButton(SlotAchievements, $"업적 ({AchievementRule.Summary(Achievements.UnlockedCount(dev))})", 40f, pressed)) OpenAchievements();
                 GUILayout.Space(14f);
                 depart = MenuButton(SlotDepart, "출발 — 성문 밖 스테이지 1로", 54f, pressed);
                 GUILayout.Space(6f);
                 back = MenuButton(SlotBack, plaza != null ? "시작 화면" : "시작 화면 (Esc)", 40f, pressed);
             }
             GUILayout.FlexibleSpace();
-            GUILayout.Label(towerOpen ? "↑↓ 고르기 · Enter 바치기 · Esc 돌아가기" : academyOpen ? "↑↓ 고르기 · Enter 배우기 · Esc 돌아가기" : plaza != null ? "↑↓ 고르기 · Enter 누르기 · Esc 광장으로" : "↑↓ 고르기 · Enter 누르기", small);
+            GUILayout.Label(towerOpen ? "↑↓ 고르기 · Enter 바치기 · Esc 돌아가기" : achievementsOpen ? "↑↓ 넘겨 보기 · Enter·Esc 돌아가기" : academyOpen ? "↑↓ 고르기 · Enter 배우기 · Esc 돌아가기" : plaza != null ? "↑↓ 고르기 · Enter 누르기 · Esc 광장으로" : "↑↓ 고르기 · Enter 누르기", small);
             GUILayout.EndArea();
             GUI.matrix = screenMatrix;
 
@@ -252,7 +259,8 @@ namespace IBlameYou.Core
             if (step != 0)
             {
                 // 첫 화살표는 지금 고른 칸을 보여 주기만 한다 (리뷰 LOW: 마우스로 연 창에서 첫 칸을 건너뛰지 않게)
-                if (keyboardUsed && SubOpen) towerSelection = (towerSelection + step + SubSlotCount) % SubSlotCount;
+                if (achievementsOpen) achievementScroll.y = Mathf.Max(0f, achievementScroll.y + step * AchievementRowHeight); // 업적 목록은 스크롤 (돌아가기 하나뿐)
+                else if (keyboardUsed && SubOpen) towerSelection = (towerSelection + step + SubSlotCount) % SubSlotCount;
                 else if (keyboardUsed) keySelection = (keySelection + step + SlotCount) % SlotCount;
                 keyboardUsed = true;
                 GameAudio.PlaySfx("UiClick", 0.35f, 0.04f);
@@ -291,6 +299,7 @@ namespace IBlameYou.Core
         {
             towerOpen = tower;
             academyOpen = !tower;
+            achievementsOpen = false;
             towerSelection = 0;
             academyScroll = Vector2.zero; // 다시 열면 첫 줄부터 (지난번 스크롤이 남아 첫 줄이 화면 밖이던 것)
             lastScrollSelection = -1;
@@ -298,9 +307,10 @@ namespace IBlameYou.Core
 
         private void CloseSub()
         {
-            keySelection = towerOpen ? SlotTower : SlotAcademy;
+            keySelection = towerOpen ? SlotTower : academyOpen ? SlotAcademy : SlotAchievements;
             towerOpen = false;
             academyOpen = false;
+            achievementsOpen = false;
         }
 
         // 탑지기·선생님 한마디 말풍선 (CityTalkRule). 처음 방문은 눌러서 세 줄을 넘긴다.

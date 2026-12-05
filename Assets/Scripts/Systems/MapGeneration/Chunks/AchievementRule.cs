@@ -1,0 +1,138 @@
+using System.Collections.Generic;
+
+namespace IBlameYou.Systems
+{
+    // 업적 (2026-11-24 사람 결정 I4 "업적 + 클라우드 저장, 리더보드 없음, 스팀 등록 뒤 붙인다").
+    // 스팀에 붙이기 전에 게임 안에서 먼저 세고 보여 준다 (도시 메뉴 "업적", 달성하면 화면 오른쪽 위 알림 — Core/Achievements).
+    // 목록·목표 수는 가안 (사람 확인 전). 숨은 능력치(선악도·인과율)는 드러나지 않게 업적으로 만들지 않는다 (B0 7번 "숫자·힌트 없음").
+    // SteamName은 나중에 Steamworks 업적 API 이름으로 쓴다 (바꾸면 스팀 쪽 등록도 같이 바꿔야 한다).
+    public enum AchievementStat
+    {
+        Kills,          // 쓰러뜨린 적 (누적)
+        EliteKills,     // 정예 (누적)
+        MidBossKills,   // 중간보스 (누적, 쌍둥이 기사는 한 마리씩 센다)
+        TreasureGoblins,// 잡은 보물 고블린 (누적)
+        StageCleared,   // 돌파한 가장 높은 스테이지 번호
+        Endings,        // 본 서로 다른 엔딩 수
+        RelicsFound,    // 유물 도감에 오른 유물 수 (지금 후보 26종 기준)
+        RunGold,        // 한 판에 모은 골드 최고
+        Level,          // 한 판에 오른 레벨 최고
+        SpellsLearned,  // 아카데미에서 배운 마법 수
+        TowerLevels,    // 수정 탑에 바친 단계 합
+        SoulStones,     // 쌓은 영혼석 (누적, 쓴 것과 상관없이)
+        Choices,        // 끝까지 고른 A·B 선택지 (누적)
+        SplitChoices,   // 그중 둘이 다르게 골라 룰렛이 정한 것 (누적)
+    }
+
+    public enum AchievementId
+    {
+        FirstHunt, Hunter, Exterminator,
+        EliteHunter, MidBossDown,
+        GoblinCatcher, GoblinRegular,
+        Stage1, Stage3, Stage5,
+        FirstEnding, AllEndings,
+        RelicCollector, RelicCodex,
+        RichRun, Level10,
+        Scholar, FirstOffering, TowerRestored,
+        SoulHoarder,
+        FirstChoice, FirstSplit, RouletteRegular,
+    }
+
+    public struct AchievementDefinition
+    {
+        public AchievementId Id;
+        public string Name;
+        public string Description;
+        public AchievementStat Stat;
+        public int Target;
+        public string SteamName;
+
+        public AchievementDefinition(AchievementId id, string name, string description, AchievementStat stat, int target, string steamName)
+        {
+            Id = id;
+            Name = name;
+            Description = description;
+            Stat = stat;
+            Target = target;
+            SteamName = steamName;
+        }
+    }
+
+    public static class AchievementRule
+    {
+        public const int RelicTotal = 26;   // RelicBook.All.Length (2026-11-24 유물 26종, 테스트가 같은지 본다)
+        public const int AcademyTotal = 8;  // SpellBook.Academy.Length (아카데미 8개 마법)
+
+        // 화면 순서 = 이 배열 순서. 번호(enum)는 저장 키가 이름이라 순서를 바꿔도 된다.
+        public static readonly AchievementDefinition[] All =
+        {
+            new AchievementDefinition(AchievementId.FirstHunt, "첫 사냥", "적을 처음으로 쓰러뜨린다", AchievementStat.Kills, 1, "IBY_FIRST_HUNT"),
+            new AchievementDefinition(AchievementId.Hunter, "괴물 사냥꾼", "적 100마리를 쓰러뜨린다", AchievementStat.Kills, 100, "IBY_HUNTER"),
+            new AchievementDefinition(AchievementId.Exterminator, "천 마리의 원망", "적 1000마리를 쓰러뜨린다", AchievementStat.Kills, 1000, "IBY_EXTERMINATOR"),
+            new AchievementDefinition(AchievementId.EliteHunter, "정예 격파", "정예를 처음으로 쓰러뜨린다", AchievementStat.EliteKills, 1, "IBY_ELITE"),
+            new AchievementDefinition(AchievementId.MidBossDown, "중간 점검", "중간보스를 처음으로 쓰러뜨린다", AchievementStat.MidBossKills, 1, "IBY_MIDBOSS"),
+            new AchievementDefinition(AchievementId.GoblinCatcher, "도둑 잡기", "보물 고블린을 잡는다", AchievementStat.TreasureGoblins, 1, "IBY_GOBLIN"),
+            new AchievementDefinition(AchievementId.GoblinRegular, "고블린 단골손님", "보물 고블린을 10번 잡는다", AchievementStat.TreasureGoblins, 10, "IBY_GOBLIN_10"),
+            new AchievementDefinition(AchievementId.Stage1, "첫 스테이지 돌파", "스테이지 1을 돌파한다", AchievementStat.StageCleared, 1, "IBY_STAGE_1"),
+            new AchievementDefinition(AchievementId.Stage3, "반환점", "스테이지 3을 돌파한다", AchievementStat.StageCleared, 3, "IBY_STAGE_3"),
+            new AchievementDefinition(AchievementId.Stage5, "끝까지 같이", "스테이지 5를 돌파한다", AchievementStat.StageCleared, 5, "IBY_STAGE_5"),
+            new AchievementDefinition(AchievementId.FirstEnding, "첫 결말", "엔딩을 처음으로 본다", AchievementStat.Endings, 1, "IBY_ENDING_1"),
+            new AchievementDefinition(AchievementId.AllEndings, "모든 갈림길", "서로 다른 엔딩을 모두 본다", AchievementStat.Endings, EndingRule.DistinctEndingCount, "IBY_ENDING_ALL"),
+            new AchievementDefinition(AchievementId.RelicCollector, "유물 수집가", "유물 13종을 도감에 올린다", AchievementStat.RelicsFound, 13, "IBY_RELIC_13"),
+            new AchievementDefinition(AchievementId.RelicCodex, "유물 도감 완성", $"유물 {RelicTotal}종을 모두 도감에 올린다", AchievementStat.RelicsFound, RelicTotal, "IBY_RELIC_ALL"),
+            new AchievementDefinition(AchievementId.RichRun, "부자 마법사", "한 판에 골드 500을 모은다", AchievementStat.RunGold, 500, "IBY_GOLD_500"),
+            new AchievementDefinition(AchievementId.Level10, "한창 크는 중", "한 판에 레벨 10에 오른다", AchievementStat.Level, 10, "IBY_LEVEL_10"),
+            new AchievementDefinition(AchievementId.Scholar, "아카데미 우등생", $"아카데미 마법 {AcademyTotal}개를 모두 배운다", AchievementStat.SpellsLearned, AcademyTotal, "IBY_ACADEMY_ALL"),
+            new AchievementDefinition(AchievementId.FirstOffering, "첫 바침", "수정 탑에 영혼석을 처음 바친다", AchievementStat.TowerLevels, 1, "IBY_TOWER_1"),
+            new AchievementDefinition(AchievementId.TowerRestored, "수정 탑 복원", "수정 탑의 모든 금을 메운다", AchievementStat.TowerLevels, CrystalTowerRule.TotalLevels, "IBY_TOWER_ALL"),
+            new AchievementDefinition(AchievementId.SoulHoarder, "영혼석 천 개", "영혼석을 모두 1000개 쌓는다", AchievementStat.SoulStones, 1000, "IBY_SOUL_1000"),
+            new AchievementDefinition(AchievementId.FirstChoice, "둘이서 정하기", "A·B 선택지를 처음으로 끝까지 고른다", AchievementStat.Choices, 1, "IBY_CHOICE_1"),
+            new AchievementDefinition(AchievementId.FirstSplit, "누구 탓이야?", "둘이 다르게 골라 룰렛이 처음으로 정한다", AchievementStat.SplitChoices, 1, "IBY_SPLIT_1"),
+            new AchievementDefinition(AchievementId.RouletteRegular, "룰렛 단골", "둘이 다르게 골라 룰렛이 10번 정한다", AchievementStat.SplitChoices, 10, "IBY_SPLIT_10"),
+        };
+
+        public static int Count => All.Length;
+
+        public static AchievementDefinition Get(AchievementId id)
+        {
+            foreach (var def in All) if (def.Id == id) return def;
+            return All[0];
+        }
+
+        // 누적 값(Kills 등)은 더하고, 최고 값(StageCleared 등)은 큰 쪽을 남긴다.
+        public static bool IsCumulative(AchievementStat stat) =>
+            stat == AchievementStat.Kills || stat == AchievementStat.EliteKills || stat == AchievementStat.MidBossKills
+            || stat == AchievementStat.TreasureGoblins || stat == AchievementStat.SoulStones
+            || stat == AchievementStat.Choices || stat == AchievementStat.SplitChoices;
+
+        // 새 값을 받았을 때 남길 값. 누적이면 old + amount (넘침 막음), 최고면 둘 중 큰 쪽. 음수는 무시.
+        public static int Next(AchievementStat stat, int old, int value)
+        {
+            if (value <= 0) return old;
+            if (!IsCumulative(stat)) return value > old ? value : old;
+            long sum = (long)old + value;
+            return sum > int.MaxValue ? int.MaxValue : (int)sum;
+        }
+
+        // 값이 value일 때 그 통계로 달성되는 업적 (이미 달성한 것도 들어 있다 — 부르는 쪽이 거른다)
+        public static List<AchievementId> Reached(AchievementStat stat, int value)
+        {
+            var result = new List<AchievementId>();
+            foreach (var def in All)
+                if (def.Stat == stat && def.Target > 0 && value >= def.Target) result.Add(def.Id);
+            return result;
+        }
+
+        // 도시 메뉴 줄 오른쪽: 달성 "달성", 아니면 "37/100" (목표 1이면 빈칸 — 한 번이면 되는 것은 숫자가 어색하다)
+        public static string Progress(AchievementDefinition def, int value, bool unlocked)
+        {
+            if (unlocked) return "달성";
+            if (def.Target <= 1) return "";
+            int shown = value < 0 ? 0 : value > def.Target ? def.Target : value;
+            return $"{shown}/{def.Target}";
+        }
+
+        // 도시 메뉴 버튼 "업적 (3/20)"
+        public static string Summary(int unlocked) => $"{unlocked}/{Count}";
+    }
+}
