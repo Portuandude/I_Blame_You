@@ -118,6 +118,51 @@ namespace IBlameYou.Systems
             return GloomRule.Pick(lines, seed);
         }
 
+        // 도시 탑지기(keeper)·담임 선생님 한마디 (보통 구간이면 null = 원래 한마디). CityTalkRule이 부른다.
+        public static string CityLine(Reputation reputation, bool keeper, int seed)
+        {
+            string[] lines;
+            switch (reputation)
+            {
+                case Reputation.Favored: lines = keeper ? KeeperFavored : TeacherFavored; break;
+                case Reputation.Wary: lines = keeper ? KeeperWary : TeacherWary; break;
+                case Reputation.Hostile: lines = keeper ? KeeperHostile : TeacherHostile; break;
+                default: return null;
+            }
+            return GloomRule.Pick(lines, seed & 0x7fffffff);
+        }
+
+        private static readonly string[] KeeperFavored =
+        {
+            "밖에서 좋은 일을 했다지? 수정 핵도 오늘은 따뜻하구나.",
+            "너희 이야기가 성문 밖에서부터 들려오더구나. 좋은 쪽으로.",
+        };
+        private static readonly string[] KeeperWary =
+        {
+            "…밖에서 들려오는 이야기가 썩 좋지는 않구나.",
+            "힘이 생기면 쓰고 싶어지는 법이지. 어디에 쓰는지가 문제란다.",
+        };
+        private static readonly string[] KeeperHostile =
+        {
+            "마을 사람들이 너희 이름만 들어도 문을 닫는다더구나.",
+            "악신이 바라는 게 바로 이런 모습일지도 모르겠구나.",
+        };
+        private static readonly string[] TeacherFavored =
+        {
+            "칭찬받을 일을 했다고? 둘이 같이 했다니 더 기특하구나.",
+            "다른 반 아이들이 너희 이야기를 하더라. 좋은 이야기로.",
+        };
+        private static readonly string[] TeacherWary =
+        {
+            "요즘 둘에 대한 소문이 들리는데… 사실이 아니길 바란다.",
+            "마법은 남을 돕는 데 쓰라고 가르쳤을 텐데.",
+        };
+        private static readonly string[] TeacherHostile =
+        {
+            "교무실에 항의 편지가 쌓였다. 전부 너희 이야기더구나.",
+            "…둘 다 내 눈을 똑바로 보거라. 무슨 짓을 하고 다니는 거니.",
+        };
+
         private static readonly string[] RestFavored =
         {
             "모닥불 앞 떠돌이 상인: \"좋은 소문이 먼저 와 있더군. 오늘은 싸게 주지.\"",
