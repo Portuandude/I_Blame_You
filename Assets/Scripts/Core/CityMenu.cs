@@ -89,6 +89,7 @@ namespace IBlameYou.Core
             {
                 case CityPlazaSpot.Tower: OpenSub(true); break;
                 case CityPlazaSpot.Academy: OpenSub(false); break;
+                case CityPlazaSpot.Monument: OpenAchievements(); break;
                 case CityPlazaSpot.Gate: Depart(); return;
                 default: return;
             }
