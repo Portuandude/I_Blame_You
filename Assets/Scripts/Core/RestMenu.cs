@@ -53,7 +53,7 @@ namespace IBlameYou.Core
             onNext = nextCallback;
             onSaveQuit = saveQuitCallback;
             shop = new EquipmentShop(RunFlowRule.StageSeed(data.seed, data.stage), RestRule.ShopRoom(data.stage));
-            line = RestRule.Line(data.seed, data.stage);
+            line = RestRule.Line(data.seed, data.stage, GloomState.Causality); // 인과율이 높으면 어두운 한마디 (GloomRule)
             keySelection = SlotNext;
             GameAudio.PlayMusic("Menu");
             walkArea = RestArea.Create(data.stage, data.health, Mathf.Max(data.maxHealth, data.health));

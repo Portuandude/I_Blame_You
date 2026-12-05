@@ -307,7 +307,7 @@ namespace IBlameYou.Core
         private void DrawTalk()
         {
             string speaker = CityTalkRule.Speaker(arrival);
-            string line = arrival == CityArrival.FirstVisit ? CityTalkRule.Line(arrival, talkIndex) : CityTalkRule.Line(arrival, talkSeed);
+            string line = arrival == CityArrival.FirstVisit ? CityTalkRule.Line(arrival, talkIndex) : CityTalkRule.Line(arrival, talkSeed, GloomState.Causality);
             bool more = arrival == CityArrival.FirstVisit && talkIndex < CityTalkRule.FirstVisitLines.Length - 1;
             string text = $"<color=#ffd98a><b>{speaker}</b></color>  {line}{(more ? "  <size=11>▶ 누르기</size>" : "")}";
             if (GUILayout.Button(text, small, GUILayout.MinHeight(36f)) && more) talkIndex++;

@@ -236,6 +236,7 @@ namespace IBlameYou.Core
             if (GameSession.DevMode || GameSession.FeatureTest) return;
             PlayerPrefs.SetInt(SlotKey(KeyRevivals), Revivals() + 1);
             PlayerPrefs.Save();
+            GloomState.Invalidate(); // 배경·음악이 바로 한 단계 어두워지게
         }
 
         public static int Revivals() => PlayerPrefs.GetInt(SlotKey(KeyRevivals), 0);
