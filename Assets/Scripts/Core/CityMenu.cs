@@ -80,10 +80,10 @@ namespace IBlameYou.Core
         }
 
         // 광장 건물 앞 W: 수정 탑·아카데미 창을 열고, 성문이면 출발
-        private void OnPlazaSpot(CityPlazaSpot spot)
+        private void OnPlazaSpot(int index)
         {
             if (done || PanelVisible) return;
-            switch (spot)
+            switch ((CityPlazaSpot)index)
             {
                 case CityPlazaSpot.Tower: OpenSub(true); break;
                 case CityPlazaSpot.Academy: OpenSub(false); break;
