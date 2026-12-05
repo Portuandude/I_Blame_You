@@ -34,7 +34,8 @@
 | 체력·마나·기력 | `Systems/Health/HealthSystem.cs` (피해 `TakeDamage`, 지속 피해 `TakeDotDamage`(무적·버티기 지킴), 자해 `Drain`, 시간 무적 `GrantGrace` — 짧은 무적은 공용 `Invulnerable` 대신 이것), `Systems/Mana/`, `Systems/Stamina/` |
 | 상태이상 | `Systems/StatusEffects/` |
 | 플레이어 이동·전투 | `Player/PlayerMovement.cs`, `PlayerCombat.cs`, 입력 `Player/Input/` (`RoleInput` 역할별 입력. P1 키는 `KeyBindings`로만 읽는다 — `KeyCode.Space` 등 직접 금지, 규칙 `Input/Rules/KeyBindingRules`, 창 `Core/KeyBindingsWindow`) |
-| 마법·스킬 | `Player/Skills/` (`SpellBook` 목록, `SpellCaster` 마법진 그리기, 규칙 `Rules/MagicCircleRules`) |
+| 두 플레이어 조작 분담 (2026-12-02, `Docs/TwoPlayerControls.md`) | 아루 근접 베기 `Player/AruMelee`·마우스 대쉬 `PlayerMovement.StartDash`(수치 `Skills/Rules/AruActionRules`), 조작 비율 측정 `Player/Input/InputActivityTracker`(계산·시뮬 `Input/Rules/ControlLoadRules`) |
+| 마법·스킬 | `Player/Skills/` (`SpellBook` 목록·단계, `SpellCaster` W/A/S/D 패턴 → 마법진 → 발동·명상, 규칙 `Rules/SpellPatternRules`(단계별 패턴 길이·마법진 난이도)·`Rules/MeditationRules`·`Rules/MagicCircleRules`, 화면 `UI/SkillHUD.SpellPattern`·`.Meditation`) |
 | 레벨·특성·유물 | `Player/Progression/`, `Player/Relics/` |
 | 이펙트 | `Systems/Effects/` (`EffectLibrary` 프레임 로드, `VfxPlayer`, `ElementRecolor` 그림 바꿔 끼우기) |
 | HUD·UI | `UI/SkillHUD*.cs`(partial, 기능별 파일. 글자 스타일은 `SkillHUD.cs` EnsureStyles에서 한 번만 만든다 — OnGUI 안에서 `new GUIStyle` 금지, 메뉴 창은 `UI/DerivedStyle`), `MinimapUI.cs`, `EnemyHealthBar.cs` |

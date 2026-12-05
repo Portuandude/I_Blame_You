@@ -141,17 +141,26 @@ namespace IBlameYou.Player
                 Description = "선딜 뒤 커서 자리에 운석: 바위 가시의 3.5배, 좁은 범위", Art = "Meteor", ArtLead = 0.32f },
         };
 
-        // 마법진 단계 (0 견습 · 1 숙련 · 2 대마법): 같은 속성의 기본 마법 + 아카데미 마법 중 코스트 순위. 배웠는지와 상관없이 고정.
-        public static int CircleTier(SpellDefinition spell, bool tailwind = false)
+        // 마법 단계 (0 기본 · 1 중급 · 2 대마법 · 3 극대마법, SpellPatternRules): 같은 속성의 기본 마법 + 아카데미 마법 중 코스트 순위. 배웠는지와 상관없이 고정.
+        // 단계마다 W/A/S/D 패턴 길이와 마법진 난이도가 정해진다 (2026-12-02 사람 결정). 결과는 마법마다 한 번만 계산해 둔다.
+        private static readonly System.Collections.Generic.Dictionary<SpellDefinition, int> rankCache = new System.Collections.Generic.Dictionary<SpellDefinition, int>();
+
+        public static int Rank(SpellDefinition spell)
         {
             if (spell == null) return 0;
+            if (rankCache.TryGetValue(spell, out int cached)) return cached;
             var costs = new System.Collections.Generic.List<float>();
             int e = (int)spell.Element;
             if (e >= 0 && e < Spells.Length && Spells[e] != null) costs.Add(Spells[e].ManaCost);
             foreach (var extra in Academy)
                 if (extra.Element == spell.Element) costs.Add(extra.ManaCost);
-            return MagicCircleRules.TierFor(spell.ManaCost, costs, tailwind);
+            int rank = SpellPatternRules.RankFor(spell.ManaCost, costs);
+            rankCache[spell] = rank;
+            return rank;
         }
+
+        // 마법진 난이도 (0 쉬움 · 1 중급 · 2 고급), 마법진이 없는 기본 마법은 -1. 순풍이면 한 단계 쉬움.
+        public static int CircleTier(SpellDefinition spell, bool tailwind = false) => SpellPatternRules.CircleTierOf(Rank(spell), tailwind);
 
         public static bool IsLearned(SpellDefinition spell)
         {

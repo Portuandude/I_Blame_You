@@ -5,7 +5,7 @@ namespace IBlameYou.Net
     public static class NetProtocol
     {
         // 메시지 모양이 바뀌면 올린다. 다르면 접속을 거절한다 (두 사람이 같은 빌드를 써야 한다).
-        public const ushort Version = 2; // 2: Ping/Pong (지연 표시·끊김 감지)
+        public const ushort Version = 3; // 2: Ping/Pong (지연 표시·끊김 감지), 3: 친구 W/A/S/D·방향키 (벨 마법 패턴, 2026-12-02)
         public const int DefaultPort = 27777;
     }
 

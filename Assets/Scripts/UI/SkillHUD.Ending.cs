@@ -17,7 +17,13 @@ namespace IBlameYou.UI
         private string endingLine = ""; // 결과 창 한 줄 (정할 때 한 번 만든다)
         private Action retryFinal;      // 라1 결과 창 "다시 도전": 쉼터 저장에서 스테이지 5를 다시 (PlaytestBootstrap)
 
-        public void SetRetryCallback(Action callback) => retryFinal = callback;
+        private bool finalRetried;      // 이 판이 라1 재도전인지 (또 지면 라2 — 개발자 모드처럼 NPC 희생이 저장되지 않아도)
+
+        public void SetRetryCallback(Action callback, bool retried = false)
+        {
+            retryFinal = callback;
+            finalRetried = retried;
+        }
 
         // 라1로 졌고 다시 도전할 수 있는지
         private bool FinalRetry => hasEnding && EndingRule.IsRetry(ending) && retryFinal != null;
@@ -27,7 +33,7 @@ namespace IBlameYou.UI
         {
             if (hasEnding || !EndingRule.DecidesEnding(GameSession.Stage, GameSession.FeatureTest)) return;
             bool npcAlive = SaveData.KeyNpcAlive();
-            ending = EndingRule.Final(SaveData.Causality(), won, SaveData.Alignment("A"), SaveData.Alignment("B"), npcAlive);
+            ending = EndingRule.Final(SaveData.Causality(), won, SaveData.Alignment("A"), SaveData.Alignment("B"), npcAlive, finalRetried);
             hasEnding = true;
 
             if (EndingRule.IsRetry(ending))

@@ -86,7 +86,7 @@ namespace IBlameYou.Player
         private readonly List<Collider2D> cornerOverlaps = new List<Collider2D>();
         private bool isDashing;
         private float dashTimeRemaining;
-        private float dashDirection;
+        private Vector2 dashVector = Vector2.right; // 대시 방향 (길이 1). 마우스 대시면 위·아래로 30도까지 (AruActionRules)
         private float defaultGravityScale;
         private Vector2 platformVelocity; // 움직이는 발판이 이번 물리 프레임에 넘겨준 속도 (한 번 쓰고 비운다)
 
@@ -209,9 +209,10 @@ namespace IBlameYou.Player
 
             // 마력 안개(스위치 발판 낭떠러지) 안이나, 공중에서 안개 가까이에서는 대시를 시작하지 못한다 (기력도 쓰지 않음).
             // 같은 프레임에 순간이동도 눌렀으면 순간이동만 (두 컴포넌트의 Update 순서에 따라 둘 다 나가 마나·기력을 함께 쓰고 무적이 겹치던 것), 쓰러진 프레임에도 안 나간다 (버그 점검 2026-11-29)
-            if (RoleInput.DashDown(control) && !RoleInput.TeleportDown(control) && !health.IsDead && !isDashing && !stunned && !BlinkWard.Blocks(rb.position, IsGroundedStable) && stamina.TryConsume(dashStaminaCost))
+            bool mouseDash = RoleInput.MouseDashDown(control); // 온라인: 호스트 우클릭 = 아루 마우스 쪽 대시 (2026-12-02)
+            if ((RoleInput.DashDown(control) || mouseDash) && !RoleInput.TeleportDown(control) && !health.IsDead && !isDashing && !stunned && !BlinkWard.Blocks(rb.position, IsGroundedStable) && stamina.TryConsume(dashStaminaCost))
             {
-                StartDash();
+                StartDash(mouseDash);
             }
 
             UpdateAnimator();
@@ -276,11 +277,19 @@ namespace IBlameYou.Player
             animator.SetBool(IsRunningParam, isRunning);
         }
 
-        private void StartDash()
+        private void StartDash(bool towardMouse = false)
         {
             isDashing = true;
             dashTimeRemaining = dashDuration;
-            dashDirection = Mathf.Sign(transform.localScale.x);
+            float facing = Mathf.Sign(transform.localScale.x);
+            dashVector = new Vector2(facing, 0f);
+            if (towardMouse)
+            {
+                Vector2 to = RoleInput.AruMouseWorld(rb.position + dashVector) - rb.position;
+                AruActionRules.DashDirection(to.x, to.y, facing, out float dx, out float dy);
+                dashVector = new Vector2(dx, dy);
+                if (Mathf.Sign(dx) != facing) transform.localScale = new Vector3(Mathf.Sign(dx), 1f, 1f); // 마우스 쪽을 보며 대시
+            }
             rb.gravityScale = 0f;
             health.Invulnerable = true;
             jumpQueued = false; // 같은 프레임에 누른 점프가 대쉬가 끝난 뒤 공중에서 터지지 않게
@@ -294,6 +303,7 @@ namespace IBlameYou.Player
         private void EndDash()
         {
             isDashing = false;
+            if (dashVector.y > 0f && rb.linearVelocity.y > 0f) rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0f); // 위로 기운 마우스 대시가 끝난 뒤 위 속도로 더 솟지 않게
             rb.gravityScale = defaultGravityScale;
             lastGroundedTime = float.NegativeInfinity; // 대시가 공중에서 끝나면 코요테 점프 없음 (땅에서 끝나면 다음 Update가 다시 채움)
             if (!hitStun.HoldsInvulnerability) health.Invulnerable = false; // 대시 중 걸린 경직 무적은 경직이 끝낼 때까지 (버그 점검 2026-11-22)
@@ -307,7 +317,7 @@ namespace IBlameYou.Player
 
             if (isDashing)
             {
-                rb.linearVelocity = new Vector2(dashDirection * dashSpeed, 0f);
+                rb.linearVelocity = dashVector * dashSpeed;
                 dashTimeRemaining -= Time.fixedDeltaTime;
                 // 대시하다 마력 안개에 들어가면 그 자리에서 흩어진다: 가로 속도를 걷기 속도로 낮춰 대시 거리로 건너뛰지 못하게.
                 // 대시 도중 창이 열리거나(멈추지 않는 창) 그물에 묶이면 그 자리에서 멈춘다 — 잠긴 동안 대시가 끝까지 미끄러지던 것 (버그 점검 2026-11-25)
@@ -320,7 +330,7 @@ namespace IBlameYou.Player
                 if (BlinkWard.Contains(rb.position))
                 {
                     EndDash();
-                    rb.linearVelocity = new Vector2(dashDirection * walkSpeed, 0f);
+                    rb.linearVelocity = new Vector2(Mathf.Sign(dashVector.x) * walkSpeed, 0f);
                     return;
                 }
                 if (dashTimeRemaining <= 0f)

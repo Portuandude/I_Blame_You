@@ -39,7 +39,7 @@ namespace IBlameYou.Player
         {
             // 마법진을 그리는 동안에는 마법을 고른 순간의 자리, 운석 선딜 중에는 발동 순간 묶인 자리에 그대로 둔다
             bool windup = caster.WindingUp && caster.WindupSpell != null;
-            var spell = windup ? caster.WindupSpell : caster.CircleOpen ? caster.PendingSpell : null;
+            var spell = windup ? caster.WindupSpell : caster.CircleOpen || caster.PatternOpen ? caster.PendingSpell : null; // 패턴 중에도 떨어질 자리를 보여 준다 (2026-12-02)
             if (spell == null || !spell.AtCursor)
             {
                 if (line.enabled) line.enabled = false;

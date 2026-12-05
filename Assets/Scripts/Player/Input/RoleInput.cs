@@ -91,8 +91,12 @@ namespace IBlameYou.Player
                 interactFrame = Time.frameCount;
                 interactTap = UpdateInteractTap(state);
             }
-            return !ABlocked(state) && !state.MovementFrozen && (interactTap || (Input.GetKeyDown(KeyCode.UpArrow) && !KeyBindings.Uses(KeyCode.UpArrow))); // ↑를 P1 키로 바꿨으면 그 키는 위 톡으로만 (누르자마자 들어가지 않게)
+            return !ABlocked(state) && !state.MovementFrozen && (interactTap || (ArrowUpIsAru && Input.GetKeyDown(KeyCode.UpArrow) && !KeyBindings.Uses(KeyCode.UpArrow))); // ↑를 P1 키로 바꿨으면 그 키는 위 톡으로만 (누르자마자 들어가지 않게)
         }
+
+        // 한 키보드 일반 모드에서는 방향키가 벨의 마법 패턴·명상 키라 ↑ 들어가기는 끈다 (W 톡은 그대로, 2026-12-02).
+        // 온라인(호스트 키보드는 모두 아루)·개발자 모드(한 사람이 둘 다)에서는 예전처럼 ↑도 들어가기.
+        private static bool ArrowUpIsAru => P2Input.Remote || GameSession.DevMode;
 
         private static bool UpdateInteractTap(PlayerControlState state)
         {
@@ -106,6 +110,27 @@ namespace IBlameYou.Player
                 && Time.unscaledTime - interactWDownAt <= InteractTapSeconds;
             if (KeyBindings.GetUp(P1Action.Up)) interactWDownAt = -1f;
             return tap;
+        }
+
+        // ---- 아루 근접 베기·마우스 대시 (2026-12-02 사람 결정 "아루는 이동 + 근접 베기 + 마우스 대시") ----
+        // 온라인이면 호스트 컴퓨터의 마우스는 아루 것이다 (벨은 친구 마우스, P2Input). 한 컴퓨터로 할 때는 마우스가 벨 것이라
+        // 근접 베기는 키(기본 F, 바꿀 수 있음), 대시는 예전처럼 대시 키로 바라보는 쪽.
+        public static bool AruMouse => P2Input.Remote;
+
+        public static bool MeleeDown(PlayerControlState state) =>
+            !ABlocked(state) && !state.MovementFrozen && (KeyBindings.GetDown(P1Action.Melee) || (AruMouse && Input.GetMouseButtonDown(0)));
+
+        public static bool MouseDashDown(PlayerControlState state) =>
+            !ABlocked(state) && !state.MovementFrozen && AruMouse && Input.GetMouseButtonDown(1);
+
+        // 아루 마우스가 가리키는 월드 자리 (아루 마우스가 없으면 fallback)
+        public static Vector2 AruMouseWorld(Vector2 fallback)
+        {
+            var cam = Camera.main;
+            if (!AruMouse || cam == null) return fallback;
+            var mouse = Input.mousePosition;
+            mouse.z = -cam.transform.position.z;
+            return cam.ScreenToWorldPoint(mouse);
         }
 
         // 바람 구멍 기둥 안에서 S를 누르고 있으면 천천히 내려간다 (WindVent). 순간이동은 Enter를 눌러야 하므로 겹치지 않는다.
@@ -230,6 +255,30 @@ namespace IBlameYou.Player
         public static void MarkCircleCancel() => circleCancelFrame = Time.frameCount;
         public static bool CircleCancelledThisFrame => Time.frameCount == circleCancelFrame;
         public static bool CircleCancelDown() => P2Input.GetKeyDown(KeyCode.Escape) || (!BBlocked && P2Input.GetMouseButtonDown(1));
+
+        // ---- 마법 패턴 입력 (SpellCaster, SpellPatternRules, 2026-12-02 사람 결정) ----
+        // 벨 왼손 W/A/S/D. 온라인이면 친구 키보드의 W/A/S/D·방향키. 한 키보드를 같이 쓸 때는 W/A/S/D가 아루 이동이라 방향키만.
+        private static readonly KeyCode[] PatternWasd = { KeyCode.W, KeyCode.A, KeyCode.S, KeyCode.D };
+        private static readonly KeyCode[] PatternArrows = { KeyCode.UpArrow, KeyCode.LeftArrow, KeyCode.DownArrow, KeyCode.RightArrow };
+
+        public static bool PatternKeyDown(out PatternKey key)
+        {
+            key = PatternKey.Up;
+            if (BBlocked) return false;
+            for (int i = 0; i < 4; i++)
+            {
+                if ((P2Input.Remote && P2Input.GetKeyDown(PatternWasd[i]))
+                    || (P2Input.GetKeyDown(PatternArrows[i]) && (P2Input.Remote || !KeyBindings.Uses(PatternArrows[i])))) // 한 키보드에서 아루가 방향키를 자기 키로 바꿨으면 그 키는 아루 것
+                {
+                    key = (PatternKey)i;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // 패턴 입력 취소: Esc·우클릭 (마나 그대로)
+        public static bool PatternCancelDown() => CircleCancelDown();
 
         // B(P2)의 숫자줄: 온라인이면 친구 키보드
         private static bool GetIndexedKeyDownB(KeyCode[] keys, out Element element)

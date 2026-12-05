@@ -226,6 +226,8 @@ namespace IBlameYou.Tests
             s.ButtonReleases[2] = 3;
             s.KeyHeld[(int)P2Key.Space] = true;
             s.KeyPresses[(int)P2Key.Alpha3] = 9;
+            s.KeyHeld[(int)P2Key.RightArrow] = true; // 마지막 키 (벨 패턴 입력, 2026-12-02)
+            s.KeyPresses[(int)P2Key.W] = 4;
 
             var b = RoundTrip(s);
             Assert.AreEqual(77u, b.Sequence);
@@ -239,6 +241,9 @@ namespace IBlameYou.Tests
             Assert.IsTrue(b.KeyHeld[(int)P2Key.Space]);
             Assert.IsFalse(b.KeyHeld[(int)P2Key.Escape]);
             Assert.AreEqual(9, b.KeyPresses[(int)P2Key.Alpha3]);
+            Assert.IsTrue(b.KeyHeld[(int)P2Key.RightArrow]);
+            Assert.AreEqual(4, b.KeyPresses[(int)P2Key.W]);
+            Assert.LessOrEqual(P2InputState.KeyCount, 32); // keyBits는 uint
         }
 
         [Test]

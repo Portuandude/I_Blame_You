@@ -7,6 +7,7 @@ namespace IBlameYou.Net
     {
         Alpha1, Alpha2, Alpha3, Alpha4, Alpha5, Alpha6, Alpha7, Alpha8, Alpha9, Alpha0,
         Space, Escape, Return,
+        W, A, S, D, UpArrow, LeftArrow, DownArrow, RightArrow, // 2026-12-02 벨 마법 패턴 입력 (SpellPatternRules). 32개를 넘으면 keyBits를 늘릴 것
     }
 
     // 클라이언트가 매 프레임 보내는 P2 입력 상태. 누름/뗌은 "지금까지 누른 횟수"로 보내서,

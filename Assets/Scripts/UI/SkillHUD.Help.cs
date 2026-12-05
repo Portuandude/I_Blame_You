@@ -190,12 +190,13 @@ namespace IBlameYou.UI
             Add(null, default, IBlameYou.Player.KeyBindings.Name(IBlameYou.Player.P1Action.Run), "달리기");
             Add(null, default, IBlameYou.Player.KeyBindings.Name(IBlameYou.Player.P1Action.Dash), "대쉬");
             Add(null, default, IBlameYou.Player.KeyBindings.TeleportKeys, "순간이동");
+            Add(null, default, IBlameYou.Player.KeyBindings.Name(IBlameYou.Player.P1Action.Melee), "근접 베기(온라인: 좌클릭, 우클릭 마우스 쪽 대쉬)");
 
             Add(dev ? "B" : "P2·B", HelpColorB, "좌클릭", "마력탄(마나 5)");
             if (dev) Add(null, default, "1~4", "공격 스킬");
             else
             {
-                Add(null, default, "1~4", "공격 스킬(→마법진 그리기)");
+                Add(null, default, "1~4", "공격 스킬(→W/A/S/D 패턴, 중급부터 마법진)");
                 Add(null, default, "우클릭 꾹", "다이얼로 공격 스킬");
             }
 

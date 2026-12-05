@@ -60,9 +60,12 @@ namespace IBlameYou.UI
                 return;
             }
             // 온라인: 친구가 마법진을 그리는 중이어도 호스트 Esc는 일시정지 (마법진은 마나를 쓰지 않고 닫는다, 2026-11-22)
-            if (control.ChantActive && IBlameYou.Net.P2Input.Remote && caster != null && caster.CircleOpen
+            if (control.ChantActive && IBlameYou.Net.P2Input.Remote && caster != null && (caster.CircleOpen || caster.PatternOpen)
                 && !IBlameYou.Player.RoleInput.CircleCancelledThisFrame)
+            {
                 caster.CancelCircle("호스트 일시정지로 마법진 취소");
+                caster.CancelPattern("호스트 일시정지로 마법 취소"); // W/A/S/D 패턴 중이어도 (2026-12-02)
+            }
             if (control.ChantActive || control.Locked || IBlameYou.Player.RoleInput.CircleCancelledThisFrame) return;
 
             paused = true;
