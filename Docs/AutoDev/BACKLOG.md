@@ -8,6 +8,7 @@
 > 사람 (2026-12-05 20:21 KST): "5시간 주기로 자동 개발, 온라인 개발은 천천히, 기능 구현과 개발 위주로". 온라인(Net/)은 빌드가 깨질 때만 고친다. 버그 점검만 하지 말고 정해진 기획에서 새 기능을 만든다 (아트는 자리 표시로, 정식 그림은 사람 확인 뒤).
 
 - DONE (claude/project-thread-gzpcmb): 걸어 다니는 도시 광장 (D1·A2, `Core/CityPlaza`, `Chunks/CityPlazaRule`, CityDesign 6-1). 남은 것: 탑지기·선생님 NPC가 서 있는 장면·건물 정식 그림 (아트 BLOCKED)
+- DONE (claude/project-thread-gzpcmb): 인과율로 어두워지는 연출 K3 (`GloomRule`, 배경·음악·도시/쉼터 한마디). 남은 것: 세기 플레이테스트(사람), 아루·벨 대사(대사 자체가 생긴 뒤)
 - DONE (claude/project-thread-gzpcmb): 걸어 다니는 쉼터 장면 (C2, `Core/RestArea`, `Chunks/RestAreaRule`, 광장과 같은 몸통 `Core/HubRoom`). 남은 것: 쉼터 NPC 한 명(B0 NPC 서사 뒤), 정식 그림 (아트 BLOCKED)
 
 ## 최우선: 2026-11-24 사람 결정 (새 기획 — 이 절이 아래 모든 절보다 앞선다)
