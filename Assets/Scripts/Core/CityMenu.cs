@@ -90,6 +90,7 @@ namespace IBlameYou.Core
                 case CityPlazaSpot.Gate: Depart(); return;
                 default: return;
             }
+            activateKeyHeld = false;
             keyboardUsed = false; // W 톡으로 열었다: 첫 화살표·Enter는 고른 칸을 보여 주기만
             openedAt = -1f;       // 창이 톡 튀어나오게
         }
@@ -207,6 +208,7 @@ namespace IBlameYou.Core
                 e.Use();
                 menuOpen = true;
                 keyboardUsed = false;
+                activateKeyHeld = false; // 걷는 동안 Enter·Space를 뗀 것은 못 봤다 (도시에 올 때 누르고 있던 Enter가 첫 누르기를 삼키지 않게, 리뷰 LOW)
                 keySelection = SlotDepart;
                 openedAt = -1f;
                 GameAudio.PlaySfx("UiClick", 0.5f, 0.04f);
