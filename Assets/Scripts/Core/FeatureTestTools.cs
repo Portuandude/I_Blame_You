@@ -502,7 +502,7 @@ namespace IBlameYou.Core
         {
             var equipment = PlayerEquipment.For(player);
             float width = Mathf.Min(720f, Screen.width - 40f);
-            float height = Mathf.Min(300f, Screen.height - 40f);
+            float height = Mathf.Min(360f, Screen.height - 40f); // 부위마다 6종 (2026-12-05) + 아래 버튼 줄
             var rect = new Rect((Screen.width - width) / 2f, (Screen.height - height) / 2f, width, height);
             GUI.Box(rect, GUIContent.none, box);
             GUI.Box(rect, GUIContent.none, box);
