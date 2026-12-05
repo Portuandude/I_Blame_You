@@ -86,13 +86,15 @@ namespace IBlameYou.Player
         NoEffect        // 지금 먹어도 소용없음 (체력·마나가 이미 가득)
     }
 
-    // 마을 가격 할인 (유물 단골 도장). rate = 1이면 그대로. 반올림(.5 올림)하고, 값이 있던 물건은 1골드 아래로 내려가지 않는다.
+    // 마을·쉼터 값 배율 (NPC 평판 ReputationRule.PriceRate: 호의면 1 아래 할인, 경계·등을 돌림이면 1 위 웃돈).
+    // rate = 1이면 그대로. 반올림(.5 올림)하고, 값이 있던 물건은 1골드 아래로 내려가지 않는다. NaN·음수 배율은 0으로 본다.
     public static class VillagePrice
     {
         public static int Apply(int price, float rate)
         {
-            if (price <= 0 || rate >= 1f) return price;
-            return Math.Max(1, (int)Math.Round(price * (double)Math.Max(0f, rate), MidpointRounding.AwayFromZero));
+            if (price <= 0 || rate == 1f) return price;
+            if (float.IsNaN(rate)) rate = 0f;
+            return Math.Max(1, (int)Math.Round(price * (double)Math.Min(10f, Math.Max(0f, rate)), MidpointRounding.AwayFromZero));
         }
     }
 
@@ -114,7 +116,7 @@ namespace IBlameYou.Player
         public bool Bought(FoodId id) => bought.Contains(id);
 
         // gold: 쓸 수 있는 골드. healthFull/manaFull: 회복 음식이 소용없는지.
-        // priceRate: 할인 배율 (VillagePrice.Apply, 단골 도장).
+        // priceRate: 값 배율 (VillagePrice.Apply, NPC 평판).
         public FoodBuyCheck Check(FoodId id, int gold, bool healthFull, bool manaFull, float priceRate = 1f)
         {
             if (bought.Contains(id)) return FoodBuyCheck.AlreadyBought;

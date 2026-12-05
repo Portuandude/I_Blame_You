@@ -157,8 +157,10 @@ namespace IBlameYou.Core
                 if (show) prompts[i].transform.localScale = Vector3.one * (1f + 0.05f * Mathf.Sin(t * 6f));
             }
 
-            if (locked || spot < 0 || control == null || Time.timeScale <= 0f) return;
-            if (!RoleInput.InteractDown(control)) return;
+            if (control == null) return;
+            // W 톡 기록(RoleInput)은 매 프레임 불러야 정확하다: 건물 앞에 닿기 전에 누른 W를 떼어도 톡으로 친다 (2026-12-05 점검)
+            bool interact = RoleInput.InteractDown(control);
+            if (locked || spot < 0 || Time.timeScale <= 0f || !interact) return;
             GameAudio.PlaySfx("UiClick", 0.7f, 0.04f);
             SpotChosen?.Invoke(spot);
         }
@@ -179,6 +181,13 @@ namespace IBlameYou.Core
             {
                 if (projectile.transform.position.x < -100f) Destroy(projectile.gameObject);
             }
+            // 땅에 남는 마법(불꽃 벽·땅 가시·물안개)도 같은 규칙으로 (PlaytestBootstrap.TeardownWorld와 같게, 2026-12-05 점검)
+            foreach (var wall in FindObjectsByType<FireWall>(FindObjectsSortMode.None))
+                if (wall.transform.position.x < -100f) Destroy(wall.gameObject);
+            foreach (var spike in FindObjectsByType<GroundSpike>(FindObjectsSortMode.None))
+                if (spike.transform.position.x < -100f) Destroy(spike.gameObject);
+            foreach (var mist in FindObjectsByType<MistZone>(FindObjectsSortMode.None))
+                if (mist.transform.position.x < -100f) Destroy(mist.gameObject);
             gameObject.SetActive(false);
             Destroy(gameObject);
         }

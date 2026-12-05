@@ -21,6 +21,7 @@ namespace IBlameYou.Core
         private Action<RunSave.Data> onNext;
         private Action<RunSave.Data> onSaveQuit;
         private EquipmentShop shop;
+        private float priceRate = 1f; // NPC 평판 값 배율 (ReputationRule, 쉼터에 들어올 때 정함)
         private string line;
         private string feedback = "";
 
@@ -53,7 +54,11 @@ namespace IBlameYou.Core
             onNext = nextCallback;
             onSaveQuit = saveQuitCallback;
             shop = new EquipmentShop(RunFlowRule.StageSeed(data.seed, data.stage), RestRule.ShopRoom(data.stage));
-            line = RestRule.Line(data.seed, data.stage, GloomState.Causality); // 인과율이 높으면 어두운 한마디 (GloomRule)
+            var reputation = ReputationState.Current;
+            priceRate = ReputationRule.PriceRate(reputation);
+            // 평판이 보통이 아니면 상인이 평판 한마디 (ReputationRule), 아니면 인과율이 높을 때 어두운 한마디 (GloomRule)
+            line = ReputationRule.RestMerchantLine(reputation, unchecked(data.seed * 17 + data.stage) & 0x7fffffff)
+                ?? RestRule.Line(data.seed, data.stage, GloomState.Causality);
             keySelection = SlotNext;
             GameAudio.PlayMusic("Menu");
             walkArea = RestArea.Create(data.stage, data.health, Mathf.Max(data.maxHealth, data.health));
@@ -197,7 +202,7 @@ namespace IBlameYou.Core
             {
                 var item = shop.Stock[i];
                 var current = Equipped(item.Slot);
-                int cost = EquipmentShop.NetCost(item, current);
+                int cost = EquipmentShop.NetCost(item, current, priceRate);
                 string swap = current != null ? $" ← {current.Name}" : "";
                 string price = data.gold >= cost ? $"{cost}G" : $"<color=#ff8080>{cost}G</color>";
                 if (MenuButton(SlotShop(i), $"{item.Name}{swap} · {price}", 34f, pressed)) bought = i;
@@ -257,7 +262,7 @@ namespace IBlameYou.Core
                 GameAudio.PlaySfx("UiClick", 0.4f, 0.02f);
                 return;
             }
-            var got = shop.Buy(index, current, data.gold, out int cost);
+            var got = shop.Buy(index, current, data.gold, out int cost, priceRate);
             if (got == null)
             {
                 feedback = "<color=#ff8080>골드가 모자라다.</color>";
