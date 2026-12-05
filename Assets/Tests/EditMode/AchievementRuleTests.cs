@@ -42,6 +42,7 @@ namespace IBlameYou.Tests
             Assert.AreEqual(4, AchievementRule.Next(AchievementStat.StageCleared, 3, 4));
             Assert.AreEqual(7, AchievementRule.Next(AchievementStat.Kills, 7, 0), "0·음수는 무시");
             Assert.AreEqual(7, AchievementRule.Next(AchievementStat.Level, 7, -3));
+            Assert.AreEqual(3, AchievementRule.Next(AchievementStat.SplitChoices, 2, 1), "선택지 수는 누적");
         }
 
         [Test]
