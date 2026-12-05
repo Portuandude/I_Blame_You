@@ -45,6 +45,13 @@ namespace IBlameYou.Systems
             return lines[i];
         }
 
+        // 인과율로 어두워지는 한마디 (GloomRule, K3). 처음 방문은 늘 그대로 (상황 설명).
+        public static string Line(CityArrival arrival, int seed, int causality)
+        {
+            if (arrival == CityArrival.FirstVisit || !GloomRule.UseGloomyLine(causality, seed)) return Line(arrival, seed);
+            return GloomRule.Pick(arrival == CityArrival.AfterRun ? GloomRule.KeeperLines : GloomRule.TeacherLines, seed);
+        }
+
         // 수정 탑 금: 처음 CrystalTowerRule.TotalLevels(30)개, 탑 단계 하나마다 하나씩 메워진다 (모두 사면 금 없음).
         public static int Cracks(int totalTowerLevels) => System.Math.Max(0, CrystalTowerRule.TotalLevels - System.Math.Max(0, totalTowerLevels));
     }

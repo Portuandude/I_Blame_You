@@ -169,6 +169,7 @@ namespace IBlameYou.Systems
                 tint = Tint(world.width > 0f ? Mathf.InverseLerp(world.xMin, world.xMax, camPos.x) : 0f) * Dim;
             }
 
+            tint = ApplyGloom(tint);
             tint.a = 1f;
 
             if (sky != null)
@@ -233,6 +234,16 @@ namespace IBlameYou.Systems
                 color.a = 0.35f + 0.45f * (0.5f + 0.5f * Mathf.Sin(t * 2.3f));
                 s.Renderer.color = color;
             }
+        }
+
+        // 인과율이 오르면 배경이 어둡고 바랜다 (GloomRule, K3 — 숫자·힌트 없이 분위기로만)
+        private static Color ApplyGloom(Color tint)
+        {
+            float gloom = Core.GloomState.Current;
+            if (gloom <= 0f) return tint;
+            float gray = tint.r * 0.299f + tint.g * 0.587f + tint.b * 0.114f;
+            var faded = Color.Lerp(tint, new Color(gray, gray, gray, tint.a), GloomRule.Desaturate(gloom));
+            return faded * GloomRule.Brightness(gloom);
         }
 
         private static Color Tint(float progress)

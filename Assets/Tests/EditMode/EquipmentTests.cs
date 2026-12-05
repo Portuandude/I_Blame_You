@@ -9,7 +9,7 @@ namespace IBlameYou.Tests
     public class EquipmentTests
     {
         [Test]
-        public void BookHasFourItemsPerSlotInIdOrder()
+        public void BookHasSixItemsPerSlotInIdOrder()
         {
             var all = EquipmentBook.All;
             Assert.AreEqual(Enum.GetValues(typeof(EquipmentId)).Length, all.Count);
@@ -21,7 +21,27 @@ namespace IBlameYou.Tests
             }
 
             foreach (EquipSlot slot in Enum.GetValues(typeof(EquipSlot)))
-                Assert.AreEqual(4, EquipmentBook.OfSlot(slot).Count, slot.ToString());
+                Assert.AreEqual(6, EquipmentBook.OfSlot(slot).Count, slot.ToString()); // 2026-12-05 부위마다 2종 늘림
+        }
+
+        [Test]
+        public void NewItemsBorrowAnIconFromTheSameSlot()
+        {
+            // 새 장비 6종(2026-12-05)은 그림이 생길 때까지 처음 12종 중 같은 부위 그림을 빌린다
+            foreach (var def in EquipmentBook.All)
+            {
+                var icon = EquipmentBook.IconId(def.Id);
+                Assert.LessOrEqual((int)icon, (int)EquipmentId.BoltShoes, def.Name);
+                Assert.AreEqual(def.Slot, EquipmentBook.Get(icon).Slot, def.Name);
+                if ((int)def.Id <= (int)EquipmentId.BoltShoes) Assert.AreEqual(def.Id, icon, "원래 장비는 제 그림");
+            }
+        }
+
+        [Test]
+        public void NamesAreUnique()
+        {
+            var names = new HashSet<string>();
+            foreach (var def in EquipmentBook.All) Assert.IsTrue(names.Add(def.Name), def.Name);
         }
 
         [Test]

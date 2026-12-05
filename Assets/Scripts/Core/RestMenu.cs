@@ -13,6 +13,8 @@ namespace IBlameYou.Core
     // 판은 치운 상태라 저장 데이터(RunSave.Data)를 직접 고친다: 샘(한 번, 체력 가득), 떠돌이 상인(장비 4개, 낀 장비 판매가만큼 깎아 줌),
     // 상인 한마디. [다음 스테이지]·[저장하고 시작 화면] 둘 다 고친 데이터를 저장하고 넘긴다. 들어올 때 이미 한 번 저장했다.
     // 그림은 아직 없다 (메뉴 창만, 걷는 쉼터 장면은 아트 승인 뒤). CityMenu와 같은 둥근 패널·젤리 버튼.
+    // 2026-12-05 걸어 다니는 쉼터 (RestArea, 사람 결정 C2 — 그림은 자리 표시): 쉼터에 오면 걷고, 샘 앞 W = 한 모금, 상인 앞 W = 이 창,
+    // 오른쪽 문 앞 W = 다음 스테이지. 걷는 동안은 위쪽에 체력·골드·한마디만. Esc = 이 창, 창에서 Esc = 다시 걷기. 걷는 방을 못 만들면 예전처럼 창만.
     public class RestMenu : MonoBehaviour
     {
         private RunSave.Data data;
@@ -33,6 +35,10 @@ namespace IBlameYou.Core
         private bool firstFrame = true;
         private bool done;
         private float openedAt = -1f;
+        private RestArea walkArea;        // 걸어 다니는 쉼터 (없으면 창만)
+        private bool menuOpen;        // 걷다가 연 쉼터 창
+        private bool PanelVisible => walkArea == null || menuOpen;
+        private const int EscapePressed = 100;
 
         // 칸: 0 샘 · 1..진열 수 상인 · 그다음 다음 스테이지 · 저장하고 시작 화면
         private int SlotSpring => 0;
@@ -47,9 +53,78 @@ namespace IBlameYou.Core
             onNext = nextCallback;
             onSaveQuit = saveQuitCallback;
             shop = new EquipmentShop(RunFlowRule.StageSeed(data.seed, data.stage), RestRule.ShopRoom(data.stage));
-            line = RestRule.Line(data.seed, data.stage);
+            line = RestRule.Line(data.seed, data.stage, GloomState.Causality); // 인과율이 높으면 어두운 한마디 (GloomRule)
             keySelection = SlotNext;
             GameAudio.PlayMusic("Menu");
+            walkArea = RestArea.Create(data.stage, data.health, Mathf.Max(data.maxHealth, data.health));
+            if (walkArea != null) walkArea.SpotChosen += OnAreaSpot;
+        }
+
+        private float MaxHealth => Mathf.Max(data.maxHealth, data.health);
+
+        // 걷는 쉼터에서 W: 샘 = 한 모금, 상인 = 쉼터 창, 문 = 다음 스테이지
+        private void OnAreaSpot(int index)
+        {
+            if (done || PanelVisible) return;
+            switch ((RestAreaSpot)index)
+            {
+                case RestAreaSpot.Spring:
+                    if (SpringLeft <= 0) feedback = "샘이 말랐다.";
+                    else if (data.health >= MaxHealth) feedback = "체력이 이미 가득하다.";
+                    else DrinkSpring(MaxHealth);
+                    break;
+                case RestAreaSpot.Merchant:
+                    menuOpen = true;
+                    keySelection = shop.Stock.Count > 0 ? SlotShop(0) : SlotNext;
+                    keyboardUsed = false;
+                    activateKeyHeld = false;
+                    openedAt = -1f;
+                    break;
+                case RestAreaSpot.Door:
+                    Leave(onNext);
+                    break;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            // 온라인 친구로 들어가며 이 창이 치워질 때 등: 걷는 쉼터·몸도 같이
+            TeardownArea();
+        }
+
+        private void TeardownArea()
+        {
+            if (walkArea == null) return;
+            walkArea.SpotChosen -= OnAreaSpot;
+            walkArea.Teardown();
+            walkArea = null;
+        }
+
+        // 걷는 동안: 위쪽 가운데에 쉼터 이름·체력·골드·한마디·방금 한 일, 아래에 안내 한 줄. Esc = 쉼터 창.
+        private void DrawWalkHud()
+        {
+            var e = Event.current;
+            if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape)
+            {
+                e.Use();
+                menuOpen = true;
+                keyboardUsed = false;
+                activateKeyHeld = false;
+                keySelection = SlotNext;
+                openedAt = -1f;
+                GameAudio.PlaySfx("UiClick", 0.5f, 0.04f);
+                return;
+            }
+            float width = Mathf.Min(620f, Screen.width - 20f);
+            var box = new Rect((Screen.width - width) / 2f, 10f, width, 128f);
+            GUI.Box(box, GUIContent.none, panel);
+            GUILayout.BeginArea(new Rect(box.x + 16f, box.y + 8f, width - 32f, box.height - 16f));
+            GUILayout.Label($"<b>쉼터 — 스테이지 {data.stage} 앞</b>   체력 {data.health:0}/{MaxHealth:0}  ·  <color=#ffd84d><b>골드 {data.gold}</b></color>", body);
+            GUILayout.Label(line, small);
+            if (IBlameYou.Net.NetSession.RemoteP2Active) GUILayout.Label("<color=#9fd8ff>온라인: 쉼터는 호스트(아루)가 걷고 고른다</color>", small);
+            GUILayout.Label(feedback ?? "", small);
+            GUILayout.EndArea();
+            GUI.Label(new Rect(10f, Screen.height - 34f, Screen.width - 20f, 26f), RestAreaRule.Hint, small);
         }
 
         private void EnsureStyles()
@@ -79,6 +154,12 @@ namespace IBlameYou.Core
             {
                 firstFrame = false;
                 activateKeyHeld = Input.GetKey(KeyCode.Return) || Input.GetKey(KeyCode.KeypadEnter) || Input.GetKey(KeyCode.Space);
+            }
+            if (walkArea != null) walkArea.Lock(PanelVisible);
+            if (!PanelVisible)
+            {
+                DrawWalkHud();
+                return;
             }
             if (openedAt < 0f) openedAt = Time.unscaledTime;
 
@@ -129,18 +210,20 @@ namespace IBlameYou.Core
             bool next = MenuButton(nextSlot, $"다음 스테이지 {data.stage}로", 50f, pressed);
             GUILayout.Space(6f);
             bool quit = MenuButton(quitSlot, "저장하고 시작 화면", 38f, pressed);
-            GUILayout.Label("↑↓ 고르기 · Enter 누르기 · 저장은 쉼터에서만", small);
+            GUILayout.Label(walkArea != null ? "↑↓ 고르기 · Enter 누르기 · Esc 걷기로 · 저장은 쉼터에서만" : "↑↓ 고르기 · Enter 누르기 · 저장은 쉼터에서만", small);
             GUILayout.EndArea();
             GUI.matrix = screenMatrix;
 
             if (next) Leave(onNext);
             else if (quit) Leave(onSaveQuit);
+            else if (pressed == EscapePressed && walkArea != null) menuOpen = false; // 그리기가 끝난 뒤 닫는다 (Layout과 KeyDown 모양이 같게)
         }
 
         private void Leave(Action<RunSave.Data> callback)
         {
             if (done) return;
             done = true;
+            TeardownArea(); // 다음 판 플레이어·카메라를 만들기 전에 쉼터 몸을 끈다
             Destroy(this);
             callback?.Invoke(data);
         }
@@ -156,6 +239,7 @@ namespace IBlameYou.Core
             feedback = "<color=#9fe8ff>샘물을 마셨다. 몸이 가볍다.</color>";
             RunSave.Save(data); // 쉼터 안에서 바뀐 것도 바로 남긴다 (앱을 꺼도)
             GameAudio.PlaySfx("Pickup", 0.7f, 0.05f);
+            if (walkArea != null) walkArea.ShowHealth(data.health, MaxHealth);
         }
 
         // 산 칸은 빠지고 뒤 장비가 당겨지므로 연타·더블클릭으로 다른 장비까지 사지 않게 잠깐 쉰다 (버그 점검 2026-11-24)
@@ -195,6 +279,7 @@ namespace IBlameYou.Core
             feedback = $"{got.Name}을(를) 꼈다" + (current != null ? $" ({current.Name}은(는) 상인에게)" : "") + $" · -{cost}G";
             GameAudio.PlaySfx("Coin", 0.7f, 0.05f);
             RunSave.Save(data);
+            if (walkArea != null) walkArea.ShowHealth(data.health, MaxHealth);
             keySelection = Mathf.Min(keySelection, SlotCount - 1);
         }
 
@@ -236,6 +321,11 @@ namespace IBlameYou.Core
             if (e.type == EventType.KeyUp && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter || e.keyCode == KeyCode.Space))
                 activateKeyHeld = false;
             if (e.type != EventType.KeyDown) return -1;
+            if (e.keyCode == KeyCode.Escape && walkArea != null)
+            {
+                e.Use();
+                return EscapePressed;
+            }
             int step = 0;
             if (e.keyCode == KeyCode.UpArrow || e.keyCode == KeyCode.W) step = -1;
             else if (e.keyCode == KeyCode.DownArrow || e.keyCode == KeyCode.S) step = 1;

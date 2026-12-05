@@ -15,7 +15,7 @@ namespace IBlameYou.Systems
     // - 선악도: 아루(A)·벨(B) 각자. 시작 StartAlignment, 0 이하 = 악, 양수 = 선, 한도 없음. NPC는 둘의 합을 본다 (OpenDecisions).
     // - 인과율: 한 몸이라 공용 0~100. 쓰러져 도시에서 다시 깨어날 때(부활)마다 +PerRevival (가안, 플레이 테스트 후 확정).
     //   개발자 모드·기능 테스트 모드 부활은 세지 않는다 (SaveData.RecordRevival). 부활이 적을수록 좋은 엔딩.
-    //   오를수록 대사·배경·음악이 어두워진다 (Gloom, 아직 연출에 쓰는 곳 없음 — 아트·연출 사람 확인 뒤).
+    //   오를수록 대사·배경·음악이 어두워진다 (Gloom → GloomRule: 배경·음악·도시·쉼터 한마디, 2026-12-05. 세기는 가안).
     public static class HiddenStatsRule
     {
         public const int StartAlignment = 30;
