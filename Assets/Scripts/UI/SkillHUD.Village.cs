@@ -50,8 +50,11 @@ namespace IBlameYou.UI
 
         private int SpendableGold => Mathf.Max(0, RunStats.Gold - RunGold.InFlight);
 
-        // 마을에서 사는 값 배율. 단골 도장(할인 유물)은 2026-11-24 삭제되어 늘 1 (상점 값 계산 자리는 그대로 둔다)
-        private float VillagePriceRate => 1f;
+        // 마을에서 사는 값 배율: NPC 평판 (선악도 합, ReputationRule — 호의 할인·경계/등을 돌림 웃돈). 단골 도장 유물은 2026-11-24 삭제
+        private float VillagePriceRate => ReputationState.PriceRate;
+
+        // 식당 주인이 음식을 파는지 (평판이 "등을 돌림"이면 거절, ReputationRule 허가)
+        private static bool RestaurantServes => ReputationRule.RestaurantServes(ReputationState.Current);
 
         private bool OpenVillage(VillageService service)
         {
@@ -157,7 +160,6 @@ namespace IBlameYou.UI
         // 음식 아이콘: Tools/ArtGen/generate_food_icons.py → Resources/UI/HUD/Food/<FoodId>.png (24x24)
         private const float FoodIconSize = 28f;
         private static readonly Vector3 FoodGlintOffset = new Vector3(0f, 1.5f, 0f); // 머리 위 (유물 반짝 연출과 같은 높이)
-        private static readonly Vector3 StampGlintOffset = new Vector3(0.6f, 1.3f, 0f); // 단골 도장 (음식 아이콘 오른쪽)
         private readonly System.Collections.Generic.Dictionary<FoodId, Texture2D> foodIcons =
             new System.Collections.Generic.Dictionary<FoodId, Texture2D>();
 
@@ -174,6 +176,12 @@ namespace IBlameYou.UI
 
         private void BuyFood(FoodInfo food)
         {
+            if (!RestaurantServes)
+            {
+                villageMessage = $"<color=#ff9a6b>{ReputationRule.RestaurantRefusal}</color>";
+                GameAudio.PlaySfx("Switch_Tick", 0.5f); // 안 됨: 짧은 똑딱
+                return;
+            }
             float rate = VillagePriceRate;
             var check = restaurantVisit.Check(food.Id, SpendableGold, HealthFull, ManaFull, rate);
             if (check != FoodBuyCheck.Ok)
@@ -187,7 +195,6 @@ namespace IBlameYou.UI
             int price = VillagePrice.Apply(food.Price, rate);
             if (!RunStats.TrySpendGold(price, RunGold.InFlight)) return;
             restaurantVisit.TryBuy(food.Id, price, false, false, rate); // 위에서 이미 확인함: 기록만
-            if (price < food.Price) VfxPlayer.StampGlint(health.transform, StampGlintOffset); // 단골 도장 할인 쾅
             ApplyFood(food);
             for (int i = 0; i < VillageFood.Count; i++)
                 if (VillageFood.All[i].Id == food.Id) VillageFlash(i);
@@ -314,11 +321,12 @@ namespace IBlameYou.UI
             GUI.Label(new Rect(rect.x, rect.y + 10f, rect.width, 34f), "식당", big);
             DrawVillageGold(rect);
             GUI.Label(new Rect(rect.x + 20f, rect.y + 46f, rect.width - 40f, 22f),
-                $"한 번 들를 때 종류별 한 그릇 · {VillageKeysHint("1~5")}",
+                RestaurantServes ? $"한 번 들를 때 종류별 한 그릇 · {VillageKeysHint("1~5")}" : $"<color=#ff9a6b>{ReputationRule.RestaurantRefusal}</color>",
                 smallCenter);
 
             bool healthFull = HealthFull, manaFull = ManaFull;
             float rate = VillagePriceRate;
+            bool serves = RestaurantServes;
             float y = rect.y + 80f;
             for (int i = 0; i < count; i++)
             {
@@ -344,10 +352,10 @@ namespace IBlameYou.UI
 
                 var buy = new Rect(row.xMax - 120f, row.y + 5f, 110f, row.height - 10f);
                 bool wasEnabled = GUI.enabled;
-                GUI.enabled = check == FoodBuyCheck.Ok;
+                GUI.enabled = serves && check == FoodBuyCheck.Ok;
                 int cost = VillagePrice.Apply(food.Price, rate);
-                string price = check == FoodBuyCheck.NotEnoughGold ? $"<color=#ff6b6b>{cost} G</color>" : $"{cost} G";
-                if (cost < food.Price) price += " <size=11><color=#7dff8a>도장</color></size>"; // 단골 도장 할인
+                string price = !serves ? "<color=#8a8a8a>안 팜</color>"
+                    : check == FoodBuyCheck.NotEnoughGold ? $"<color=#ff6b6b>{cost} G</color>" : $"{cost} G";
                 if (CuteButton.Button(buy, price, cardButton)) BuyFood(food);
                 GUI.enabled = wasEnabled;
                 y += rowHeight;
