@@ -259,7 +259,7 @@ namespace IBlameYou.Systems
             {
                 // 판에서 처음 다가옴: 인사 + 톡 뛰기
                 greetedSeed[service] = StageEvents.StageSeed;
-                line = service == VillageService.Restaurant ? "어서 와요!" : "어서 오세요, 손님!";
+                line = ReputationRule.Greeting(ReputationState.Current, service == VillageService.Restaurant); // 선악도 평판에 따라 (보통 = 원래 인사)
                 greetHop = 0f;
             }
             else
@@ -268,8 +268,10 @@ namespace IBlameYou.Systems
                 if (situation != null && situation != lastLine) line = situation; // 상황 대사는 평소 대사와 번갈아
                 else
                 {
-                    lineIndex = (lineIndex + 1) % lines.Length;
-                    line = lines[lineIndex];
+                    // 평판이 보통이 아니면 평판 대사 (ReputationRule, 2026-11-24 B0 "선악도가 NPC 반응을 바꾼다")
+                    var pool = ReputationRule.Lines(ReputationState.Current, service == VillageService.Restaurant) ?? lines;
+                    lineIndex = (lineIndex + 1) % pool.Length;
+                    line = pool[lineIndex];
                 }
             }
             lastLine = line;
@@ -281,6 +283,7 @@ namespace IBlameYou.Systems
         {
             if (service == VillageService.Restaurant)
             {
+                if (!ReputationRule.RestaurantServes(ReputationState.Current)) return null; // 등을 돌린 식당 주인은 걱정해 주지 않는다
                 if (playerHealth != null && playerHealth.Max > 0f && playerHealth.Current <= playerHealth.Max * LowHealthRatio)
                     return "얼굴이 창백해요! 뭐라도 먹어요";
                 return null;
