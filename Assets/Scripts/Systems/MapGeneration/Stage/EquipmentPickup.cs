@@ -71,7 +71,7 @@ namespace IBlameYou.Systems
         private static Sprite IconSprite(EquipmentId id)
         {
             if (iconSprites.TryGetValue(id, out var cached) && cached != null) return cached;
-            var tex = Resources.Load<Texture2D>("UI/HUD/Equipment/" + id);
+            var tex = Resources.Load<Texture2D>("UI/HUD/Equipment/" + EquipmentBook.IconId(id)); // 새 장비는 그림이 생길 때까지 빌린 그림
             if (tex == null) return null;
             tex.filterMode = FilterMode.Point;
             var sprite = Sprite.Create(tex, new Rect(0f, 0f, tex.width, tex.height), new Vector2(0.5f, 0.5f), tex.width); // 1유닛
