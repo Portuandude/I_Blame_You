@@ -85,5 +85,22 @@ namespace IBlameYou.Tests
                     Assert.IsFalse(string.IsNullOrEmpty(ReputationRule.RestMerchantLine(r, seed)));
             }
         }
-    }
+    
+        [Test]
+        public void CityLine_NeutralKeepsOriginal_GloomFirst()
+        {
+            for (int seed = 0; seed < 8; seed++)
+            {
+                Assert.AreEqual(CityTalkRule.Line(CityArrival.AfterRun, seed), CityTalkRule.Line(CityArrival.AfterRun, seed, 0, Reputation.Neutral));
+                Assert.AreEqual(CityTalkRule.Line(CityArrival.FirstVisit, seed), CityTalkRule.Line(CityArrival.FirstVisit, seed, 100, Reputation.Hostile), "처음 방문은 늘 설명");
+                Assert.AreEqual(CityTalkRule.Line(CityArrival.FromStart, seed, 100), CityTalkRule.Line(CityArrival.FromStart, seed, 100, Reputation.Hostile), "인과율 높음이면 어두운 한마디가 먼저");
+            }
+            // 인과율 낮음 + 평판이 보통이 아니면 방문 둘에 한 번 평판 한마디
+            Assert.AreEqual(ReputationRule.CityLine(Reputation.Hostile, true, 0), CityTalkRule.Line(CityArrival.AfterRun, 0, 0, Reputation.Hostile));
+            Assert.AreEqual(CityTalkRule.Line(CityArrival.AfterRun, 2), CityTalkRule.Line(CityArrival.AfterRun, 2, 0, Reputation.Hostile));
+            Assert.AreEqual(ReputationRule.CityLine(Reputation.Favored, false, 1), CityTalkRule.Line(CityArrival.FromStart, 1, 0, Reputation.Favored));
+            Assert.IsNull(ReputationRule.CityLine(Reputation.Neutral, true, 0));
+            Assert.IsNotNull(ReputationRule.CityLine(Reputation.Wary, false, -7), "음수 시드도");
+        }
+}
 }
