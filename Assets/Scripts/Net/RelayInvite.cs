@@ -12,8 +12,11 @@ namespace IBlameYou.Net
     public static class RelayInvite
     {
         private const string ConnectionType = "dtls"; // 암호화된 UDP (WebGL이 아니면 이것)
+        private const int MaxRelayConnections = 4; // 친구 1 + 다시 붙기 시도 여유
 
-        private static Task initializing;
+        // 서비스 시작 + 익명 로그인을 한 번에 묶은 작업. 호스트 열기·코드 참가를 빠르게 이어 눌러도 로그인을 두 번 하지 않게
+        // (두 번째 SignInAnonymouslyAsync가 "이미 로그인 중" 예외를 내 연결 실패로 보이던 것, 버그 점검 2026-12-05). 실패하면 다음에 다시.
+        private static Task signingIn;
 
         public struct HostTicket
         {
@@ -21,29 +24,39 @@ namespace IBlameYou.Net
             public string Code;
         }
 
-        private static async Task EnsureSignedIn()
+        private static Task EnsureSignedIn()
         {
-            if (UnityServices.State != ServicesInitializationState.Initialized)
+            if (signingIn == null || signingIn.IsFaulted || signingIn.IsCanceled
+                || (signingIn.IsCompleted && !AuthenticationService.Instance.IsSignedIn)) // 로그인이 풀렸으면 다시
+                signingIn = SignIn();
+            return signingIn;
+        }
+
+        private static async Task SignIn()
+        {
+            if (UnityServices.State == ServicesInitializationState.Uninitialized)
             {
-                if (initializing == null || initializing.IsFaulted || initializing.IsCanceled)
-                {
-                    // 같은 컴퓨터에서 두 창으로 시험해도 서로 다른 익명 플레이어가 되게 창마다 다른 프로필
-                    var options = new InitializationOptions();
-                    options.SetProfile("p" + Guid.NewGuid().ToString("N").Substring(0, 12));
-                    initializing = UnityServices.InitializeAsync(options);
-                }
-                await initializing;
+                // 같은 컴퓨터에서 두 창으로 시험해도 서로 다른 익명 플레이어가 되게 창마다 다른 프로필
+                var options = new InitializationOptions();
+                options.SetProfile("p" + Guid.NewGuid().ToString("N").Substring(0, 12));
+                await UnityServices.InitializeAsync(options);
+            }
+            else
+            {
+                // 다른 곳이 시작 중이면(Initializing) 끝날 때까지 기다린다 (두 번 시작하지 않게)
+                while (UnityServices.State == ServicesInitializationState.Initializing) await Task.Yield();
             }
             if (!AuthenticationService.Instance.IsSignedIn)
                 await AuthenticationService.Instance.SignInAnonymouslyAsync();
         }
 
-        // 호스트: 자리를 잡고 초대 코드를 받는다. 친구는 한 명이지만 자리는 둘: 끊긴 친구의 옛 자리가 중계 서버에서 풀리기 전에
-        // 같은 코드로 다시 붙을 수 있게 (셋째 접속은 RelayTransport가 받자마자 닫는다).
+        // 호스트: 자리를 잡고 초대 코드를 받는다. 친구는 한 명이지만 자리는 넉넉히: 끊긴 친구의 옛 자리가 중계 서버에서 풀리기 전에
+        // 같은 코드로 몇 번 다시 붙어도(호스트가 옛 연결을 10초 뒤에야 비워 앞 시도는 거절된다) 자리가 모자라지 않게
+        // (둘째 이후 접속은 RelayTransport가 받자마자 닫는다).
         public static async Task<HostTicket> CreateAsync()
         {
             await EnsureSignedIn();
-            var allocation = await RelayService.Instance.CreateAllocationAsync(2);
+            var allocation = await RelayService.Instance.CreateAllocationAsync(MaxRelayConnections);
             string code = await RelayService.Instance.GetJoinCodeAsync(allocation.AllocationId);
             var endpoint = FindEndpoint(allocation.ServerEndpoints);
             var server = new RelayServerData(endpoint.Host, (ushort)endpoint.Port, allocation.AllocationIdBytes,
