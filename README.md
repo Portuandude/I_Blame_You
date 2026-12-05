@@ -104,7 +104,7 @@ Assets/
       Input/                  # RoleInput(A/B 역할별 키), PlayerControlState(조작 잠금 / B 마법진 그리는 중)
       Skills/                 # A: TeleportSkill, ElementShieldSkill/ElementShield · B: SpellCaster/SpellBook, GroundSpike
       Progression/            # PlayerProgression(경험치/레벨/특성 포인트), TraitTree(던그리드식 특성 5갈래), LastStandGuard
-    Core/ (추가)              # StartMenu(개발자 모드 선택, 볼륨, 최고 기록, 저장 슬롯 1~99, 이어하기, 플레이/기능 테스트), RestMenu(스테이지 사이 쉼터: 샘·상인·저장), FeatureTestTools(기능 테스트 키), GameSession, SaveData(PlayerPrefs 설정·최고 기록), RunSave(런 진행 저장), DevCheats
+    Core/ (추가)              # StartMenu(개발자 모드 선택, 볼륨, 최고 기록, 저장 슬롯 1~99, 이어하기, 플레이/기능 테스트), RestMenu(스테이지 사이 쉼터: 샘·상인·저장, 걸어 다니는 쉼터 RestArea), CityPlaza·RestArea(걷는 쉬는 방, 몸통 HubRoom), FeatureTestTools(기능 테스트 키), GameSession, SaveData(PlayerPrefs 설정·최고 기록), RunSave(런 진행 저장), DevCheats
     Enemies/                  # EnemyController(추상 기반: 체력/경직/접촉 데미지/사망), EnemySpawner(공용 조립 헬퍼)
       Common/Slime/           # SlimeController(플레이어 추적/왕복 순찰), SlimeSpawner(구성 수치/콜라이더/프리팹 조립) — 적마다 이 형태로 폴더를 추가
       Common/Goblin/          # GoblinController(근접 고블린류 공통), GoblinSpawner(고블린/병사)
