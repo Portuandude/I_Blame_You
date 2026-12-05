@@ -54,15 +54,14 @@ namespace IBlameYou.Systems
         }
 
         // 서 있는 x(방 왼쪽 끝에서 칸)에서 앞에 있는 건물. 범위가 겹치지 않으므로 하나뿐이다.
-        public static CityPlazaSpot SpotAt(float localX)
+        public static CityPlazaSpot SpotAt(float localX) => (CityPlazaSpot)HubRoomRule.SpotAt(localX, SpotXs(), InteractHalfWidth);
+
+        // 건물 가운데 x 목록 (CityPlazaSpot 순서)
+        public static float[] SpotXs()
         {
-            for (int i = 0; i < SpotCount; i++)
-            {
-                var spot = (CityPlazaSpot)i;
-                float dx = localX - SpotX(spot);
-                if (dx >= -InteractHalfWidth && dx <= InteractHalfWidth) return spot;
-            }
-            return CityPlazaSpot.None;
+            var xs = new float[SpotCount];
+            for (int i = 0; i < SpotCount; i++) xs[i] = SpotX((CityPlazaSpot)i);
+            return xs;
         }
 
         // 들어올 때 서는 x: 판을 마치고 오면 수정 탑 옆에서 깨어나고(CityDesign 2절 "광장에서 깨어남"), 시작 화면·첫 방문은 왼쪽 벽 가까이에서 걸어 들어온다.
