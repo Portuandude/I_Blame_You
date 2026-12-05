@@ -20,6 +20,8 @@ namespace IBlameYou.Systems
         SpellsLearned,  // 아카데미에서 배운 마법 수
         TowerLevels,    // 수정 탑에 바친 단계 합
         SoulStones,     // 쌓은 영혼석 (누적, 쓴 것과 상관없이)
+        Choices,        // 끝까지 고른 A·B 선택지 (누적)
+        SplitChoices,   // 그중 둘이 다르게 골라 룰렛이 정한 것 (누적)
     }
 
     public enum AchievementId
@@ -33,6 +35,7 @@ namespace IBlameYou.Systems
         RichRun, Level10,
         Scholar, FirstOffering, TowerRestored,
         SoulHoarder,
+        FirstChoice, FirstSplit, RouletteRegular,
     }
 
     public struct AchievementDefinition
@@ -83,6 +86,9 @@ namespace IBlameYou.Systems
             new AchievementDefinition(AchievementId.FirstOffering, "첫 바침", "수정 탑에 영혼석을 처음 바친다", AchievementStat.TowerLevels, 1, "IBY_TOWER_1"),
             new AchievementDefinition(AchievementId.TowerRestored, "수정 탑 복원", "수정 탑의 모든 금을 메운다", AchievementStat.TowerLevels, CrystalTowerRule.TotalLevels, "IBY_TOWER_ALL"),
             new AchievementDefinition(AchievementId.SoulHoarder, "영혼석 천 개", "영혼석을 모두 1000개 쌓는다", AchievementStat.SoulStones, 1000, "IBY_SOUL_1000"),
+            new AchievementDefinition(AchievementId.FirstChoice, "둘이서 정하기", "A·B 선택지를 처음으로 끝까지 고른다", AchievementStat.Choices, 1, "IBY_CHOICE_1"),
+            new AchievementDefinition(AchievementId.FirstSplit, "누구 탓이야?", "둘이 다르게 골라 룰렛이 처음으로 정한다", AchievementStat.SplitChoices, 1, "IBY_SPLIT_1"),
+            new AchievementDefinition(AchievementId.RouletteRegular, "룰렛 단골", "둘이 다르게 골라 룰렛이 10번 정한다", AchievementStat.SplitChoices, 10, "IBY_SPLIT_10"),
         };
 
         public static int Count => All.Length;
@@ -96,7 +102,8 @@ namespace IBlameYou.Systems
         // 누적 값(Kills 등)은 더하고, 최고 값(StageCleared 등)은 큰 쪽을 남긴다.
         public static bool IsCumulative(AchievementStat stat) =>
             stat == AchievementStat.Kills || stat == AchievementStat.EliteKills || stat == AchievementStat.MidBossKills
-            || stat == AchievementStat.TreasureGoblins || stat == AchievementStat.SoulStones;
+            || stat == AchievementStat.TreasureGoblins || stat == AchievementStat.SoulStones
+            || stat == AchievementStat.Choices || stat == AchievementStat.SplitChoices;
 
         // 새 값을 받았을 때 남길 값. 누적이면 old + amount (넘침 막음), 최고면 둘 중 큰 쪽. 음수는 무시.
         public static int Next(AchievementStat stat, int old, int value)
