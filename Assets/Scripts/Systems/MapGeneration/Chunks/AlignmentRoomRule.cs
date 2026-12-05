@@ -62,6 +62,27 @@ namespace IBlameYou.Systems
                 new Option("골드를 나눠 준다", 3, gold: -15),
                 new Option("무시한다", 0),
                 new Option("겁줘서 쫓아낸다", -2)),
+            // 2026-12-05 늘림 (가안, 사람 없는 장면만 — NPC 이벤트는 NPCNarrative.md를 채운 뒤)
+            new Event("덫에 걸린 여우",
+                new Option("덫을 풀어 준다 (물릴 수도)", 3, healthPct: -0.1f),
+                new Option("모른 척 지나간다", 0),
+                new Option("덫째 들고 가 판다", -3, gold: 25)),
+            new Event("금 간 소원 우물",
+                new Option("동전을 던지고 소원을 빈다", 1, gold: -10, healthPct: 0.2f),
+                new Option("들여다보기만 한다", 0),
+                new Option("바닥 동전을 건져 간다", -2, gold: 25)),
+            new Event("버려진 마법서",
+                new Option("서가에 도로 꽂아 둔다", 2),
+                new Option("몇 장만 찢어 간다", -1, gold: 10),
+                new Option("불쏘시개로 태워 몸을 녹인다", -2, healthPct: 0.15f)),
+            new Event("고블린의 비상식량 상자",
+                new Option("손대지 않는다", 1),
+                new Option("조금만 먹는다", -1, healthPct: 0.15f),
+                new Option("몽땅 먹고 상자를 부순다", -3, healthPct: 0.3f)),
+            new Event("쓰러진 길 표지판",
+                new Option("다시 세워 둔다 (허리가 뻐근)", 2, healthPct: -0.05f),
+                new Option("그대로 둔다", 0),
+                new Option("거꾸로 돌려 꽂는다", -2, gold: 5)),
         };
 
         // 그 판(스테이지 시드)·방에서 나올 이벤트. 같은 판이면 늘 같은 이벤트.
