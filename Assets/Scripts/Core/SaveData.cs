@@ -151,6 +151,7 @@ namespace IBlameYou.Core
             PlayerPrefs.SetInt(CharKey(ModeKey(KeyHeartDust, devMode)), dust - cost);
             PlayerPrefs.SetInt(CharKey(ModeKey(KeySpell + id, devMode)), 1);
             PlayerPrefs.Save();
+            Achievements.Report(AchievementStat.SpellsLearned, Achievements.SpellsLearned(devMode), devMode); // 업적 "아카데미 우등생"
             return true;
         }
 
@@ -167,6 +168,7 @@ namespace IBlameYou.Core
             PlayerPrefs.SetInt(CharKey(ModeKey(KeyHeartDust, devMode)), dust - CrystalTowerRule.Cost(stat, level));
             PlayerPrefs.SetInt(CharKey(ModeKey(KeyTower + stat, devMode)), level + 1);
             PlayerPrefs.Save();
+            Achievements.Report(AchievementStat.TowerLevels, Achievements.TowerLevels(devMode), devMode); // 업적 "첫 바침"·"수정 탑 복원"
             return true;
         }
 
@@ -178,6 +180,7 @@ namespace IBlameYou.Core
             if (amount <= 0 || GameSession.FeatureTest) return;
             PlayerPrefs.SetInt(CharKey(ModeKey(KeyHeartDust, dev)), HeartDust(dev) + amount);
             PlayerPrefs.Save(); // 부르는 쪽(RunStats.CommitHeartDust)은 쉼터·판이 끝난 때만 부른다 (2026-12-03: 런 도중 저장은 쉼터에서만)
+            Achievements.Report(AchievementStat.SoulStones, amount, dev); // 업적 "영혼석 천 개" (쌓인 양 누적)
         }
 
         // 한 판에 모은 골드(쓴 것 포함, RunStats.GoldEarned) 최고. 기록이 없으면 0.
@@ -188,6 +191,7 @@ namespace IBlameYou.Core
         {
             if (GameSession.FeatureTest) return false;
             bool dev = GameSession.DevMode;
+            Achievements.Report(AchievementStat.RunGold, earned, dev); // 업적 "부자 마법사"
             if (earned <= BestGold(dev)) return false;
             PlayerPrefs.SetInt(ModeKey(KeyBestGold, dev), earned);
             PlayerPrefs.Save();
@@ -276,6 +280,7 @@ namespace IBlameYou.Core
             if (EndingRule.HasSeen(mask, id)) return false;
             PlayerPrefs.SetInt(ModeKey(KeyEndings, dev), EndingRule.WithSeen(mask, id));
             PlayerPrefs.Save();
+            Achievements.Report(AchievementStat.Endings, EndingRule.SeenCount(EndingsMask(dev)), dev); // 업적 "첫 결말"·"모든 갈림길"
             return true;
         }
 
@@ -315,6 +320,7 @@ namespace IBlameYou.Core
             PlayerPrefs.SetInt(ModeKey(KeyRelicCodex, dev), RelicCodex.Low(next));
             PlayerPrefs.SetInt(ModeKey(KeyRelicCodexHigh, dev), RelicCodex.High(next));
             PlayerPrefs.Save();
+            Achievements.Report(AchievementStat.RelicsFound, Achievements.RelicsFound(dev), dev); // 업적 "유물 수집가"·"유물 도감 완성"
             return true;
         }
 
@@ -327,6 +333,7 @@ namespace IBlameYou.Core
         {
             if (GameSession.FeatureTest) return false; // 기능 테스트 모드는 기록하지 않는다
             bool dev = GameSession.DevMode;
+            Achievements.Report(AchievementStat.Level, level, dev); // 업적 "한창 크는 중"
             if (level <= BestLevel(dev)) return false;
             PlayerPrefs.SetInt(ModeKey(KeyBestLevel, dev), level);
             PlayerPrefs.Save();
