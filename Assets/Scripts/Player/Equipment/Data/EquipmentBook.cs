@@ -25,7 +25,14 @@ namespace IBlameYou.Player
         ClothShoes,
         FeatherShoes,
         MudBoots,
-        BoltShoes
+        BoltShoes,
+        // 2026-12-05 장비 종류 늘리기 (C6 "수식어 대신 장비 종류를 늘린다", 가안). 저장이 번호로 남으므로 늘 뒤에 붙인다.
+        StarRobe,
+        StoneRobe,
+        PebbleStaff,
+        CrystalStaff,
+        MonkSandals,
+        GaleShoes
     }
 
     // 속성 능력치는 Element 순서(불, 물, 바람, 땅)로 붙여 둔다: FireDamage + 속성 번호.
@@ -86,8 +93,30 @@ namespace IBlameYou.Player
             Def(EquipmentId.ClothShoes, EquipSlot.Shoes, "헝겊 신발", 30, S(EquipStat.MoveSpeed, 0.04f)),
             Def(EquipmentId.FeatherShoes, EquipSlot.Shoes, "깃털 신발", 45, S(EquipStat.MoveSpeed, 0.03f), S(EquipStat.MaxStamina, 10), S(EquipStat.WindDefense, 8)),
             Def(EquipmentId.MudBoots, EquipSlot.Shoes, "진흙 장화", 45, S(EquipStat.MaxStamina, 20), S(EquipStat.EarthDefense, 8), S(EquipStat.WaterDefense, 4)),
-            Def(EquipmentId.BoltShoes, EquipSlot.Shoes, "번개 신발", 60, S(EquipStat.MoveSpeed, 0.05f), S(EquipStat.CritChance, 0.02f))
+            Def(EquipmentId.BoltShoes, EquipSlot.Shoes, "번개 신발", 60, S(EquipStat.MoveSpeed, 0.05f), S(EquipStat.CritChance, 0.02f)),
+            // 2026-12-05 새 장비 6종 (가안, Docs/EquipmentDesign.md 3절): 마법 공격·마나 소모(지금껏 주는 장비가 없던 능력치)와 땅 피해 지팡이
+            Def(EquipmentId.StarRobe, EquipSlot.Robe, "별빛 로브", 60, S(EquipStat.Defense, 2), S(EquipStat.MaxMana, 15), S(EquipStat.MagicPower, 0.04f)),
+            Def(EquipmentId.StoneRobe, EquipSlot.Robe, "바위 비늘 로브", 60, S(EquipStat.Defense, 6), S(EquipStat.EarthDefense, 8), S(EquipStat.WindDefense, 6)),
+            Def(EquipmentId.PebbleStaff, EquipSlot.Staff, "조약돌 지팡이", 50, S(EquipStat.PhysicalDamage, 1), S(EquipStat.EarthDamage, 5)),
+            Def(EquipmentId.CrystalStaff, EquipSlot.Staff, "수정 지팡이", 65, S(EquipStat.MagicPower, 0.08f)),
+            Def(EquipmentId.MonkSandals, EquipSlot.Shoes, "수도승 샌들", 55, S(EquipStat.MaxStamina, 10), S(EquipStat.ManaCost, -0.06f)),
+            Def(EquipmentId.GaleShoes, EquipSlot.Shoes, "돌개바람 신발", 55, S(EquipStat.MoveSpeed, 0.04f), S(EquipStat.WindDamage, 3))
         };
+
+        // 아이콘 그림 이름 (Resources/UI/HUD/Equipment/<이름>.png). 새 장비 그림은 pixelfx 시안을 사람이 확인하기 전까지 같은 부위 비슷한 장비 그림을 빌려 쓴다.
+        public static EquipmentId IconId(EquipmentId id)
+        {
+            switch (id)
+            {
+                case EquipmentId.StarRobe: return EquipmentId.MistRobe;
+                case EquipmentId.StoneRobe: return EquipmentId.MossRobe;
+                case EquipmentId.PebbleStaff: return EquipmentId.WoodStaff;
+                case EquipmentId.CrystalStaff: return EquipmentId.DropletStaff;
+                case EquipmentId.MonkSandals: return EquipmentId.ClothShoes;
+                case EquipmentId.GaleShoes: return EquipmentId.FeatherShoes;
+                default: return id;
+            }
+        }
 
         public static IReadOnlyList<EquipmentDef> All => Defs;
 
