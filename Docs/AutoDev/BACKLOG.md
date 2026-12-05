@@ -11,6 +11,7 @@
 - DONE (claude/project-thread-gzpcmb): 장비 종류 늘리기 C6 — 부위마다 2종(별빛 로브·바위 비늘 로브·조약돌 지팡이·수정 지팡이·수도승 샌들·돌개바람 신발, 가안). 남은 것: 새 장비 그림 (아트 BLOCKED, 지금은 같은 부위 그림을 빌림), 수치 플레이테스트
 - DONE (claude/project-thread-gzpcmb): 인과율로 어두워지는 연출 K3 (`GloomRule`, 배경·음악·도시/쉼터 한마디). 남은 것: 세기 플레이테스트(사람), 아루·벨 대사(대사 자체가 생긴 뒤)
 - DONE (claude/project-thread-mrde5g, PR #172): 선악도가 바꾸는 NPC 반응 B0 4번 (`ReputationRule`·`Core/ReputationState`) — 선악도 합 호의 ≥80 · 경계 ≤40 · 등을 돌림 ≤0 (가안). 마을 식당·상점·쉼터 상인 사는 값 -10%/+15%/+30%, 등을 돌리면 마을 식당 거절, 마을 NPC·쉼터 상인·도시 탑지기·선생님 한마디. 남은 것: 부탁(요청)은 NPC 서사 뒤, 구간·배율 플레이테스트(사람)
+- DONE (claude/project-thread-iujkri): 게임 안 업적 (I4·F3 "업적 + 클라우드 저장", 스팀 전 단계) — `AchievementRule` 20개 가안, `Core/Achievements` 세기(개발자 모드 따로, 기능 테스트 제외), 오른쪽 위 알림 `AchievementToast`, 도시 메뉴 "업적" 창. 남은 것: 목록·목표 수 사람 확인, 스팀 SetAchievement·클라우드 저장(스팀 등록 뒤)
 - DONE (claude/project-thread-gzpcmb): 걸어 다니는 쉼터 장면 (C2, `Core/RestArea`, `Chunks/RestAreaRule`, 광장과 같은 몸통 `Core/HubRoom`). 남은 것: 쉼터 NPC 한 명(B0 NPC 서사 뒤), 정식 그림 (아트 BLOCKED)
 
 ## 최우선: 2026-11-24 사람 결정 (새 기획 — 이 절이 아래 모든 절보다 앞선다)
