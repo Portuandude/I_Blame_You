@@ -132,6 +132,19 @@ namespace IBlameYou.Systems
             return $"{shown}/{def.Target}";
         }
 
+        // 업적 창 위 누적 기록 한 줄 (2026-12-06): 누적 통계만 (숨은 능력치 없음). 0인 항목은 빼고, 다 0이면 안내 문구.
+        public static string RecordLine(int kills, int elites, int midBosses, int goblins, int splitChoices, int soulStones)
+        {
+            var parts = new List<string>();
+            if (kills > 0) parts.Add($"쓰러뜨린 적 {kills}");
+            if (elites > 0) parts.Add($"정예 {elites}");
+            if (midBosses > 0) parts.Add($"중간보스 {midBosses}");
+            if (goblins > 0) parts.Add($"보물 고블린 {goblins}");
+            if (splitChoices > 0) parts.Add($"룰렛이 정한 선택 {splitChoices}");
+            if (soulStones > 0) parts.Add($"쌓은 영혼석 {soulStones}");
+            return parts.Count == 0 ? "아직 기록이 없다. 성문 밖으로 나가 보자." : string.Join(" · ", parts);
+        }
+
         // 도시 메뉴 버튼 "업적 (3/20)"
         public static string Summary(int unlocked) => $"{unlocked}/{Count}";
     }
