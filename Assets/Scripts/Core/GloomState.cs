@@ -27,7 +27,7 @@ namespace IBlameYou.Core
         }
 
         // 인과율 (대사 고르기용). 어둠을 쓰지 않는 모드는 0
-        public static int Causality => GameSession.DevMode || GameSession.FeatureTest ? 0 : SaveData.Causality();
+        public static int Causality => GameSession.DevMode || GameSession.FeatureTest || Net.NetSession.IsClient ? 0 : SaveData.Causality();
 
         // 부활을 막 기록했거나 슬롯을 바꿨을 때 바로 다시 읽게
         public static void Invalidate() => readAt = -10f;

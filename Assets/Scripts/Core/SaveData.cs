@@ -73,6 +73,7 @@ namespace IBlameYou.Core
             GameSession.SaveSlot = next;
             PlayerPrefs.SetInt(CharKey(KeySaveSlot), GameSession.SaveSlot);
             PlayerPrefs.Save();
+            GloomState.Invalidate(); // 슬롯마다 인과율이 다르다
         }
 
         // 캐릭터 저장 슬롯을 고른다 (시작 화면). 그 캐릭터에서 마지막에 고른 세이브 슬롯으로 간다.
@@ -84,6 +85,7 @@ namespace IBlameYou.Core
             PlayerPrefs.SetInt(KeyCharacter, GameSession.Character);
             GameSession.SaveSlot = SaveSlotRule.Clamp(PlayerPrefs.GetInt(CharKey(KeySaveSlot), 1));
             PlayerPrefs.Save();
+            GloomState.Invalidate();
         }
 
         // 지금 캐릭터 + 세이브 슬롯의 키 (캐릭터 1 슬롯 1 = 예전 키 그대로). 숨은 능력치·런 저장이 쓴다.
