@@ -23,6 +23,9 @@ namespace IBlameYou.Systems
         Choices,        // 끝까지 고른 A·B 선택지 (누적)
         SplitChoices,   // 그중 둘이 다르게 골라 룰렛이 정한 것 (누적)
         GearFound,      // 장비 도감에 오른 장비 수 (2026-12-06, 지금 24종 기준)
+        PuzzlesSolved,  // 푼 퍼즐 방 (누적, 등불 순서·거울 룬·바람 상자 — 2026-12-06)
+        CursedChests,   // 이긴 저주 상자 (누적)
+        Ambushes,       // 돌파한 매복 방 (누적)
     }
 
     public enum AchievementId
@@ -32,6 +35,7 @@ namespace IBlameYou.Systems
         GoblinCatcher, GoblinRegular,
         Stage1, Stage3, Stage5,
         Stage2, Stage4, // 2026-12-06 더함 (저장 키가 이름이라 뒤에 붙여도 된다)
+        FirstPuzzle, Detective, CurseBreaker, AmbushSurvivor,
         FirstEnding, AllEndings,
         RelicCollector, RelicCodex,
         RichRun, Level10,
@@ -77,6 +81,10 @@ namespace IBlameYou.Systems
             new AchievementDefinition(AchievementId.MidBossDown, "중간 점검", "중간보스를 처음으로 쓰러뜨린다", AchievementStat.MidBossKills, 1, "IBY_MIDBOSS"),
             new AchievementDefinition(AchievementId.GoblinCatcher, "도둑 잡기", "보물 고블린을 잡는다", AchievementStat.TreasureGoblins, 1, "IBY_GOBLIN"),
             new AchievementDefinition(AchievementId.GoblinRegular, "고블린 단골손님", "보물 고블린을 10번 잡는다", AchievementStat.TreasureGoblins, 10, "IBY_GOBLIN_10"),
+            new AchievementDefinition(AchievementId.FirstPuzzle, "수수께끼 풀이", "퍼즐 방을 처음으로 푼다", AchievementStat.PuzzlesSolved, 1, "IBY_PUZZLE_1"),
+            new AchievementDefinition(AchievementId.Detective, "명탐정 둘", "퍼즐 방을 20번 푼다", AchievementStat.PuzzlesSolved, 20, "IBY_PUZZLE_20"),
+            new AchievementDefinition(AchievementId.CurseBreaker, "저주 따위", "저주받은 상자를 깨운 적을 물리친다", AchievementStat.CursedChests, 1, "IBY_CURSE_1"),
+            new AchievementDefinition(AchievementId.AmbushSurvivor, "매복은 안 통해", "매복 방을 돌파한다", AchievementStat.Ambushes, 1, "IBY_AMBUSH_1"),
             new AchievementDefinition(AchievementId.Stage1, "첫 스테이지 돌파", "스테이지 1을 돌파한다", AchievementStat.StageCleared, 1, "IBY_STAGE_1"),
             new AchievementDefinition(AchievementId.Stage2, "숲을 빠져나오다", "스테이지 2(숲)를 돌파한다", AchievementStat.StageCleared, 2, "IBY_STAGE_2"),
             new AchievementDefinition(AchievementId.Stage3, "반환점", "스테이지 3을 돌파한다", AchievementStat.StageCleared, 3, "IBY_STAGE_3"),
@@ -111,7 +119,8 @@ namespace IBlameYou.Systems
         public static bool IsCumulative(AchievementStat stat) =>
             stat == AchievementStat.Kills || stat == AchievementStat.EliteKills || stat == AchievementStat.MidBossKills
             || stat == AchievementStat.TreasureGoblins || stat == AchievementStat.SoulStones
-            || stat == AchievementStat.Choices || stat == AchievementStat.SplitChoices;
+            || stat == AchievementStat.Choices || stat == AchievementStat.SplitChoices
+            || stat == AchievementStat.PuzzlesSolved || stat == AchievementStat.CursedChests || stat == AchievementStat.Ambushes;
 
         // 새 값을 받았을 때 남길 값. 누적이면 old + amount (넘침 막음), 최고면 둘 중 큰 쪽. 음수는 무시.
         public static int Next(AchievementStat stat, int old, int value)
@@ -152,6 +161,9 @@ namespace IBlameYou.Systems
             if (soulStones > 0) parts.Add($"쌓은 영혼석 {soulStones}");
             return parts.Count == 0 ? "아직 기록이 없다. 성문 밖으로 나가 보자." : string.Join(" · ", parts);
         }
+
+        // 방 이벤트 기록이 늘어난 만큼 (스테이지 시작·이어하기 때 이미 있던 기록은 기준으로 두고 뺀다). 줄면(새 스테이지) 0.
+        public static int Gain(int baseline, int now) => now > baseline ? now - baseline : 0;
 
         // 도시 메뉴 버튼 "업적 (3/20)"
         public static string Summary(int unlocked) => $"{unlocked}/{Count}";
