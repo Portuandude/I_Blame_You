@@ -83,7 +83,7 @@ namespace IBlameYou.UI
             if (equipCardUnlockFrame >= 0 && Time.frameCount >= equipCardUnlockFrame)
             {
                 equipCardUnlockFrame = -1;
-                if (!deathHandled && !stageCleared && !paused && !traitWindowOpen && !relicWindowOpen) control.Locked = false;
+                if (!deathHandled && !stageCleared && !paused && !traitWindowOpen && !relicWindowOpen && !villageOpen && !choiceOpen && !codexLocked) control.Locked = false;
             }
 
             if (!equipCardOpen || Time.frameCount <= equipCardOpenedFrame) return;

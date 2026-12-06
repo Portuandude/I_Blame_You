@@ -122,5 +122,21 @@ namespace IBlameYou.Tests
             foreach (EndingId id in System.Enum.GetValues(typeof(EndingId))) all = EndingRule.WithSeen(all, id);
             Assert.AreEqual(EndingRule.DistinctEndingCount, EndingRule.SeenCount(all));
         }
+
+        [Test]
+        public void ListShowsDistinctEndingsAndHidesUnseen()
+        {
+            var listed = EndingRule.Listed();
+            Assert.AreEqual(EndingRule.DistinctEndingCount, listed.Length);
+            CollectionAssert.DoesNotContain(listed, EndingId.Ra1, "재도전은 엔딩이 아니다");
+            CollectionAssert.DoesNotContain(listed, EndingId.Na5, "나5는 나4와 같은 결말");
+            Assert.AreEqual(EndingId.Ga1, listed[0]);
+            Assert.AreEqual(EndingId.Ra2, listed[listed.Length - 1]);
+
+            int mask = EndingRule.WithSeen(0, EndingId.Na5); // 나5를 보면 나4 칸이 열린다
+            Assert.AreEqual("나4 · " + EndingRule.Summary(EndingId.Na4), EndingRule.ListLine(mask, EndingId.Na4));
+            Assert.AreEqual(EndingRule.UnseenLine, EndingRule.ListLine(mask, EndingId.Ga1));
+            StringAssert.DoesNotContain("가", EndingRule.ListLine(0, EndingId.Ga1), "못 본 결말은 번호도 숨긴다");
+        }
     }
 }

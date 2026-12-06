@@ -146,10 +146,20 @@ namespace IBlameYou.UI
             DrawCapsuleBar(new Rect(rect.x + 150f, rect.y + 6f, rect.width - 160f - BarGlow, BarHeight),
                 Mathf.Max(shown, flash), ratio, fill, glow, null);
 
-            string points = progression.Points > 0 ? $"  <color=#ffd84d>+{progression.Points}</color>" : "";
-            GUI.Label(new Rect(rect.x + 10f, rect.y + 4f, 140f, 24f), $"레벨 {progression.Level}{points}", small);
+            // 레벨·포인트가 바뀔 때만 글자를 만든다 (늘 보이는 줄이 OnGUI마다 문자열 둘을 만들던 것, TraitPoints 알약과 같게)
+            if (progression.Level != levelLabelLevel || progression.Points != levelLabelPoints || levelLabel == null)
+            {
+                levelLabelLevel = progression.Level;
+                levelLabelPoints = progression.Points;
+                string points = levelLabelPoints > 0 ? $"  <color=#ffd84d>+{levelLabelPoints}</color>" : "";
+                levelLabel = $"레벨 {levelLabelLevel}{points}";
+            }
+            GUI.Label(new Rect(rect.x + 10f, rect.y + 4f, 140f, 24f), levelLabel, small);
             DrawTraitPointsPill(new Vector2(rect.x, rect.y + 31f)); // gold 알약 + 숨쉬기 + 팝 (SkillHUD.TraitPoints.cs)
         }
+
+        private string levelLabel;
+        private int levelLabelLevel = -1, levelLabelPoints = -1;
 
         // 특성 창에서 찍은 순간: 소리 + 그 카드 막대 반짝 + 마일스톤이면 별 팝 (unscaledTime: 창이 열린 동안 게임이 멈춰 있다)
         private const float TraitRaiseFlashTime = 0.35f;
@@ -191,13 +201,19 @@ namespace IBlameYou.UI
             const float gap = 10f;
             float width = TraitTree.All.Length * columnWidth + (TraitTree.All.Length - 1) * gap + 40f;
             var rect = new Rect((Screen.width - width) / 2f, Screen.height * 0.18f, width, 380f);
+            // 좁거나 낮은 창에서 좌우·아래가 화면 밖으로 잘리던 것: 가운데로 옮기고 창 전체를 줄인다 (상점 창의 FitWindowToScreen과 같은 생각)
+            bool tooLow = rect.yMax > Screen.height - 10f;
+            if (tooLow) rect.y = (Screen.height - rect.height) / 2f;
+            float fit = Mathf.Min(1f, (Screen.width - 20f) / width);
+            if (tooLow) fit = Mathf.Min(fit, (Screen.height - 20f) / rect.height);
+            fit = Mathf.Max(0.4f, fit);
 
             var previous = GUI.color;
             GUI.color = new Color(0f, 0f, 0f, 0.55f * Mathf.Clamp01((Time.unscaledTime - traitWindowOpenedAt) / RelicFadeTime));
             GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
             GUI.color = previous;
             var windowMatrix = GUI.matrix; // 패널 팝: 카드 팝(BeginCardPop)은 이 위에 겹친다
-            float panelScale = TraitPanelScale();
+            float panelScale = TraitPanelScale() * fit;
             if (panelScale != 1f) GUIUtility.ScaleAroundPivot(Vector2.one * panelScale, rect.center);
             GUI.Box(rect, GUIContent.none, panel);
             GUI.Box(rect, GUIContent.none, panel); // 두 겹으로 덜 비치게

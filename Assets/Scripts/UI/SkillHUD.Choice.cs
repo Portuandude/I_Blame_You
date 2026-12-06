@@ -20,6 +20,7 @@ namespace IBlameYou.UI
         private bool choiceSpun;
         private float choiceOpenedAt, choiceDecidedAt = -1f;
         private int choiceOpenedFrame;
+        private int choiceUnlockFrame = -1; // 닫는 프레임에 누른 숫자 키·클릭이 스킬 입력으로 새지 않게 이 프레임부터 잠금을 푼다 (유물 창과 같음)
         private readonly Rect[] choiceRects = new Rect[4];
         private const float ChoiceResultHold = 1.2f; // 결과를 보여 주고 닫기까지
 
@@ -56,15 +57,25 @@ namespace IBlameYou.UI
             var done = choiceDone;
             choiceDone = null;
             Time.timeScale = 1f;
-            if (!deathHandled && !stageCleared) control.Locked = false;
+            if (finished) choiceUnlockFrame = Time.frameCount + 1;
+            else if (!deathHandled && !stageCleared) control.Locked = false;
             if (!finished) return; // 쓰러짐·클리어로 닫히면 행동도 선악도도 없던 일
             IBlameYou.Core.SaveData.AddAlignment("A", ChoiceRouletteRule.AlignmentDelta(choiceAlignment, choiceA));
             IBlameYou.Core.SaveData.AddAlignment("B", ChoiceRouletteRule.AlignmentDelta(choiceAlignment, choiceB));
+            IBlameYou.Core.Achievements.Report(AchievementStat.Choices, 1); // 업적 "둘이서 정하기"
+            if (choiceSpun) IBlameYou.Core.Achievements.Report(AchievementStat.SplitChoices, 1); // 업적 "누구 탓이야?"·"룰렛 단골"
+            var banter = BanterRule.ForRoulette(choiceSpun, choiceA, choiceResult);
+            if (banter.HasValue) IBlameYou.Core.Banter.Notify(banter.Value); // 룰렛에 진 쪽이 투덜 (아루·벨 한마디, 가안)
             done?.Invoke(choiceResult);
         }
 
         private void UpdateChoiceInput()
         {
+            if (choiceUnlockFrame >= 0 && Time.frameCount >= choiceUnlockFrame)
+            {
+                choiceUnlockFrame = -1;
+                if (!deathHandled && !stageCleared && !paused && !traitWindowOpen && !relicWindowOpen && !equipCardOpen && !villageOpen) control.Locked = false;
+            }
             if (!choiceOpen) return;
             if (choiceResult >= 0)
             {

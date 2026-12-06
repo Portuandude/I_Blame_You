@@ -69,6 +69,9 @@ namespace IBlameYou.Net
             return w.ToArray();
         }
 
+        // 깨진·조작된 메시지의 NaN·무한대가 음악 빠르기·크기를 망가뜨리지 않게 (Mathf.Clamp는 NaN을 거르지 못한다)
+        private static float Finite(float value, float fallback) => float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
+
         public static void Play(NetReader r)
         {
             int count = (int)r.ReadVarUInt();
@@ -83,10 +86,10 @@ namespace IBlameYou.Net
                         case AudioOp.Sfx:
                         {
                             string name = r.ReadString();
-                            float volume = r.ReadFloat();
-                            float jitter = r.ReadFloat();
-                            float delay = r.ReadFloat();
-                            float pitch = r.ReadFloat();
+                            float volume = Finite(r.ReadFloat(), 1f);
+                            float jitter = Finite(r.ReadFloat(), 0f);
+                            float delay = Finite(r.ReadFloat(), 0f);
+                            float pitch = Finite(r.ReadFloat(), 1f);
                             if (string.IsNullOrEmpty(name)) break;
                             if (delay > 0f) GameAudio.PlaySfxDelayed(name, delay, volume, jitter);
                             else if (!Mathf.Approximately(pitch, 1f)) GameAudio.PlaySfxPitched(name, pitch, volume, jitter);
@@ -100,9 +103,9 @@ namespace IBlameYou.Net
                             break;
                         }
                         case AudioOp.StopMusic: GameAudio.StopMusic(); break;
-                        case AudioOp.MusicPitch: GameAudio.SetMusicPitch(r.ReadFloat()); break;
-                        case AudioOp.MusicDuck: GameAudio.SetMusicDuck(r.ReadFloat()); break;
-                        case AudioOp.Silence: GameAudio.SilenceMusic(r.ReadFloat()); break;
+                        case AudioOp.MusicPitch: GameAudio.SetMusicPitch(Finite(r.ReadFloat(), 1f)); break;
+                        case AudioOp.MusicDuck: GameAudio.SetMusicDuck(Finite(r.ReadFloat(), 1f)); break;
+                        case AudioOp.Silence: GameAudio.SilenceMusic(Mathf.Clamp(Finite(r.ReadFloat(), 0f), 0f, 10f)); break; // 호스트의 정적은 1초 남짓
                         case AudioOp.Muffle: GameAudio.SetMusicMuffled(r.ReadFloat() > 0.5f); break;
                         default: throw new System.FormatException("모르는 소리 사건 " + op);
                     }

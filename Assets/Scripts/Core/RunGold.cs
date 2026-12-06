@@ -82,7 +82,7 @@ namespace IBlameYou.Core
             if (amount <= 0) return;
 
             RunStats.AddGold(amount);
-            LaunchCoins(enemy.transform.position + Vector3.up * 0.5f, target, amount);
+            LaunchCoins(enemy.transform.position + Vector3.up * 0.5f, target, amount, true); // 적이 떨어뜨린 골드는 바닥에 (D4)
             if (treasure)
             {
                 StageEvents.PostNotice($"보물 고블린을 잡았다! 골드 +{amount}");
@@ -95,7 +95,7 @@ namespace IBlameYou.Core
         {
             if (goblin == null || target == null || RunStats.Ended) return;
             RunStats.AddGold(TreasureGoblinRule.HitGold);
-            LaunchCoins(goblin.transform.position + Vector3.up * 0.7f, target, TreasureGoblinRule.HitGold);
+            LaunchCoins(goblin.transform.position + Vector3.up * 0.7f, target, TreasureGoblinRule.HitGold, true);
             GameAudio.PlaySfx("CoinPile", 0.35f);
         }
 
@@ -104,12 +104,13 @@ namespace IBlameYou.Core
         {
             if (player == null || RunStats.Ended || amount <= 0) return 0;
             RunStats.AddGold(amount);
-            LaunchCoins(from, player, amount);
+            LaunchCoins(from, player, amount, false); // 주운 무더기: 바로 빨려 온다
             return amount;
         }
 
         // amount 골드를 동전 여러 개로 나눠 from에서 부채꼴로 튀운 뒤 target에게 빨려 오게 한다. 닿을 때마다 InFlight가 줄고 HUD 숫자가 오른다.
-        private static void LaunchCoins(Vector3 from, Transform target, int amount)
+        // toFloor: 적이 떨어뜨린 골드는 바닥에 떨어져 잠깐 누웠다가 온다 (D4 "골드는 바닥에", Systems/Effects/GoldCoinFx).
+        private static void LaunchCoins(Vector3 from, Transform target, int amount, bool toFloor)
         {
             var frames = EffectLibrary.LoadRuntimeFrames("Effects/Coin");
             var coins = GoldDropTable.SplitCoins(amount);
@@ -121,7 +122,8 @@ namespace IBlameYou.Core
                 // 부채꼴: 가운데는 위로, 양옆은 비스듬히. 동전이 많으면 조금씩 흩어진다
                 float spread = coins.Length == 1 ? 0f : (i / (coins.Length - 1f) - 0.5f) * 2f;
                 var pop = new Vector3(spread * 3f + UnityEngine.Random.Range(-0.4f, 0.4f), 4f + UnityEngine.Random.Range(0f, 1.5f), 0f);
-                StarShardFx.Launch(from, target, TargetOffset, frames, () => OnCoinArrived(gen, value), CoinScale, null, pop);
+                if (toFloor) GoldCoinFx.Launch(from, target, TargetOffset, frames, () => OnCoinArrived(gen, value), CoinScale, pop);
+                else StarShardFx.Launch(from, target, TargetOffset, frames, () => OnCoinArrived(gen, value), CoinScale, null, pop);
             }
         }
 

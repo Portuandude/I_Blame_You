@@ -21,6 +21,14 @@ namespace IBlameYou.Systems
             "모닥불 앞 떠돌이 상인: \"숲 너머에서 온 손님은 오랜만이야. 살아서 왔으니 단골이지.\"",
         };
 
+        // 인과율로 어두워지는 한마디 (GloomRule, K3)
+        public static string Line(int runSeed, int stage, int causality)
+        {
+            int seed = unchecked(runSeed + stage);
+            if (!GloomRule.UseGloomyLine(causality, seed)) return Line(runSeed, stage);
+            return GloomRule.Pick(GloomRule.MerchantLines, unchecked(runSeed * 31 + stage) & 0x7fffffff);
+        }
+
         public static string Line(int runSeed, int stage)
         {
             unchecked

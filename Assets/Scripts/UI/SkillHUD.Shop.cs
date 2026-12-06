@@ -88,10 +88,15 @@ namespace IBlameYou.UI
             }
 
             int cost = EquipmentShop.NetCost(item, current, rate);
-            if (!RunStats.TrySpendGold(cost, RunGold.InFlight)) return;
+            if (!RunStats.TrySpendGold(cost, RunGold.InFlight)) // 날아오는 동전 몫까지 빼면 모자란 때: 말없이 끝나지 않게 (버그 점검 2026-12-06)
+            {
+                villageMessage = "<color=#ff9a6b>골드가 모자라요</color>";
+                VillageGoldShake();
+                GameAudio.PlaySfx("Switch_Tick", 0.5f);
+                return;
+            }
             shop.Buy(index, current, gold, out _, rate);
             shopBuyReadyAt = Time.unscaledTime + ShopBuyGap;
-            if (EquipmentShop.NetCost(item, current, rate) < EquipmentShop.NetCost(item, current)) VfxPlayer.StampGlint(health.transform, StampGlintOffset); // 단골 도장 할인 쾅
             var old = equip.Equip(item); // 옛 장비는 값에서 이미 깎았다 (판매)
             VillageFlash(EquipmentShop.StockSize + (int)item.Slot); // 새로 낀 장비 줄이 번쩍
             villageMessage = old != null
@@ -126,6 +131,7 @@ namespace IBlameYou.UI
             var rect = new Rect((Screen.width - width) / 2f, Mathf.Max(16f, (Screen.height - height) / 2f), width, height);
 
             DrawVillageBackdrop();
+            var fitMatrix = FitWindowToScreen(ref rect);
             var previousMatrix = BeginCardPop(rect, villageOpenedAt, 0);
             DrawCard(rect, "공용");
             // label·small·cardButton은 처음부터 richText라 그대로 쓴다 (OnGUI마다 새 스타일을 만들지 않게)
@@ -153,11 +159,10 @@ namespace IBlameYou.UI
                     var item = shop.Stock[i];
                     var current = equip.Get(item.Slot);
                     int cost = EquipmentShop.NetCost(item, current, rate);
-                    DrawShopItem(row, $"{i + 1}. ", item, labelRich, smallRich);
+                    DrawShopItem(row, $"{i + 1}. ", item, labelRich, smallRich, true);
                     bool wasEnabled = GUI.enabled;
                     GUI.enabled = shop.CanBuy(i, current, gold, rate);
                     string price = current != null ? $"{cost} G <size=11>(-{current.SellPrice})</size>" : $"{cost} G";
-                    if (cost < EquipmentShop.NetCost(item, current)) price += " <size=11><color=#7dff8a>도장</color></size>"; // 단골 도장 할인 (식당과 같은 표시)
                     if (CuteButton.Button(new Rect(row.xMax - 130f, row.y + 6f, 120f, row.height - 12f), price, buttonRich)) BuyEquipment(shop, i);
                     GUI.enabled = wasEnabled;
                 }
@@ -196,15 +201,19 @@ namespace IBlameYou.UI
                 GUI.Label(new Rect(rect.x + 20f, y + 2f, rect.width - 40f, 22f), villageMessage, smallCenter);
             if (CuteButton.Button(new Rect(rect.center.x - 70f, rect.yMax - 44f, 140f, 32f), "닫기", cardButton)) CloseVillage(false, true);
             GUI.matrix = previousMatrix;
+            GUI.matrix = fitMatrix;
         }
 
+        public const string NewGearTag = " <b><color=#7dff7a>NEW</color></b>";
+
         // 아이콘 + 이름 + 능력치 한 줄
-        private void DrawShopItem(Rect row, string prefix, EquipmentItem item, GUIStyle labelRich, GUIStyle smallRich)
+        // markNew: 장비 도감에 없는(껴 본 적 없는) 진열 장비 이름 뒤에 NEW (2026-12-06, 유물 카드 NEW와 같은 색)
+        private void DrawShopItem(Rect row, string prefix, EquipmentItem item, GUIStyle labelRich, GUIStyle smallRich, bool markNew = false)
         {
             var icon = EquipmentIcon(item.Id);
             if (icon != null) GUI.DrawTexture(new Rect(row.x + 8f, row.y + 6f, 32f, 32f), icon, ScaleMode.ScaleToFit);
             GUI.Label(new Rect(row.x + 46f, row.y + 2f, row.width - 320f, 22f),
-                $"{prefix}<b><color={ItemNameColor}>{item.Name}</color></b>", labelRich);
+                $"{prefix}<b><color={ItemNameColor}>{item.Name}</color></b>" + (markNew && IBlameYou.Core.SaveData.IsNewGear((int)item.Id) ? NewGearTag : ""), labelRich);
             var stats = new System.Text.StringBuilder();
             foreach (var s in item.Stats())
             {

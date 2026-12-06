@@ -32,6 +32,20 @@ namespace IBlameYou.Core
         private static int monsterIndex;
         private static bool? menuDevMode; // 시험 중 F5로 바꾸기 전 시작 화면 설정 (나갈 때 되돌린다)
 
+        // 에디터는 도메인 리로드를 꺼 둔다: 다시 만드는 도중에 플레이를 멈추면 rebuilding이 true로 남아
+        // 다음 플레이의 기능 테스트가 지난 유물·장비를 다시 끼고 시작하던 것
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            keptRelics.Clear();
+            keptEquipment.Clear();
+            rebuilding = false;
+            monsterIndex = 0;
+            menuDevMode = null;
+            active = null;
+            escClosedFrame = -1;
+        }
+
         private GameObject player;
         private ChunkStreamer streamer;
         private StageData stage;
@@ -488,7 +502,7 @@ namespace IBlameYou.Core
         {
             var equipment = PlayerEquipment.For(player);
             float width = Mathf.Min(720f, Screen.width - 40f);
-            float height = Mathf.Min(300f, Screen.height - 40f);
+            float height = Mathf.Min(360f, Screen.height - 40f); // 부위마다 6종 (2026-12-05) + 아래 버튼 줄
             var rect = new Rect((Screen.width - width) / 2f, (Screen.height - height) / 2f, width, height);
             GUI.Box(rect, GUIContent.none, box);
             GUI.Box(rect, GUIContent.none, box);

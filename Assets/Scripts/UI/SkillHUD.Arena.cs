@@ -17,6 +17,8 @@ namespace IBlameYou.UI
         private int arenaLastCount = -1;
         private float arenaPopStart = -10f;
         private GUIStyle arenaText;
+        private int arenaCountShown = -1;
+        private string arenaCountLabel;
 
         private void DrawArenaCount()
         {
@@ -54,7 +56,11 @@ namespace IBlameYou.UI
             GUIUtility.ScaleAroundPivot(new Vector2(pop, pop), rect.center);
             // 하나 남으면 금색 "마지막 하나!" (머리 위 ▼와 함께, SkillHUD.LastEnemy.cs)
             if (count == 1) OutlinedLabel.Draw(rect, "마지막 하나!", arenaText, OutlinedLabel.Gold, OutlinedLabel.Outline, 0f, 1.5f);
-            else OutlinedLabel.Draw(rect, $"남은 적 {count}", arenaText, ArenaCountColor, OutlinedLabel.Outline, 0f, 1.5f);
+            else
+            {
+                if (count != arenaCountShown) { arenaCountShown = count; arenaCountLabel = $"남은 적 {count}"; } // 바뀔 때만 (전투 중 OnGUI마다 할당하던 것)
+                OutlinedLabel.Draw(rect, arenaCountLabel, arenaText, ArenaCountColor, OutlinedLabel.Outline, 0f, 1.5f);
+            }
             GUI.matrix = previous;
         }
     }

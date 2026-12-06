@@ -5,7 +5,8 @@ namespace IBlameYou.Core
 {
     // 런 진행 저장: 쉼터에서만 저장한다 (2026-11-24 사람 결정, Chunks/RestRule). 시작 화면 "이어하기"는 저장한 쉼터 다음 스테이지 첫 방에서 시작.
     // 쓰러지거나 스테이지 5를 깨거나 새 런을 시작하면 지운다. 스테이지 도중에 나가도 쉼터 저장은 남는다 (그 스테이지 처음부터 다시).
-    // 저장 슬롯(GameSession.SaveSlot, SaveSlotRule)마다 키가 따로다. 슬롯 1은 예전 키 그대로.
+    // 캐릭터(GameSession.Character, CharacterSlotRule)·세이브 슬롯(GameSession.SaveSlot, SaveSlotRule)마다 키가 따로다. 캐릭터 1 슬롯 1은 예전 키 그대로.
+    // 런 도중 영혼석도 쉼터에 들어갈 때만 쌓는다 (RunStats.CommitHeartDust, 2026-12-03).
     // PlayerPrefs 한 칸에 JSON으로 넣는다. 형식이 바뀌면 Version을 올리고, 버전이 다른 저장은 버린다.
     public static class RunSave
     {

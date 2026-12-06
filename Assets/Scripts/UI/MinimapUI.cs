@@ -157,10 +157,13 @@ namespace IBlameYou.UI
         {
             if (streamer == null || !streamer.IsRoomMode) return;
             UpdateCompassShow();
+            // 펼친 채 쓰러지거나 클리어하면 조작이 잠겨 접을 수 없고 큰 지도가 결과 창 위를 덮던 것: 판이 끝나면 접는다
+            if (expanded && IBlameYou.Core.RunStats.Ended) { SetExpanded(false); return; }
             // 조작이 잠긴 동안(방 이동 연출 등)에는 무시한다
             if (control != null && control.AKeyboardBlocked) return;
-            // 일시정지 중에는 새로 펼치지 않는다 (펼친 지도는 닫을 수 있게 둔다)
-            if (Time.timeScale == 0f && !expanded) return;
+            // 멈춘 동안(일시정지·마을·선택·유물·장비 카드 창)에는 지도를 그리지 않으므로 키도 받지 않는다: 보이지 않는 지도가 소리만 내며
+            // 접히던 것. 일시정지 메뉴 Esc는 펼친 지도를 먼저 접고, 다른 창이 닫히면 펼친 지도가 그대로 다시 보인다.
+            if (Time.timeScale == 0f) return;
             if (Input.GetKeyDown(KeyCode.BackQuote)) SetExpanded(!expanded);
         }
 
@@ -655,6 +658,7 @@ namespace IBlameYou.UI
         {
             if (Event.current.type != EventType.Repaint) return;
             var previous = GUI.color;
+            if (art.Tile == null) { Fill(rect, color); return; } // 칸 그림이 없을 때 Repaint마다 NRE
             GUI.color = color;
             art.Tile.Draw(rect, false, false, false, false);
             GUI.color = previous;

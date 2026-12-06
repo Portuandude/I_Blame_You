@@ -41,8 +41,9 @@ namespace IBlameYou.Systems
             if (player == null) return;
             var playerHealth = player.GetComponent<HealthSystem>();
             if (playerHealth == null || playerHealth.IsDead || playerHealth.IsInvulnerable) return; // 무적 중엔 쿨다운·소리 없이 (가시 함정과 같게, 버그 점검 2026-11-24)
-            if (TrapCommon.Strike(player, DamageKind.Physical, Element.Neutral, DamageMultiplier) <= 0f) return;
-            nextHitTime = Time.time + Cooldown;
+            bool hit = TrapCommon.Strike(player, DamageKind.Physical, Element.Neutral, DamageMultiplier) > 0f;
+            nextHitTime = Time.time + Cooldown; // 피해도(회피 유물) 쿨다운: 안 걸면 다음 물리 프레임에 다시 굴려 회피가 사실상 없던 것 (버그 점검 2026-12-04)
+            if (!hit) return;
             GameAudio.PlaySfx("Hit_Neutral", 0.5f);
         }
     }

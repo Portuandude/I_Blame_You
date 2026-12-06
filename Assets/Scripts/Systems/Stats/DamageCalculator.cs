@@ -22,6 +22,8 @@ namespace IBlameYou.Systems
     // 마법 피해는 대상에게 몸 속성이 있으면 속성 상성(ElementAffinity) 배율을 곱한다.
     public static class DamageCalculator
     {
+        private static readonly System.Collections.Generic.List<IDamageModifier> ModifierBuffer = new System.Collections.Generic.List<IDamageModifier>(4);
+
         public static float Physical(float attack, float defense)
         {
             return DamageFormula.Ratio(attack, defense);
@@ -73,12 +75,13 @@ namespace IBlameYou.Systems
             bool critical = attack != null && attack.critChance > 0f && Random.value < attack.critChance;
             if (critical) damage *= attack.critDamage;
 
-            foreach (var modifier in health.GetComponents<IDamageModifier>())
-            {
-                damage = modifier.Modify(damage, kind, element);
-            }
+            // 맞을 때마다 새 배열을 만들던 것 (광역 마법·다단 히트마다 할당): 공용 목록에 받는다. Modify 안에서 다시 Strike를 부르는 일은 없다
+            health.GetComponents(ModifierBuffer);
+            for (int i = 0; i < ModifierBuffer.Count; i++)
+                damage = ModifierBuffer[i].Modify(damage, kind, element);
+            ModifierBuffer.Clear();
 
-            if (damage <= 0f) return 0f;
+            if (!(damage > 0f)) return 0f; // NaN도 막는다 (NaN이면 피해는 무시되는데 숫자·히트스톱·넉백은 나가던 것)
 
             bool applied = !health.IsInvulnerable && !health.IsDead; // 쓰러진 대상은 TakeDamage가 무시하므로 피해 숫자·연출도 내지 않는다
             health.TakeDamage(damage);

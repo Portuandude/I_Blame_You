@@ -21,6 +21,8 @@ namespace IBlameYou.Systems
         private readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
         private readonly Dictionary<string, float> lastPlayed = new Dictionary<string, float>();
         private AudioSource[] voices;
+        private float[] voiceVolume;   // 칸마다 요청한 크기 (효과음 볼륨 막대를 바꾸면 이미 나는 소리에도 곱해 다시 적용)
+        private float appliedSfxVolume;
         private int nextVoice;
         private AudioSource musicA;
         private AudioSource musicB;
@@ -126,6 +128,8 @@ namespace IBlameYou.Systems
         {
             voices = new AudioSource[SfxVoices];
             for (int i = 0; i < SfxVoices; i++) voices[i] = CreateSource(false);
+            voiceVolume = new float[SfxVoices];
+            appliedSfxVolume = SfxVolume;
             var musicObject = new GameObject("Music");
             musicObject.transform.SetParent(transform, false);
             musicA = CreateSource(true, musicObject);
@@ -175,6 +179,7 @@ namespace IBlameYou.Systems
             nextVoice = (pick + 1) % voices.Length;
             source.Stop();
             source.clip = clip;
+            voiceVolume[pick] = volume;
             source.volume = SfxVolume * volume;
             source.pitch = basePitch + Random.Range(-pitchJitter, pitchJitter);
             if (delay > 0f) source.PlayDelayed(delay);
@@ -188,10 +193,24 @@ namespace IBlameYou.Systems
             var clip = Load($"Audio/Music/{name}");
             currentMusicName = name;
             musicPitch = 1f; // 곡 파일이 없어도 이전 곡 빠르기는 원래대로
-            if (clip == null) return;
+            if (clip == null)
+            {
+                currentMusic = null; // 없는 곡이면 이전 곡을 줄여 끈다 (이름만 바뀌고 이전 곡이 계속 나오던 것, 버그 점검 2026-12-04)
+                return;
+            }
 
-            // 지금 곡의 반대쪽. 지금 곡이 없으면(StopMusic 뒤 줄어드는 중) 더 작은 쪽을 써서, 줄어들던 곡을 갑자기 끊어 딸깍 소리가 나지 않게 (버그 점검 2026-11-25)
-            var next = currentMusic == musicA ? musicB : currentMusic == musicB ? musicA : (musicA.volume <= musicB.volume ? musicA : musicB);
+            // 줄어들던 곡으로 곧바로 돌아오면(마을 문턱을 빠르게 오감) 그 소리를 끊고 처음부터 틀지 않고 다시 키운다
+            var fading = currentMusic == musicA ? musicB : currentMusic == musicB ? musicA : null;
+            if (fading == null) fading = musicA.clip == clip ? musicA : musicB; // 지금 곡이 없으면(StopMusic 뒤) 같은 곡을 가진 쪽
+            if (fading.isPlaying && fading.clip == clip)
+            {
+                currentMusic = fading; // 볼륨은 Fade가 다시 올린다
+                return;
+            }
+
+            // 지금 들리는 크기가 더 작은 쪽을 쓴다: 보통은 꺼진 반대쪽이고, 세 곡을 빠르게 바꿔 둘 다 울리는 중이면 덜 들리는 쪽을 끊어 딸깍 소리를 줄인다
+            // (지금 곡이 없을 때도 같다, 버그 점검 2026-11-25)
+            var next = Audible(musicA) <= Audible(musicB) ? musicA : musicB;
             next.clip = clip;
             next.volume = 0f;
             next.pitch = 1f;
@@ -207,8 +226,18 @@ namespace IBlameYou.Systems
             float step = Time.unscaledDeltaTime / (silent ? MusicCutTime : MusicFadeTime) * Mathf.Max(MusicVolume, 0.1f); // 볼륨이 0이어도 이전 곡은 꺼지게
             Fade(musicA, step, silent);
             Fade(musicB, step, silent);
-            if (currentMusic != null) currentMusic.pitch = Mathf.MoveTowards(currentMusic.pitch, musicPitch, Time.unscaledDeltaTime * MusicPitchSpeed);
+            // 인과율이 오르면 같은 곡이 조금 낮게 (GloomRule, K3). 다른 쪽이 정한 빠르기(광폭화 등)에 곱한다
+            float target = musicPitch * GloomRule.MusicPitch(Core.GloomState.Current);
+            if (currentMusic != null) currentMusic.pitch = Mathf.MoveTowards(currentMusic.pitch, target, Time.unscaledDeltaTime * MusicPitchSpeed);
             UpdateMusicFilter();
+            if (appliedSfxVolume != SfxVolume) ApplySfxVolume();
+        }
+
+        // 일시정지 창에서 효과음 크기를 바꾸면 이미 나는 긴 소리(결과 징글·예약된 소리)에도 바로 (버그 점검 2026-12-03)
+        private void ApplySfxVolume()
+        {
+            appliedSfxVolume = SfxVolume;
+            for (int i = 0; i < voices.Length; i++) voices[i].volume = SfxVolume * voiceVolume[i];
         }
 
         private void UpdateMusicFilter()
@@ -221,6 +250,8 @@ namespace IBlameYou.Systems
             musicFilter.cutoffFrequency = Mathf.Exp(log);
             if (!musicMuffled && musicFilter.cutoffFrequency >= OpenCutoff - 1f) musicFilter.enabled = false;
         }
+
+        private static float Audible(AudioSource source) => source.isPlaying ? source.volume : 0f;
 
         private void Fade(AudioSource source, float step, bool silent)
         {

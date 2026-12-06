@@ -39,6 +39,7 @@ namespace IBlameYou.Player
             equipped[item.Slot] = item;
             applied[item.Slot] = stats;
             Changed?.Invoke(item.Slot, item);
+            IBlameYou.Core.SaveData.RecordGear((int)item.Id); // 장비 도감 (2026-12-06, 처음 낀 장비만 남는다. 기능 테스트 모드는 안 셈)
             return old;
         }
 

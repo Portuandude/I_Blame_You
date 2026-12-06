@@ -129,10 +129,17 @@ namespace IBlameYou.Net
             }
 
             var transport = NetSession.Transport;
-            bool behind = transport != null && transport.PendingSendBytes > BacklogLimit;
+            var ticking = transport as ITickTransport; // 중계 서버 길은 더 좁아 일찍 건너뛰고, 보낸 것을 같은 프레임에 내보낸다
+            long limit = ticking != null ? ticking.BacklogLimit : BacklogLimit;
+            bool behind = transport != null && transport.PendingSendBytes > limit;
             HudRecorder.Recording = !behind;
-            if (behind) return;
+            if (behind)
+            {
+                ticking?.Flush();
+                return;
+            }
             Send(world.Capture());
+            ticking?.Flush();
         }
 
         // 호스트 화면에 친구(P2) 커서 자리를 주황 십자로 보여 준다 (P1이 친구가 어디를 겨누는지 알게).

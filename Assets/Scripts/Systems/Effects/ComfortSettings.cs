@@ -10,15 +10,18 @@ namespace IBlameYou.Systems
     {
         private const string KeyShake = "Settings.ShakePercent";
         private const string KeyFlash = "Settings.FlashPercent";
+        private const string KeyBanter = "Settings.Banter"; // 아루·벨 한마디 말풍선 (2026-12-06, Core/Banter) 1 켬 · 0 끔
         public const int Step = 25;
         private const float EdgeFloor = 0.4f;
 
         private static bool loaded;
         private static int shakePercent = 100;
         private static int flashPercent = 100;
+        private static bool banter = true;
 
         public static int ShakePercent { get { Load(); return shakePercent; } }
         public static int FlashPercent { get { Load(); return flashPercent; } }
+        public static bool BanterOn { get { Load(); return banter; } }
         public static float ShakeScale => ShakePercent / 100f;
         public static float FlashScale => FlashPercent / 100f;
         public static float EdgeScale => Mathf.Lerp(EdgeFloor, 1f, FlashScale);
@@ -29,6 +32,7 @@ namespace IBlameYou.Systems
             loaded = true;
             shakePercent = Sanitize(PlayerPrefs.GetInt(KeyShake, 100));
             flashPercent = Sanitize(PlayerPrefs.GetInt(KeyFlash, 100));
+            banter = PlayerPrefs.GetInt(KeyBanter, 1) != 0;
         }
 
         // 0~100, 25 단위로 반올림
@@ -45,6 +49,14 @@ namespace IBlameYou.Systems
             flashPercent = Sanitize(flash);
             PlayerPrefs.SetInt(KeyShake, shakePercent);
             PlayerPrefs.SetInt(KeyFlash, flashPercent);
+            PlayerPrefs.Save();
+        }
+
+        public static void SetBanter(bool on)
+        {
+            Load();
+            banter = on;
+            PlayerPrefs.SetInt(KeyBanter, on ? 1 : 0);
             PlayerPrefs.Save();
         }
     }

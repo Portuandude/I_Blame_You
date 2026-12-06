@@ -104,7 +104,7 @@ namespace IBlameYou.Net
                     try { incoming.Close(); } catch (Exception) { }
                     continue;
                 }
-                Attach(incoming);
+                Attach(incoming); // 실패하면 그 소켓만 닫고 계속 기다린다
             }
         }
 
@@ -133,7 +133,7 @@ namespace IBlameYou.Net
                 tcp.Close();
                 return;
             }
-            Attach(tcp);
+            if (!Attach(tcp)) Fail("호스트에 연결하자마자 끊겼어요. 다시 해 보세요.");
         }
 
         private void Fail(string reason)
@@ -141,31 +141,46 @@ namespace IBlameYou.Net
             events.Enqueue(new TransportEvent { Kind = TransportEventKind.Disconnected, Reason = reason });
         }
 
-        private void Attach(TcpClient tcp)
+        // 붙이기에 실패하면(설정·GetStream 중 상대가 곧바로 끊음) 소켓을 닫고 false. 예전엔 예외가 받기·연결 스레드를 조용히 죽여
+        // 호스트가 다시는 접속을 받지 않거나(포트 스캐너의 즉시 RST) 친구가 원인 없이 15초를 기다렸다 (버그 점검 2026-12-04)
+        private bool Attach(TcpClient tcp)
         {
-            tcp.NoDelay = true; // 입력·그림은 작고 자주 가니 모아 보내지 않는다
-            tcp.SendBufferSize = 1 << 20;
-            tcp.ReceiveBufferSize = 1 << 20;
+            NetworkStream opened;
+            try
+            {
+                tcp.NoDelay = true; // 입력·그림은 작고 자주 가니 모아 보내지 않는다
+                tcp.SendBufferSize = 1 << 20;
+                tcp.ReceiveBufferSize = 1 << 20;
+                opened = tcp.GetStream();
+            }
+            catch (Exception)
+            {
+                try { tcp.Close(); } catch (Exception) { }
+                return false;
+            }
             int id;
+            NetworkStream s;
             lock (sendLock)
             {
                 if (disposed)
                 {
                     // Dispose가 disposed 검사와 여기 사이에 끼면 버려진 transport에 유령 연결이 붙던 것 (버그 점검 2026-11-22)
                     try { tcp.Close(); } catch (Exception) { }
-                    return;
+                    return true;
                 }
                 client = tcp;
-                stream = tcp.GetStream();
+                stream = opened;
+                s = opened; // 잠금 안에서 잡는다: 풀린 직후 메인 스레드가 끊으면 stream이 null이 되던 것
                 sendQueue.Clear();
                 Interlocked.Exchange(ref pendingBytes, 0);
                 id = ++connectionId;
                 connected = true;
+                // 연결됨도 잠금 안에서 넣는다: 같은 틈에 끊김이 먼저 큐에 들어가 끊긴 연결에 인사를 보내던 것
+                events.Enqueue(new TransportEvent { Kind = TransportEventKind.Connected });
             }
-            events.Enqueue(new TransportEvent { Kind = TransportEventKind.Connected });
-            var s = stream;
             StartThread(() => ReceiveLoop(s, id), "Net Receive");
             StartThread(() => SendLoop(s, id), "Net Send");
+            return true;
         }
 
         private void ReceiveLoop(NetworkStream s, int id)
