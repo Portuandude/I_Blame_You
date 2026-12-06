@@ -59,7 +59,7 @@ namespace IBlameYou.Enemies
                     if (health != null) health.SetValues(health.Max * EliteAffixRule.ToughHealth, health.Max * EliteAffixRule.ToughHealth);
                     if (stats != null) stats.MoveSpeedMultiplier *= EliteAffixRule.ToughMove;
                     var visual = transform.Find("Visual");
-                    if (visual != null) visual.localScale *= EliteAffixRule.ToughVisualScale; // 그림만 조금 크게 (몸 판정·공격 판정은 그대로)
+                    if (visual != null) visual.localScale *= EliteAffixRule.ToughVisualScale; // 조금 크게 (윤곽을 따르는 슬라임 몸 판정은 다음 그림부터 같이 커진다)
                     break;
                 case EliteAffix.Frenzied:
                     if (health != null) health.HealthChanged += OnHealthChanged;
@@ -73,7 +73,7 @@ namespace IBlameYou.Enemies
         {
             var go = new GameObject("AffixAura");
             go.transform.SetParent(transform, false);
-            float width = body != null ? body.bounds.size.x * 1.6f : 1.4f;
+            float width = body != null ? Mathf.Max(body.bounds.size.x * 1.6f, 1f) : 1.4f; // 막 만든 몸이라 bounds가 비어 있을 수 있다
             go.transform.localPosition = new Vector3(0f, 0.04f, 0f);
             go.transform.localScale = new Vector3(width, width * 0.28f, 1f);
             aura = go.AddComponent<SpriteRenderer>();
