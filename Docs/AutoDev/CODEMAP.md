@@ -40,6 +40,7 @@
 | 이펙트 | `Systems/Effects/` (`EffectLibrary` 프레임 로드, `VfxPlayer`, `ElementRecolor` 그림 바꿔 끼우기) |
 | HUD·UI | `UI/SkillHUD*.cs`(partial, 기능별 파일. 글자 스타일은 `SkillHUD.cs` EnsureStyles에서 한 번만 만든다 — OnGUI 안에서 `new GUIStyle` 금지, 메뉴 창은 `UI/DerivedStyle`), `MinimapUI.cs`, `EnemyHealthBar.cs` |
 | 에디터 툴 (애니메이션·프리팹 굽기) | `Editor/GameAssetSetup.cs`, `Editor/PrefabSetup.cs` |
+| 도시 업적 창 기록 쪽 | `Core/CityMenu.Achievements`(5쪽: 업적·엔딩·장비·몬스터·기록) + `Chunks/PlayRecordRule`, 영혼석 경제 잣대 `Chunks/MetaEconomyRule`(테스트만) |
 
 ## 저장소 루트
 
@@ -55,4 +56,3 @@
 
 300줄이 넘는 파일(`ChunkStreamer`(745줄), `ChunkGenerator`, `SlimeKingController`, `PlaytestBootstrap`, `README.md` 등)은 통째로 읽지 않는다.
 `grep -n "함수명\|키워드"`로 줄 번호를 찾고 `sed -n 'A,Bp'`로 그 부분만 읽는다.
-| 도시 업적 창 기록 쪽 | `Core/CityMenu.Achievements`(5쪽: 업적·엔딩·장비·몬스터·기록) + `Chunks/PlayRecordRule`, 영혼석 경제 잣대 `Chunks/MetaEconomyRule`(테스트만) |
