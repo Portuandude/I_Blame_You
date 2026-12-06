@@ -162,6 +162,11 @@ namespace IBlameYou.Systems
 
         public static string FormatCount(int count) => count > CountCap ? $"{CountCap}+" : count.ToString();
 
+        // 처음 쓰러뜨린 적 알림 (오른쪽 위, Core/AchievementToast.ShowNote)
+        public static string NewEntryTitle(MonsterCodexEntry entry) => $"◆ 몬스터 도감 — {entry.Name}";
+
+        public const string NewEntryBody = "처음 쓰러뜨렸다. 도시 업적 창 몬스터 도감에 적어 둔다.";
+
         // 탭 글: "몬스터 도감 5/15"
         public static string Summary(int found) => $"몬스터 도감 {found}/{Total}";
     }
