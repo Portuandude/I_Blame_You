@@ -162,6 +162,20 @@ namespace IBlameYou.Systems
 
         public static string FormatCount(int count) => count > CountCap ? $"{CountCap}+" : count.ToString();
 
+        // 창 위 안내 줄: 가장 많이 쓰러뜨린 적 (같으면 도감 순서가 앞인 쪽). 아직 없으면 안내 문구.
+        public static string TopLine(System.Func<StageEnemy, int> kills)
+        {
+            MonsterCodexEntry best = default(MonsterCodexEntry);
+            int bestCount = 0;
+            if (kills != null)
+                foreach (var e in entries)
+                {
+                    int n = kills(e.Kind);
+                    if (n > bestCount) { best = e; bestCount = n; }
+                }
+            return bestCount <= 0 ? "한 번이라도 쓰러뜨린 적은 이름과 버릇이 적힌다." : $"가장 많이 쓰러뜨린 적: {best.Name} ({FormatCount(bestCount)})";
+        }
+
         // 처음 쓰러뜨린 적 알림 (오른쪽 위, Core/AchievementToast.ShowNote)
         public static string NewEntryTitle(MonsterCodexEntry entry) => $"◆ 몬스터 도감 — {entry.Name}";
 
