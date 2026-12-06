@@ -172,7 +172,7 @@ namespace IBlameYou.Core
             if (MonsterTab)
             {
                 GUILayout.Label($"<color=#ffd98a><b>도감에 오른 적 {MonsterCodexLog.FoundCount(dev)}/{MonsterCodexRule.Total}</b></color>  <size=12>({(dev ? "개발자 모드" : "일반 모드")} 기록)</size>", body);
-                GUILayout.Label("한 번이라도 쓰러뜨린 적은 이름과 버릇이 적힌다.", small);
+                GUILayout.Label(MonsterCodexRule.TopLine(kind => MonsterCodexLog.Kills(kind, dev)), small);
             }
             else if (GearTab)
             {
