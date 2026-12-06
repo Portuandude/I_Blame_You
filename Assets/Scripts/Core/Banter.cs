@@ -80,7 +80,7 @@ namespace IBlameYou.Core
             if (streamer != null) streamer.RoomEntered -= OnRoomEntered;
         }
 
-        private bool Allowed => !GameSession.FeatureTest && !Net.NetSession.IsClient;
+        private bool Allowed => !GameSession.FeatureTest && !Net.NetSession.IsClient && ComfortSettings.BanterOn; // 화면 설정 "아루·벨 한마디"로 끌 수 있다
 
         private bool Talking => lines != null;
 
