@@ -67,6 +67,7 @@
 - BLOCKED (사람 확인): 모든 아트(새 마법 → 아루·벨 → 몬스터 순, pixelfx 시안 먼저), 숲 중간보스 후보, 가시 덤불(F3), 인과율 줄이는 방법(K5 — NPC 서사 뒤, [NPCNarrative.md](../NPCNarrative.md) 4장 후보), NPC 15명·핵심 NPC 서사(사람이 [NPCNarrative.md](../NPCNarrative.md) 빈칸을 채움 — 채우기 전에는 NPC 이벤트 글을 지어 넣지 않는다), 스테이지 3~5 테마
 - DONE (claude/project-thread-vbxctx, PR #168): Unity Relay 초대 코드 온라인 — 호스트 "초대 코드로 방 열기"·친구 "코드로 참가", 코드로 다시 붙기, 직접 IP는 그대로. **남은 것 (사람)**: Unity Cloud 프로젝트 연결 + Relay 켜기(`Docs/OnlinePlay.md`), 서로 다른 인터넷 두 대로 플레이테스트(지연·↑KB/s·다시 붙기)
 - DONE (claude/project-thread-mey1ne): 새 추리 퍼즐 "떠도는 정령" 가안 (`Puzzles/WispPuzzle`, 퍼즐 순환 5종, 기능 테스트 구역 9). 남은 것: 사람 플레이 확인 — 정령 맞히기가 너무 어렵거나 쉽지 않은지, 벽화 길 모양이 알아보이는지. 정식 그림(아트 BLOCKED)
+- DONE (claude/project-thread-mey1ne): 숲 새 일반 적 "땅굴 코볼트" 가안 — 고블린 병사 자리 일부(깊이 0.45+), 땅속 접근 → 예고 → 튀어나와 때림 → 멍, 물 마법으로 끌어냄, 도감 18종. 남은 것: 사람 확인 — 넣을지·수치, 정식 그림(아트 BLOCKED)
 - DONE (claude/project-thread-mey1ne): 숲 새 정예 "코볼트 주술사" 가안 — 숲 정예 자리 반반(대전사/주술사), 거리 지키기·순간이동·부하 코볼트·치유 북(불로 끊김)·가시 씨앗, 도감 17종, 업적 "북 치기 그만"(41개). 남은 것: 사람 확인 — 넣을지·수치, 정식 그림(아트 BLOCKED)
 - DONE (claude/project-thread-mey1ne): 씬 나누기 I5 1단계 — 처음 씬 = Boot, 판 하나 = 실행 중 만든 스테이지 씬(`Core/StageScene`, .unity 파일 없음), 쉼터·다시 시작·재도전 때 씬을 내리고 `Resources.UnloadUnusedAssets`, 쉼터 창이 열린 동안 다음 스테이지 방 배치·지형을 백그라운드 스레드로 미리 만듦(`Chunks/StagePrebuild`). 남은 것: 스테이지별 그림·소리 묶음(정식 그림 뒤), 사람 플레이 확인 — 쉼터 → 출발이 끊김 없이 되는지
 - 나중에: UI 정식 이전(스테이지 2 뒤), 스팀 업적·클라우드 저장(스팀 등록 뒤)
