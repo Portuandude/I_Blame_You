@@ -1,0 +1,194 @@
+using System;
+
+namespace IBlameYou.Systems
+{
+    // 아루·벨 한마디 (2026-12-06 자동 개발, 글은 모두 가안 — 사람 확인 전).
+    // 사람 결정 K3 "인과율이 오르면 대사 + 배경 + 음악이 어두워진다"의 대사 쪽: 배경·음악은 GloomRule로 이미 어두워지는데
+    // 아루·벨 대사 자체가 없어 미뤄 두었다. 판 안 몇몇 순간에 플레이어 머리 위로 둘이 한 줄씩 주고받는다 (Story.md 1장 성격·입버릇).
+    // 인과율이 보통 이상이면 GloomRule.UseGloomyLine대로 어두운 대화를 고른다. 숫자·힌트는 없다.
+    // 플레이를 막지 않게 짧게, 드물게: 같은 순간은 스테이지마다 한 번(체력 낮음만 쿨다운), 대화 사이 최소 간격.
+    public enum BanterMoment
+    {
+        StageStart,   // 스테이지 첫 방
+        MidBossDoor,  // 중간보스 방에 처음 들어감
+        BossDoor,     // 보스 방에 처음 들어감
+        PuzzleRoom,   // 퍼즐 방에 처음 들어감
+        Village,      // 마을 방에 처음 들어감
+        LowHealth,    // 체력이 25% 아래로 떨어짐
+        EliteDown,    // 정예를 쓰러뜨림
+        MidBossDown,  // 중간보스를 모두 쓰러뜨림
+        StageClear,   // 출구를 밟음 (스테이지 5는 엔딩 판정이 먼저라 말하지 않는다)
+    }
+
+    public struct BanterLine
+    {
+        public bool Bel;     // false = 아루(A), true = 벨(B)
+        public string Text;
+
+        public BanterLine(bool bel, string text)
+        {
+            Bel = bel;
+            Text = text;
+        }
+
+        public string Speaker => Bel ? "벨" : "아루";
+    }
+
+    public static class BanterRule
+    {
+        public const float MinGap = 25f;          // 대화와 대화 사이 최소 (초)
+        public const float LowHealthCooldown = 120f;
+        public const float LowHealthRatio = 0.25f;
+        public const float FirstDelay = 1.2f;     // 방에 들어가고 말풍선이 뜨기까지 (방 전환 연출과 겹치지 않게)
+
+        // 줄마다 "A:" 아루 / "B:" 벨
+        private static readonly string[][] StageStartLines =
+        {
+            new[] { "A:좋아, 간다! 생각은 나중에!", "B:그 '나중에'가 온 적이 없잖아." },
+            new[] { "B:지도부터 보자. 방이 몇 개냐면…", "A:걸으면서 봐!" },
+            new[] { "A:오늘은 내가 앞장선다.", "B:몸은 하나거든?" },
+            new[] { "B:이번엔 마나 아껴. 순간이동 남발 금지.", "A:네네, 반장님." },
+        };
+        private static readonly string[][] StageStartGloomy =
+        {
+            new[] { "A:…또 여기네.", "B:세지 마. 세면 더 무거워져." },
+            new[] { "B:몸이 좀 무겁지 않아?", "A:…기분 탓이겠지." },
+            new[] { "A:이번엔 진짜 끝까지 가자.", "B:…저번에도 그렇게 말했어." },
+        };
+        private static readonly string[][] MidBossDoorLines =
+        {
+            new[] { "A:중간 점검이다!", "B:시험이라면 자신 있어." },
+            new[] { "B:안에서 큰 기척이 나.", "A:크면 맞히기 쉽겠네!" },
+        };
+        private static readonly string[][] MidBossDoorGloomy =
+        {
+            new[] { "A:…여기도 지나가야 해?", "B:돌아갈 길은 없어." },
+        };
+        private static readonly string[][] BossDoorLines =
+        {
+            new[] { "B:저 문 너머야. 느낌이 안 좋아.", "A:그럼 빨리 끝내면 되지!" },
+            new[] { "A:큰 녀석 냄새가 나.", "B:마나 다 찼을 때 들어가자. 제발." },
+            new[] { "B:계획: 피하고, 맞히고, 또 피한다.", "A:그거 계획 맞아?" },
+        };
+        private static readonly string[][] BossDoorGloomy =
+        {
+            new[] { "A:…저 안에서 또 쓰러지면.", "B:그 생각은 하지 마." },
+            new[] { "B:이번엔 네 탓 안 할게.", "A:…그게 더 무섭다." },
+        };
+        private static readonly string[][] PuzzleRoomLines =
+        {
+            new[] { "B:드디어 내 차례군.", "A:머리는 네가 써. 데려다주는 건 나." },
+            new[] { "A:…이건 뭘 하라는 거야?", "B:주위부터 봐. 단서가 있을 거야." },
+        };
+        private static readonly string[][] VillageLines =
+        {
+            new[] { "A:오, 모자 쓴 슬라임이다!", "B:골드부터 세 보자." },
+            new[] { "B:여기선 좀 쉬어 가자.", "A:배고파. 식당 어디야?" },
+        };
+        private static readonly string[][] LowHealthLines =
+        {
+            new[] { "B:체력! 체력 봐!", "A:보고 있어! 피하는 중이야!" },
+            new[] { "A:아야… 방금 누가 맞았어?", "B:우리. 우리 둘 다." },
+            new[] { "B:그러니까 내가 먼저 하자고 했잖아.", "A:지금 그 말 할 때야?!" },
+        };
+        private static readonly string[][] LowHealthGloomy =
+        {
+            new[] { "A:…또야?", "B:정신 차려. 아직이야." },
+            new[] { "B:몸이… 흐려지는 것 같아.", "A:버텨. 같이 버텨." },
+        };
+        private static readonly string[][] EliteDownLines =
+        {
+            new[] { "A:봤지? 내 발놀림!", "B:마법은 내가 쐈거든." },
+            new[] { "B:계산대로야.", "A:계산 안 했잖아, 방금." },
+        };
+        private static readonly string[][] EliteDownGloomy =
+        {
+            new[] { "A:…해냈다.", "B:응. 아직은." },
+        };
+        private static readonly string[][] MidBossDownLines =
+        {
+            new[] { "A:…쟤들은 안 싸우네.", "B:…그러게." },
+            new[] { "B:중간 점검 통과.", "A:점수는?" },
+        };
+        private static readonly string[][] StageClearLines =
+        {
+            new[] { "A:끝! 다음!", "B:잠깐, 숨 좀 쉬고." },
+            new[] { "B:생각보다 할 만했네.", "A:그치? 내 덕이지?" },
+        };
+        private static readonly string[][] StageClearGloomy =
+        {
+            new[] { "B:…살았다.", "A:이번엔." },
+        };
+
+        public static int MomentCount => Enum.GetValues(typeof(BanterMoment)).Length;
+
+        // 어두운 대화가 없는 순간은 null (늘 보통 대화)
+        internal static string[][] Table(BanterMoment moment, bool gloomy)
+        {
+            switch (moment)
+            {
+                case BanterMoment.StageStart: return gloomy ? StageStartGloomy : StageStartLines;
+                case BanterMoment.MidBossDoor: return gloomy ? MidBossDoorGloomy : MidBossDoorLines;
+                case BanterMoment.BossDoor: return gloomy ? BossDoorGloomy : BossDoorLines;
+                case BanterMoment.PuzzleRoom: return gloomy ? null : PuzzleRoomLines;
+                case BanterMoment.Village: return gloomy ? null : VillageLines;
+                case BanterMoment.LowHealth: return gloomy ? LowHealthGloomy : LowHealthLines;
+                case BanterMoment.EliteDown: return gloomy ? EliteDownGloomy : EliteDownLines;
+                case BanterMoment.MidBossDown: return gloomy ? null : MidBossDownLines;
+                case BanterMoment.StageClear: return gloomy ? StageClearGloomy : StageClearLines;
+                default: return null;
+            }
+        }
+
+        // 인과율 구간에 맞춰 고른 대화. seed는 음수여도 된다. 어두운 대화가 없는 순간은 보통 대화.
+        public static BanterLine[] Pick(BanterMoment moment, int seed, int causality)
+        {
+            bool gloomy = GloomRule.UseGloomyLine(causality, seed & 0x7fffffff);
+            var table = Table(moment, gloomy) ?? Table(moment, false);
+            if (table == null || table.Length == 0) return new BanterLine[0];
+            var lines = table[(int)((uint)seed % (uint)table.Length)];
+            var result = new BanterLine[lines.Length];
+            for (int i = 0; i < lines.Length; i++) result[i] = Parse(lines[i]);
+            return result;
+        }
+
+        internal static BanterLine Parse(string raw) =>
+            raw.StartsWith("B:") ? new BanterLine(true, raw.Substring(2)) : new BanterLine(false, raw.StartsWith("A:") ? raw.Substring(2) : raw);
+
+        // 한 줄이 떠 있는 시간: 글자 수에 맞춰 1.8~4초
+        public static float LineSeconds(string text)
+        {
+            int n = string.IsNullOrEmpty(text) ? 0 : text.Length;
+            float t = 1.2f + 0.09f * n;
+            return t < 1.8f ? 1.8f : t > 4f ? 4f : t;
+        }
+
+        // 중요한 순간: 간격을 무시하고, 말하던 대화도 끊고 말한다
+        public static bool Important(BanterMoment moment) =>
+            moment == BanterMoment.BossDoor || moment == BanterMoment.StageClear || moment == BanterMoment.MidBossDown;
+
+        // 지금 말해도 되는가. sinceLast = 지난 대화가 끝나고 흐른 초 (처음이면 아주 큰 값), saidThisStage = 이번 스테이지에 이 순간을 말했는지,
+        // sinceLowHealth = 지난 "체력 낮음" 대화 뒤 흐른 초, talking = 지금 다른 대화가 떠 있는지.
+        public static bool ShouldSpeak(BanterMoment moment, float sinceLast, bool saidThisStage, float sinceLowHealth, bool talking)
+        {
+            if (moment == BanterMoment.LowHealth)
+                return !talking && sinceLowHealth >= LowHealthCooldown && sinceLast >= MinGap;
+            if (saidThisStage) return false;
+            if (Important(moment)) return true;
+            return !talking && sinceLast >= MinGap;
+        }
+
+        // 방 종류 → 처음 들어갔을 때 말할 순간 (없으면 null)
+        public static BanterMoment? ForRoom(RoomKind kind)
+        {
+            switch (kind)
+            {
+                case RoomKind.MidBoss: return BanterMoment.MidBossDoor;
+                case RoomKind.Boss: return BanterMoment.BossDoor;
+                case RoomKind.Puzzle: return BanterMoment.PuzzleRoom;
+                case RoomKind.Village: return BanterMoment.Village;
+                default: return null;
+            }
+        }
+    }
+}
