@@ -21,6 +21,7 @@ namespace IBlameYou.Systems
         RestArrive,   // 스테이지 사이 쉼터에 도착
         ManaSpring,   // 마나 샘 방에 처음 들어감
         AlignmentRoom,// 선악도 방에 처음 들어감 (선악도 숫자·힌트는 말하지 않는다)
+        CityAfterRun, // 판을 마치고 걸어 다니는 도시 광장에 옴 (탑지기 한마디 뒤)
     }
 
     public struct BanterLine
@@ -144,6 +145,18 @@ namespace IBlameYou.Systems
             new[] { "B:어느 쪽이 맞는 걸까.", "A:생각은 나중에!" },
         };
 
+        private static readonly string[][] CityAfterRunLines =
+        {
+            new[] { "A:다시 도시다.", "B:한 판 더? 계획부터 세우고." },
+            new[] { "B:영혼석 생겼어. 탑부터 가.", "A:성문부터 가고 싶은데." },
+            new[] { "A:다음엔 진짜 끝까지 간다.", "B:그 말, 기억해 둘게." },
+        };
+        private static readonly string[][] CityAfterRunGloomy =
+        {
+            new[] { "B:…몇 번째지?", "A:세지 말자며." },
+            new[] { "A:몸이 점점 내 것 같지 않아.", "B:…나도." },
+        };
+
         public static int MomentCount => Enum.GetValues(typeof(BanterMoment)).Length;
 
         // 어두운 대화가 없는 순간은 null (늘 보통 대화)
@@ -163,6 +176,7 @@ namespace IBlameYou.Systems
                 case BanterMoment.RestArrive: return gloomy ? RestArriveGloomy : RestArriveLines;
                 case BanterMoment.ManaSpring: return gloomy ? null : ManaSpringLines;
                 case BanterMoment.AlignmentRoom: return gloomy ? null : AlignmentRoomLines;
+                case BanterMoment.CityAfterRun: return gloomy ? CityAfterRunGloomy : CityAfterRunLines;
                 default: return null;
             }
         }
@@ -193,7 +207,7 @@ namespace IBlameYou.Systems
         // 중요한 순간: 간격을 무시하고, 말하던 대화도 끊고 말한다
         public static bool Important(BanterMoment moment) =>
             moment == BanterMoment.BossDoor || moment == BanterMoment.StageClear || moment == BanterMoment.MidBossDown
-            || moment == BanterMoment.RestArrive; // 쉼터는 클리어 한마디 바로 뒤라 간격에 걸려 사라지지 않게 (리뷰 HIGH)
+            || moment == BanterMoment.RestArrive || moment == BanterMoment.CityAfterRun; // 쉼터는 클리어 한마디 바로 뒤라 간격에 걸려 사라지지 않게 (리뷰 HIGH)
 
         // 지금 말해도 되는가. sinceLast = 지난 대화가 끝나고 흐른 초 (처음이면 아주 큰 값), saidThisStage = 이번 스테이지에 이 순간을 말했는지,
         // sinceLowHealth = 지난 "체력 낮음" 대화 뒤 흐른 초, talking = 지금 다른 대화가 떠 있는지.
