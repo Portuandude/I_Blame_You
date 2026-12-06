@@ -11,7 +11,12 @@ namespace IBlameYou.Systems
         public const int Fire = 0, Water = 1, Wind = 2, Earth = 3, Neutral = 4;
         public static readonly int[] ShownPool = { Fire, Neutral, Earth };
         public const int Steps = 2;
-        public const int HintAfterWrong = 3; // 한 단계에서 틀린 속성 마법을 이만큼 맞히면 벽화의 답 문양이 깜빡인다
+        public const int HintAfterWrong = 3; // 한 단계에서 틀린 속성 마법을 이만큼 맞히면 벽화의 답 문양이 깜빡인다 (스테이지 1·2)
+        public const int HintStageStart = 3; // 이 스테이지부터 힌트가 늦게 나온다 (가안, 2026-12-06 — 뒤 스테이지 퍼즐은 조금 더 어렵게)
+
+        // 그 스테이지에서 힌트가 나올 때까지 틀릴 수 있는 횟수: 1·2 = 3, 3 = 4, 4 = 5, 5 이상 = 6.
+        public static int HintAfterWrongFor(int stage) =>
+            stage < HintStageStart ? HintAfterWrong : HintAfterWrong + Math.Min(3, stage - HintStageStart + 1);
 
         // shown을 이기는 속성.
         public static int Counter(int shown)
