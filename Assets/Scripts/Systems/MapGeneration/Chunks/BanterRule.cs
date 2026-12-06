@@ -37,6 +37,8 @@ namespace IBlameYou.Systems
         HalfwayStart,   // 스테이지 3·4 첫 방 (2026-12-06, StageStart 대신 — 테마 말고 "얼마나 왔나" 이야기만)
         FinalStageStart,// 마지막 스테이지(5) 첫 방
         LanternFaded,   // 꺼지는 등불: 시간이 다 돼 등불이 모두 꺼짐 (2026-12-06, Puzzles/LanternPuzzle.Faded) — "누구 탓" 거리
+        ShamanDrumStopped, // 불 마법으로 코볼트 주술사의 치유 북을 멎게 함 (2026-12-07, KoboldShamanController.HealInterrupted)
+        WispSnuffed,    // 떠도는 정령: 틀린 속성으로 켜진 정령이 모두 꺼짐 (2026-12-07, Puzzles/WispPuzzle.Snuffed) — "누구 탓" 거리
     }
 
     public struct BanterLine
@@ -254,6 +256,20 @@ namespace IBlameYou.Systems
             new[] { "B:같은 색은 튕겨 나가네.", "A:벽에 그려진 고리… 화살표 쪽?" },
             new[] { "A:불 문양이면 불 아니야?", "B:불을 이기는 걸 쏘라는 거야." },
         };
+        private static readonly string[][] ShamanDrumLines =
+        {
+            new[] { "B:북 소리 멈췄다!", "A:불 붙은 북은 안 치는구나." },
+            new[] { "A:저 북 때문에 자꾸 살아나!", "B:그러니까 불로 북부터 태우자고." },
+        };
+        private static readonly string[][] WispSnuffedLines =
+        {
+            new[] { "A:다 꺼졌잖아!", "B:그 정령이 원을 그리는 줄 알았어…" },
+            new[] { "B:벽화 다시 봐. 길 모양이랑 색.", "A:빙글빙글 도는 게 무슨 색이었지?" },
+        };
+        private static readonly string[][] WispSnuffedGloomy =
+        {
+            new[] { "A:…또 꺼졌네.", "B:내 탓이라고 하고 싶은 거지." },
+        };
         private static readonly string[][] LanternFadedLines =
         {
             new[] { "A:아, 꺼졌다!", "B:네가 발판에서 미끄러져서잖아." },
@@ -326,6 +342,8 @@ namespace IBlameYou.Systems
                 case BanterMoment.HalfwayStart: return gloomy ? HalfwayStartGloomy : HalfwayStartLines;
                 case BanterMoment.FinalStageStart: return gloomy ? FinalStageStartGloomy : FinalStageStartLines;
                 case BanterMoment.LanternFaded: return gloomy ? LanternFadedGloomy : LanternFadedLines;
+                case BanterMoment.ShamanDrumStopped: return gloomy ? null : ShamanDrumLines;
+                case BanterMoment.WispSnuffed: return gloomy ? WispSnuffedGloomy : WispSnuffedLines;
                 default: return null;
             }
         }
