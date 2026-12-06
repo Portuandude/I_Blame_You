@@ -7,6 +7,8 @@
 
 > 사람 (2026-12-05 20:21 KST): "5시간 주기로 자동 개발, 온라인 개발은 천천히, 기능 구현과 개발 위주로". 온라인(Net/)은 빌드가 깨질 때만 고친다. 버그 점검만 하지 말고 정해진 기획에서 새 기능을 만든다 (아트는 자리 표시로, 정식 그림은 사람 확인 뒤).
 
+- DONE (claude/project-thread-pc85n5): 꺼지는 등불 가안 — 스테이지 3부터 등불 순서·거울 룬이 첫 등불 뒤 20/17/15초 안에 다 못 켜면 모두 꺼짐, 마지막 4초 똑딱 (`LanternFadeRule`). 남은 것(사람): 시간이 알맞은지 플레이 확인
+- DONE (claude/project-thread-pc85n5): 영혼석 경제 잣대 `MetaEconomyRule` + 테스트 (스테이지당 약 130~140, 한 판 약 700, 도시 전부 약 3.6판 — D1 약 10시간과 맞음, 동작 변화 없음)
 - DONE (claude/project-thread-pc85n5): 새 내용 업적 3개(불 끄는 마법사·누가 터뜨렸어?·상성 박사, 39개)와 아루·벨 한마디 3순간(불로 터뜨림·물로 끔·상성 금고 힌트). 글 가안
 - DONE (claude/project-thread-pc85n5): 숲 새 적 "폭탄 고블린" 가안 (`Enemies/Common/BombGoblin`, `Chunks/BombGoblinRule`) — 깊이 0.35부터 고블린 자리 20%, 가까이 오면 도화선 → 1.2초 뒤 폭발(주변 적도), 물 마법 = 끔, 불 마법 = 바로 폭발. 도감 16종. 남은 것: 사람 확인 — 넣을지·수치, 정식 그림(아트 BLOCKED)
 - DONE (claude/project-thread-pc85n5, PR #178): 퍼즐 방 둘 다 서로 다른 추리 퍼즐(`RoomLayout.FirstPuzzle`), 이중 스위치 발판은 깊이 50% 근처 일반 전투 방의 들어오는 문 쪽 앞 구간으로 (PuzzleRoomDesign 6절 3번 기본안, 판마다 하나 보장 유지). 남은 것: 사람 확인 — 되돌릴지
