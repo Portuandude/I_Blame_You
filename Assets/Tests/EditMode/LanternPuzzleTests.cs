@@ -131,13 +131,15 @@ namespace IBlameYou.Tests
         }
 
         [Test]
-        // 방어막 다리 방은 방어막과 함께 빠졌다 (2026-11-16). 바람 상자가 더해졌다 (2026-11-22): 둘째 퍼즐은 등불 순서 · 거울 룬 · 바람 상자 셋 중 하나
-        public void SecondPuzzleCyclesThroughThreeKinds()
+        // 방어막 다리 방은 방어막과 함께 빠졌다 (2026-11-16). 바람 상자(2026-11-22)·상성 금고(2026-12-06)가 더해졌다:
+        // 둘째 퍼즐은 등불 순서 · 거울 룬 · 바람 상자 · 상성 금고 넷 중 하나 (시드 % 4)
+        public void SecondPuzzleCyclesThroughFourKinds()
         {
             Assert.AreEqual(ChunkKind.WindBoxPuzzle, RoomLayout.DeductionPuzzle(2));
-            Assert.AreEqual(ChunkKind.LanternPuzzle, RoomLayout.DeductionPuzzle(3));
-            Assert.AreEqual(ChunkKind.WindBoxPuzzle, RoomLayout.DeductionPuzzle(-1));
-            Assert.AreEqual(ChunkKind.MirrorPuzzle, RoomLayout.DeductionPuzzle(-2));
+            Assert.AreEqual(ChunkKind.CounterPuzzle, RoomLayout.DeductionPuzzle(3));
+            Assert.AreEqual(ChunkKind.LanternPuzzle, RoomLayout.DeductionPuzzle(4));
+            Assert.AreEqual(ChunkKind.CounterPuzzle, RoomLayout.DeductionPuzzle(-1));
+            Assert.AreEqual(ChunkKind.WindBoxPuzzle, RoomLayout.DeductionPuzzle(-2));
             for (int seed = 0; seed < 20; seed++)
                 CollectionAssert.Contains(RoomLayout.SecondPuzzles, RoomLayout.DeductionPuzzle(seed));
             var stage = FeatureTestStage.Build();
