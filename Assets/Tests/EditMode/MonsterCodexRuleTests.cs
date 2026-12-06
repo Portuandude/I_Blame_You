@@ -67,6 +67,8 @@ namespace IBlameYou.Tests
             Assert.AreEqual("초원 1/11", MonsterCodexRule.StageHeader(1, lookup));
             Assert.AreEqual("숲 1/4", MonsterCodexRule.StageHeader(2, lookup));
             Assert.AreEqual($"몬스터 도감 2/{MonsterCodexRule.Total}", MonsterCodexRule.Summary(2));
+            Assert.AreEqual("가장 많이 쓰러뜨린 적: 슬라임 (5)", MonsterCodexRule.TopLine(lookup));
+            StringAssert.DoesNotContain("가장", MonsterCodexRule.TopLine(k => 0), "아무것도 없으면 안내 문구");
         }
 
         [Test]
