@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using IBlameYou.Systems;
 using NUnit.Framework;
@@ -107,6 +108,28 @@ namespace IBlameYou.Tests
             Assert.AreEqual("거울 룬 방", FeatureTestStage.Names[FeatureTestStage.MirrorArea]);
         }
     
+        // 첫 퍼즐 방 (2026-12-06, 이중 스위치 자리를 대신): 둘째와 다른 추리 퍼즐, 시드에 따라 나머지 둘이 모두 나온다.
+        [Test]
+        public void FirstPuzzleDiffersFromSecondAndVaries()
+        {
+            var seen = new HashSet<ChunkKind>();
+            for (int seed = -60; seed < 300; seed++)
+            {
+                var first = RoomLayout.FirstPuzzle(seed);
+                CollectionAssert.Contains(RoomLayout.SecondPuzzles, first, $"seed {seed}");
+                Assert.AreNotEqual(RoomLayout.DeductionPuzzle(seed), first, $"seed {seed}");
+                seen.Add(first);
+            }
+            Assert.AreEqual(RoomLayout.SecondPuzzles.Length, seen.Count, "모든 추리 퍼즐이 첫 퍼즐로도 나온다");
+            for (int k = 0; k < RoomLayout.SecondPuzzles.Length; k++)
+            {
+                var pairs = new HashSet<ChunkKind>();
+                for (int seed = 0; seed < 300; seed++)
+                    if (RoomLayout.DeductionPuzzle(seed) == RoomLayout.SecondPuzzles[k]) pairs.Add(RoomLayout.FirstPuzzle(seed));
+                Assert.AreEqual(RoomLayout.SecondPuzzles.Length - 1, pairs.Count, $"둘째가 {RoomLayout.SecondPuzzles[k]}일 때 첫째는 나머지 모두");
+            }
+        }
+
         [Test]
         // 방어막 다리 방은 방어막과 함께 빠졌다 (2026-11-16). 바람 상자가 더해졌다 (2026-11-22): 둘째 퍼즐은 등불 순서 · 거울 룬 · 바람 상자 셋 중 하나
         public void SecondPuzzleCyclesThroughThreeKinds()
