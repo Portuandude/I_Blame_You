@@ -431,6 +431,7 @@ namespace IBlameYou.Core
                 case StageEnemy.BombGoblin: return "폭탄 고블린 (숲, 물로 끄고 불로 터뜨림)";
                 case StageEnemy.KoboldShaman: return "코볼트 주술사 (숲 정예, 부하·치유·순간이동)";
                 case StageEnemy.BurrowKobold: return "땅굴 코볼트 (숲, 땅속 접근·물로 끌어냄)";
+                case StageEnemy.ForestBat: return "덤불 박쥐 (숲, 맴돌다 내리꽂기)";
                 default: return kind.ToString();
             }
         }
