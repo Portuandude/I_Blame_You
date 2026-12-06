@@ -471,13 +471,13 @@ namespace IBlameYou.Core
             var enemyHealth = enemy.GetComponent<HealthSystem>();
             // 보물 고블린은 제한 시간 안에 잡는 이벤트 적이라 배율을 받지 않는다 (버그 점검 2026-11-24)
             if (kind != StageEnemy.TreasureGoblin) ScaleForStage(enemy, enemyHealth);
-            // 스테이지 3~5 정예 변이 (2026-12-07 가안, Chunks/EliteAffixRule): 스테이지 배율 뒤에 붙인다 (단단한 = 늘어난 체력에서 다시 1.6배)
             // 스테이지 3~5 중간보스 박자 (2026-12-07 가안, Chunks/MidBossTempoRule): 패턴 사이 간격을 줄인다
             if (!GameSession.FeatureTest && RoomShaper.IsMidBossEnemy(kind))
             {
                 var bossStats = enemy.GetComponent<CombatStats>();
                 if (bossStats != null) bossStats.AttackSpeedMultiplier *= MidBossTempoRule.AttackSpeed(GameSession.Stage);
             }
+            // 스테이지 3~5 정예 변이 (2026-12-07 가안, Chunks/EliteAffixRule): 스테이지 배율 뒤에 붙인다 (단단한 = 늘어난 체력에서 다시 1.6배)
             if (!GameSession.FeatureTest && EliteAffixRule.IsElite(kind))
             {
                 double roll = EliteAffixRule.Roll(affixSeed, Mathf.RoundToInt(position.x), Mathf.RoundToInt(position.y));
