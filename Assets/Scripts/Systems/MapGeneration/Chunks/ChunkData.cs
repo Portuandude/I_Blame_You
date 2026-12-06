@@ -97,7 +97,8 @@ namespace IBlameYou.Systems
         Kobold,           // 코볼트 근접 돌격형 (고블린보다 상위)
         KoboldNetter,     // 코볼트 그물 던지기형: 맞으면 A(이동)만 5초 묶임, A 키 연타마다 -0.5초 (NetSnareRules)
         KoboldChief,      // 스테이지 2 보스 코볼트 족장 (와르그 둘과 함께)
-        Warg              // 스테이지 2 보스 방 와르그 (족장의 늑대)
+        Warg,             // 스테이지 2 보스 방 와르그 (족장의 늑대)
+        BombGoblin        // 숲 폭탄 고블린 (2026-12-06 가안): 가까이 오면 도화선에 불 → 1.2초 뒤 폭발. 물 마법이면 꺼지고, 불 마법이면 바로 터진다 (BombGoblinRule)
     }
 
     public struct ChunkFeature
