@@ -56,7 +56,7 @@ namespace IBlameYou.Enemies
         {
             if (objectName == "Slime" || objectName == "SlimeKing" || objectName.StartsWith("Slime_") || objectName == "MotherSlime" || objectName.StartsWith("SlimeKnight") || objectName == "PrismJelly")
                 return "Slime";
-            if (objectName == "TreasureGoblin" || objectName == "BombGoblin") return "Goblin"; // 보물 고블린은 고블린 그림을 금빛으로 물들여 쓴다
+            if (objectName == "TreasureGoblin" || objectName == "BombGoblin" || objectName == "KoboldShaman") return "Goblin"; // 보물 고블린은 고블린 그림을 금빛으로 물들여 쓴다
             return objectName;
         }
 
