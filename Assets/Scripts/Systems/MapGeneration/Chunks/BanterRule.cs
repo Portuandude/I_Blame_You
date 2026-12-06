@@ -38,6 +38,7 @@ namespace IBlameYou.Systems
         FinalStageStart,// 마지막 스테이지(5) 첫 방
         LanternFaded,   // 꺼지는 등불: 시간이 다 돼 등불이 모두 꺼짐 (2026-12-06, Puzzles/LanternPuzzle.Faded) — "누구 탓" 거리
         ShamanDrumStopped, // 불 마법으로 코볼트 주술사의 치유 북을 멎게 함 (2026-12-07, KoboldShamanController.HealInterrupted)
+        BurrowFlushed,  // 물 마법으로 땅굴 코볼트를 끌어냄 (2026-12-07, BurrowKoboldController.Flushed)
         WispSnuffed,    // 떠도는 정령: 틀린 속성으로 켜진 정령이 모두 꺼짐 (2026-12-07, Puzzles/WispPuzzle.Snuffed) — "누구 탓" 거리
     }
 
@@ -261,6 +262,11 @@ namespace IBlameYou.Systems
             new[] { "B:북 소리 멈췄다!", "A:불 붙은 북은 안 치는구나." },
             new[] { "A:저 북 때문에 자꾸 살아나!", "B:그러니까 불로 북부터 태우자고." },
         };
+        private static readonly string[][] BurrowFlushedLines =
+        {
+            new[] { "B:물 한 바가지면 나오잖아.", "A:콜록거리는 거 봐. 지금 때려!" },
+            new[] { "A:발밑에서 튀어나오는 거 싫어.", "B:흙더미 보이면 나한테 말해." },
+        };
         private static readonly string[][] WispSnuffedLines =
         {
             new[] { "A:다 꺼졌잖아!", "B:그 정령이 원을 그리는 줄 알았어…" },
@@ -343,6 +349,7 @@ namespace IBlameYou.Systems
                 case BanterMoment.FinalStageStart: return gloomy ? FinalStageStartGloomy : FinalStageStartLines;
                 case BanterMoment.LanternFaded: return gloomy ? LanternFadedGloomy : LanternFadedLines;
                 case BanterMoment.ShamanDrumStopped: return gloomy ? null : ShamanDrumLines;
+                case BanterMoment.BurrowFlushed: return gloomy ? null : BurrowFlushedLines;
                 case BanterMoment.WispSnuffed: return gloomy ? WispSnuffedGloomy : WispSnuffedLines;
                 default: return null;
             }
