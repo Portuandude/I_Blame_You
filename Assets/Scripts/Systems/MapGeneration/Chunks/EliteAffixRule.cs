@@ -25,6 +25,11 @@ namespace IBlameYou.Systems
         public const float FrenzyAttackSpeed = 1.3f;
         public const float FrenzyDamage = 1.2f;
 
+        public const float BonusGold = 1.5f; // 변이 정예를 쓰러뜨리면 골드 1.5배 (올림) — 더 센 만큼
+
+        public static int GoldFor(int baseGold, EliteAffix affix) =>
+            affix == EliteAffix.None || baseGold <= 0 ? baseGold : (int)Math.Ceiling(baseGold * BonusGold);
+
         public static bool IsElite(StageEnemy kind) =>
             kind == StageEnemy.MotherSlime || kind == StageEnemy.GoblinWarrior || kind == StageEnemy.KoboldShaman;
 
