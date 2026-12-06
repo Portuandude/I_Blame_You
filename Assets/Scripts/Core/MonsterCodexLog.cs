@@ -41,7 +41,8 @@ namespace IBlameYou.Core
             if (old >= int.MaxValue - 1) return;
             PlayerPrefs.SetInt(Key(kind, dev), old + 1);
             if (old > 0) return;
-            // 새 종류가 도감에 올랐다: 업적 통계(최고 값)를 알리고 디스크에 바로 쓴다 (그 뒤 처치 수는 다음 저장 때 같이)
+            // 새 종류가 도감에 올랐다: 오른쪽 위 알림, 업적 통계(최고 값)를 알리고 디스크에 바로 쓴다 (그 뒤 처치 수는 다음 저장 때 같이)
+            if (MonsterCodexRule.TryGet(kind, out var entry)) AchievementToast.ShowNote(MonsterCodexRule.NewEntryTitle(entry), MonsterCodexRule.NewEntryBody);
             Achievements.Report(AchievementStat.MonstersFound, FoundCount(dev), dev);
             PlayerPrefs.Save();
         }
