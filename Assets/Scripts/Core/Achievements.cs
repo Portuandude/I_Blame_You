@@ -110,6 +110,8 @@ namespace IBlameYou.Core
             BombGoblinController.BlastKilled += OnBombBlastKilled;
             IBlameYou.Puzzles.CounterSeal.Solved -= OnCounterSolved;
             IBlameYou.Puzzles.CounterSeal.Solved += OnCounterSolved;
+            IBlameYou.Puzzles.LanternPuzzle.SolvedBeforeFade -= OnLanternSolvedBeforeFade;
+            IBlameYou.Puzzles.LanternPuzzle.SolvedBeforeFade += OnLanternSolvedBeforeFade;
         }
 
         private static void OnKilled(EnemyController enemy, float experience)
@@ -139,6 +141,8 @@ namespace IBlameYou.Core
         {
             if (!hinted) Report(AchievementStat.CounterNoHint, 1);
         }
+
+        private static void OnLanternSolvedBeforeFade() => Report(AchievementStat.FadingLanternsSolved, 1);
 
         // 출구를 밟아 스테이지를 끝냈다 (StageExit). 기능 테스트 F11은 Counting이 거른다.
         private static void OnStageCleared() => Report(AchievementStat.StageCleared, GameSession.Stage);

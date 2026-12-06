@@ -77,6 +77,7 @@ namespace IBlameYou.Core
             BombGoblinController.FireDetonated += OnBombFired;
             BombGoblinController.Defused += OnBombDefused;
             IBlameYou.Puzzles.CounterSeal.HintShown += OnCounterHint;
+            IBlameYou.Puzzles.LanternPuzzle.Faded += OnLanternFaded;
         }
 
         private void OnDisable()
@@ -89,6 +90,7 @@ namespace IBlameYou.Core
             BombGoblinController.FireDetonated -= OnBombFired;
             BombGoblinController.Defused -= OnBombDefused;
             IBlameYou.Puzzles.CounterSeal.HintShown -= OnCounterHint;
+            IBlameYou.Puzzles.LanternPuzzle.Faded -= OnLanternFaded;
             if (streamer != null) streamer.RoomEntered -= OnRoomEntered;
         }
 
@@ -264,6 +266,12 @@ namespace IBlameYou.Core
         {
             if (streamer == null || !Allowed) return;
             Request(BanterMoment.CounterHint, 0.3f);
+        }
+
+        private void OnLanternFaded()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.LanternFaded, 0.6f);
         }
 
         private void OnCleared()
