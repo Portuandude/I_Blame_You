@@ -72,6 +72,8 @@ namespace IBlameYou.Core
             EnemyController.Killed += OnKilled;
             StageEvents.Cleared += OnCleared;
             MonsterCodexLog.NewEntry += OnNewMonster;
+            NetSnare.Caught += OnNetSnared;
+            CursedChest.Awakened += OnCursedChest;
         }
 
         private void OnDisable()
@@ -79,6 +81,8 @@ namespace IBlameYou.Core
             EnemyController.Killed -= OnKilled;
             StageEvents.Cleared -= OnCleared;
             MonsterCodexLog.NewEntry -= OnNewMonster;
+            NetSnare.Caught -= OnNetSnared;
+            CursedChest.Awakened -= OnCursedChest;
             if (streamer != null) streamer.RoomEntered -= OnRoomEntered;
         }
 
@@ -196,7 +200,7 @@ namespace IBlameYou.Core
         private void OnRoomEntered(int index)
         {
             if (streamer == null || streamer.Rooms == null || index < 0 || index >= streamer.Rooms.Rooms.Count) return;
-            var moment = BanterRule.ForRoom(streamer.Rooms.Rooms[index].Kind);
+            var moment = BanterRule.ForRoom(streamer.Rooms.Rooms[index].Kind, GameSession.Stage);
             // 보물 고블린이 있는 방이면 그쪽이 먼저 (방 종류와 상관없이 판에 한 마리)
             if (streamer.HasTreasureGoblin(index) || streamer.HasWaitingTreasureGoblin(index)) moment = BanterMoment.TreasureGoblin;
             if (moment.HasValue) Request(moment.Value, BanterRule.FirstDelay);
@@ -221,6 +225,20 @@ namespace IBlameYou.Core
         {
             if (streamer == null || !Allowed) return;
             Request(BanterMoment.NewMonster, 0.8f);
+        }
+
+        // 코볼트 그물에 걸림 (스테이지마다 한 번, 간격 지킴)
+        private void OnNetSnared()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.NetSnared, 0.3f);
+        }
+
+        // 저주받은 상자를 깨움 (정예 경고 알림 뒤)
+        private void OnCursedChest()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.CursedChest, 1f);
         }
 
         private void OnCleared()
