@@ -14,7 +14,7 @@ namespace IBlameYou.Systems
 
         public const float SurfaceTime = 1.6f;    // 땅 위에서 쫓는 시간 (파고들기 전)
         public const float DigRange = 7f;         // 이 가로 거리 안이면 파고든다
-        public const float DigHeightGap = 1.5f;   // 같은 층일 때만
+        public const float DigHeightGap = 0.6f;   // 같은 층일 때만 (발판 뚫고 내려가는 중엔 파지 않게 좁게)
         public const float DigTime = 0.45f;       // 파고드는 동작
         public const float UnderSpeed = 3.4f;     // 땅속 이동 (유닛/초)
         public const float MaxUnderTime = 3f;
