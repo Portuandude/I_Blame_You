@@ -68,6 +68,7 @@ namespace IBlameYou.Core
             Report(AchievementStat.Level, SaveData.BestLevel(dev), dev);
             Report(AchievementStat.SpellsLearned, SpellsLearned(dev), dev);
             Report(AchievementStat.TowerLevels, TowerLevels(dev), dev);
+            Report(AchievementStat.GearFound, GearCodex.Count(SaveData.GearCodexMask(dev)), dev);
         }
 
         public static int RelicsFound(bool dev)
