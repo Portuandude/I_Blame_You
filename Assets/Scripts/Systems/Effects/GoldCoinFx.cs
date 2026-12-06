@@ -19,6 +19,7 @@ namespace IBlameYou.Systems
         private const float Accel = 32f;
         private const float ArriveDistance = 0.35f;
         public const float MaxLifetime = 2.6f;
+        private const float MaxSideSpeed = 1.6f;    // 부채꼴 옆 속도 상한 (유닛/초)
 
         private enum Phase { Falling, Resting, Homing }
 
@@ -51,7 +52,7 @@ namespace IBlameYou.Systems
             fx.target = target;
             fx.targetOffset = targetOffset;
             fx.onArrive = onArrive;
-            fx.velocity = pop;
+            fx.velocity = new Vector3(Mathf.Clamp(pop.x, -MaxSideSpeed, MaxSideSpeed), pop.y, 0f); // 옆으로 멀리 가 벽에 박히거나 낭떠러지 위에 뜨지 않게 (바닥은 시작 자리에서 한 번만 잰다, 리뷰 LOW)
             fx.floorY = FindFloor(from);
         }
 
