@@ -7,28 +7,6 @@
 
 > 사람 (2026-12-05 20:21 KST): "5시간 주기로 자동 개발, 온라인 개발은 천천히, 기능 구현과 개발 위주로". 온라인(Net/)은 빌드가 깨질 때만 고친다. 버그 점검만 하지 말고 정해진 기획에서 새 기능을 만든다 (아트는 자리 표시로, 정식 그림은 사람 확인 뒤).
 
-- DONE (claude/project-thread-pc85n5): 뒤 스테이지 퍼즐 조금 더 어렵게 (가안) — 상성 금고 힌트가 스테이지 3/4/5에서 틀린 마법 4/5/6번 뒤. 업적 "꺼지기 전에"(40개)와 한마디 "등불 꺼짐". 남은 것(사람): 힌트 횟수·글 확인
-- DONE (claude/project-thread-pc85n5): 도시 업적 창 "기록" 쪽 (`PlayRecordRule`, 쓰러뜨린 적·퍼즐·영혼석 등 누적 값, 글 가안). 쪽 칸 5개라 몬스터 칸 글을 "적 N/16"로 줄임. 남은 것(사람): 칸 글이 잘리지 않는지
-- DONE (claude/project-thread-pc85n5): 꺼지는 등불 가안 — 스테이지 3부터 등불 순서·거울 룬이 첫 등불 뒤 20/17/15초 안에 다 못 켜면 모두 꺼짐, 마지막 4초 똑딱 (`LanternFadeRule`). 남은 것(사람): 시간이 알맞은지 플레이 확인
-- DONE (claude/project-thread-pc85n5): 영혼석 경제 잣대 `MetaEconomyRule` + 테스트 (스테이지당 약 130~140, 한 판 약 700, 도시 전부 약 3.6판 — D1 약 10시간과 맞음, 동작 변화 없음)
-- DONE (claude/project-thread-pc85n5): 새 내용 업적 3개(불 끄는 마법사·누가 터뜨렸어?·상성 박사, 39개)와 아루·벨 한마디 3순간(불로 터뜨림·물로 끔·상성 금고 힌트). 글 가안
-- DONE (claude/project-thread-pc85n5): 숲 새 적 "폭탄 고블린" 가안 (`Enemies/Common/BombGoblin`, `Chunks/BombGoblinRule`) — 깊이 0.35부터 고블린 자리 20%, 가까이 오면 도화선 → 1.2초 뒤 폭발(주변 적도), 물 마법 = 끔, 불 마법 = 바로 폭발. 도감 16종. 남은 것: 사람 확인 — 넣을지·수치, 정식 그림(아트 BLOCKED)
-- DONE (claude/project-thread-pc85n5, PR #178): 퍼즐 방 둘 다 서로 다른 추리 퍼즐(`RoomLayout.FirstPuzzle`), 이중 스위치 발판은 깊이 50% 근처 일반 전투 방의 들어오는 문 쪽 앞 구간으로 (PuzzleRoomDesign 6절 3번 기본안, 판마다 하나 보장 유지). 남은 것: 사람 확인 — 되돌릴지
-- DONE (claude/project-thread-pc85n5, PR #178): 새 추리 퍼즐 "상성 금고" (`CounterPuzzle`, 보이는 속성을 이기는 마법으로 여는 금고 봉인문 + 상성 고리 벽화 + 틀린 마법 3번 뒤 힌트, 기능 테스트 구역 8). 퍼즐 순환 4종(시드 % 4). 남은 것: 땅·무 문양 그림(아트 BLOCKED, 지금 색 사각형), 플레이테스트 — 힌트가 너무 빠르거나 늦지 않은지
-- DONE (claude/project-thread-llhoig): 아루·벨 한마디 더함(숲 첫 방·숲 족장 방·처음 보는 적·그물·저주 상자), 코볼트 그물 업적 3개, 장비 셋째 묶음 6종(부위마다 10종). 남은 것: 글·수치 사람 확인, 새 장비 그림(아트 BLOCKED)
-- DONE (claude/project-thread-llhoig): 몬스터 도감 — 업적 창 넷째 쪽, 적 15종(쓰러뜨린 수·한 줄 설명 가안, 못 본 적 ???), 업적 2개(8종·전부). 남은 것: 설명 글 사람 확인, 적 그림 칸(아트 BLOCKED)
-- DONE (claude/project-thread-gzpcmb): 걸어 다니는 도시 광장 (D1·A2, `Core/CityPlaza`, `Chunks/CityPlazaRule`, CityDesign 6-1). 남은 것: 탑지기·선생님 NPC가 서 있는 장면·건물 정식 그림 (아트 BLOCKED)
-- DONE (claude/project-thread-gzpcmb): 장비 종류 늘리기 C6 — 부위마다 2종(별빛 로브·바위 비늘 로브·조약돌 지팡이·수정 지팡이·수도승 샌들·돌개바람 신발, 가안). 남은 것: 새 장비 그림 (아트 BLOCKED, 지금은 같은 부위 그림을 빌림), 수치 플레이테스트
-- DONE (claude/project-thread-gzpcmb): 인과율로 어두워지는 연출 K3 (`GloomRule`, 배경·음악·도시/쉼터 한마디). 남은 것: 세기 플레이테스트(사람), 아루·벨 대사(대사 자체가 생긴 뒤)
-- DONE (claude/project-thread-mrde5g, PR #172): 선악도가 바꾸는 NPC 반응 B0 4번 (`ReputationRule`·`Core/ReputationState`) — 선악도 합 호의 ≥80 · 경계 ≤40 · 등을 돌림 ≤0 (가안). 마을 식당·상점·쉼터 상인 사는 값 -10%/+15%/+30%, 등을 돌리면 마을 식당 거절, 마을 NPC·쉼터 상인·도시 탑지기·선생님 한마디. 남은 것: 부탁(요청)은 NPC 서사 뒤, 구간·배율 플레이테스트(사람)
-- DONE (claude/project-thread-iujkri): 장비 둘째 묶음 6종 (C6, 부위마다 8종 — 솜털 망토·바람결 로브·가시나무 지팡이·바닷바람 지팡이·모래 장화·불똥 신발, 가안, 그림은 빌림). 도시 광장 업적 비석. 선택지 업적 3개
-- DONE (claude/project-thread-4fe65u, PR #176): 장비 도감 (C6 수집 쪽, 가안) — 한 번이라도 낀 장비 기억(`GearCodex`, 모드별), 도시 업적 창 셋째 쪽 "장비 도감 N/24", 업적 "옷장 정리"·"장비 도감 완성", 진열에 NEW, 스테이지 2·4 돌파 업적 (업적 27개)
-- DONE (claude/project-thread-4fe65u, PR #176): 아루·벨 한마디 (K3 대사 쪽, 글 가안 `BanterRule`·`Core/Banter`) — 스테이지 첫 방·중간보스/보스/퍼즐/마을/마나 샘/선악도 방 첫 입장·체력 25% 아래·정예/중간보스 처치·클리어·룰렛 뒤·쉼터 도착·판 뒤 도시 광장에 머리 위 말풍선, 인과율 높으면 어두운 대화. 남은 것: 글·빈도 사람 확인, 악신 말풍선(스토리 S3 뒤), 온라인 친구 화면에도 보이게(온라인은 천천히)
-- DONE (claude/project-thread-4fe65u, PR #176): 퍼즐 풀기 업적 — 풀이 지점을 고치지 않고 방 이벤트 기록(EventTally)을 읽어 셈 (`Core/RoomEventAchievements`), 저주 상자·매복 업적도 함께
-- DONE (claude/project-thread-iujkri): 게임 안 업적 (I4·F3 "업적 + 클라우드 저장", 스팀 전 단계) — `AchievementRule` 23개 가안, `Core/Achievements` 세기(개발자 모드 따로, 기능 테스트 제외), 오른쪽 위 알림 `AchievementToast`, 도시 메뉴 "업적" 창. 남은 것: 목록·목표 수 사람 확인, 스팀 SetAchievement·클라우드 저장(스팀 등록 뒤)
-- DONE (claude/project-thread-luiovb, PR #175): 드랍 동작 D4·G2·G3 — 골드 동전 단위 1·5·10(50 뺌, 40개 상한), 적·보물 고블린 골드는 바닥에 떨어졌다 모임(`Systems/Effects/GoldCoinFx`), 영혼석은 적 머리 쪽에서 색 돌(흰1·파5·빨10·금50, `Chunks/SoulStoneRule`·`Core/SoulStoneDrops`)로 보임. 그림은 임시(동전 그림·반짝임 색만) — 정식 그림 아트 BLOCKED
-- DONE (claude/project-thread-luiovb, PR #175): 엔딩 목록 (E7) — 도시 업적 창 "엔딩 목록" 쪽 (←→·Tab), 못 본 결말은 ???
-- DONE (claude/project-thread-gzpcmb): 걸어 다니는 쉼터 장면 (C2, `Core/RestArea`, `Chunks/RestAreaRule`, 광장과 같은 몸통 `Core/HubRoom`). 남은 것: 쉼터 NPC 한 명(B0 NPC 서사 뒤), 정식 그림 (아트 BLOCKED)
 
 ## 최우선: 2026-12-02 사람 결정 — 두 플레이어 조작 (2026-12-05 절 다음, 아래 절들보다 앞선다)
 
