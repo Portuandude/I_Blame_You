@@ -114,6 +114,8 @@ namespace IBlameYou.Core
             BurrowKoboldController.Flushed += OnBurrowFlushed;
             ForestBatController.ShotDownAloft -= OnBatShotDown;
             ForestBatController.ShotDownAloft += OnBatShotDown;
+            AruMelee.ComboStruck -= OnComboStruck;
+            AruMelee.ComboStruck += OnComboStruck;
             IBlameYou.Puzzles.CounterSeal.Solved -= OnCounterSolved;
             IBlameYou.Puzzles.CounterSeal.Solved += OnCounterSolved;
             IBlameYou.Puzzles.LanternPuzzle.SolvedBeforeFade -= OnLanternSolvedBeforeFade;
@@ -146,6 +148,7 @@ namespace IBlameYou.Core
         private static void OnShamanDrumStopped() => Report(AchievementStat.ShamanDrumsStopped, 1);
         private static void OnBurrowFlushed() => Report(AchievementStat.BurrowsFlushed, 1);
         private static void OnBatShotDown() => Report(AchievementStat.BatsShotDownAloft, 1);
+        private static void OnComboStruck(int count) => Report(AchievementStat.ComboStrikes, count);
 
         private static void OnBombBlastKilled(int count) => Report(AchievementStat.BombBlastKills, count);
 
