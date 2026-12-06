@@ -65,7 +65,7 @@ namespace IBlameYou.Tests
             var stages = new List<int>(MonsterCodexRule.Stages());
             CollectionAssert.AreEqual(new[] { 1, 2 }, stages, "도감은 스테이지 순서로 묶인다");
             Assert.AreEqual("초원 1/11", MonsterCodexRule.StageHeader(1, lookup));
-            Assert.AreEqual("숲 1/6", MonsterCodexRule.StageHeader(2, lookup)); // 폭탄 고블린 (2026-12-06)·코볼트 주술사 (2026-12-07)
+            Assert.AreEqual("숲 1/7", MonsterCodexRule.StageHeader(2, lookup)); // 폭탄 고블린 (2026-12-06)·코볼트 주술사·땅굴 코볼트 (2026-12-07)
             Assert.AreEqual($"몬스터 도감 2/{MonsterCodexRule.Total}", MonsterCodexRule.Summary(2));
             Assert.AreEqual("가장 많이 쓰러뜨린 적: 슬라임 (5)", MonsterCodexRule.TopLine(lookup));
             StringAssert.DoesNotContain("가장", MonsterCodexRule.TopLine(k => 0), "아무것도 없으면 안내 문구");
