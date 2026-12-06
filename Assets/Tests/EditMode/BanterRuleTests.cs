@@ -80,6 +80,8 @@ namespace IBlameYou.Tests
             Assert.AreEqual(BanterMoment.BossDoor, BanterRule.ForRoom(RoomKind.Boss));
             Assert.AreEqual(BanterMoment.MidBossDoor, BanterRule.ForRoom(RoomKind.MidBoss));
             Assert.IsNull(BanterRule.ForRoom(RoomKind.Combat));
+            Assert.AreEqual(BanterMoment.ManaSpring, BanterRule.ForRoom(RoomKind.ManaSpring));
+            Assert.AreEqual(BanterMoment.AlignmentRoom, BanterRule.ForRoom(RoomKind.Alignment));
             Assert.AreEqual("아루", BanterRule.Parse("A:좋아").Speaker);
             Assert.AreEqual("벨", BanterRule.Parse("B:응").Speaker);
         }
