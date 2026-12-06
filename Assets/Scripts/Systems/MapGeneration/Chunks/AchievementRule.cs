@@ -22,6 +22,7 @@ namespace IBlameYou.Systems
         SoulStones,     // 쌓은 영혼석 (누적, 쓴 것과 상관없이)
         Choices,        // 끝까지 고른 A·B 선택지 (누적)
         SplitChoices,   // 그중 둘이 다르게 골라 룰렛이 정한 것 (누적)
+        GearFound,      // 장비 도감에 오른 장비 수 (2026-12-06, 지금 24종 기준)
     }
 
     public enum AchievementId
@@ -36,6 +37,7 @@ namespace IBlameYou.Systems
         Scholar, FirstOffering, TowerRestored,
         SoulHoarder,
         FirstChoice, FirstSplit, RouletteRegular,
+        GearCollector, GearCodexDone,
     }
 
     public struct AchievementDefinition
@@ -62,6 +64,7 @@ namespace IBlameYou.Systems
     {
         public const int RelicTotal = 26;   // RelicBook.All.Length (2026-11-24 유물 26종, 테스트가 같은지 본다)
         public const int AcademyTotal = 8;  // SpellBook.Academy.Length (아카데미 8개 마법)
+        public const int GearTotal = 24;    // EquipmentBook.All.Count (부위마다 8종, 테스트가 같은지 본다)
 
         // 화면 순서 = 이 배열 순서. 번호(enum)는 저장 키가 이름이라 순서를 바꿔도 된다.
         public static readonly AchievementDefinition[] All =
@@ -80,6 +83,8 @@ namespace IBlameYou.Systems
             new AchievementDefinition(AchievementId.AllEndings, "모든 갈림길", "서로 다른 엔딩을 모두 본다", AchievementStat.Endings, EndingRule.DistinctEndingCount, "IBY_ENDING_ALL"),
             new AchievementDefinition(AchievementId.RelicCollector, "유물 수집가", "유물 13종을 도감에 올린다", AchievementStat.RelicsFound, 13, "IBY_RELIC_13"),
             new AchievementDefinition(AchievementId.RelicCodex, "유물 도감 완성", $"유물 {RelicTotal}종을 모두 도감에 올린다", AchievementStat.RelicsFound, RelicTotal, "IBY_RELIC_ALL"),
+            new AchievementDefinition(AchievementId.GearCollector, "옷장 정리", "장비 12종을 껴 보아 장비 도감에 올린다", AchievementStat.GearFound, 12, "IBY_GEAR_12"),
+            new AchievementDefinition(AchievementId.GearCodexDone, "장비 도감 완성", $"장비 {GearTotal}종을 모두 껴 본다", AchievementStat.GearFound, GearTotal, "IBY_GEAR_ALL"),
             new AchievementDefinition(AchievementId.RichRun, "부자 마법사", "한 판에 골드 500을 모은다", AchievementStat.RunGold, 500, "IBY_GOLD_500"),
             new AchievementDefinition(AchievementId.Level10, "한창 크는 중", "한 판에 레벨 10에 오른다", AchievementStat.Level, 10, "IBY_LEVEL_10"),
             new AchievementDefinition(AchievementId.Scholar, "아카데미 우등생", $"아카데미 마법 {AcademyTotal}개를 모두 배운다", AchievementStat.SpellsLearned, AcademyTotal, "IBY_ACADEMY_ALL"),
