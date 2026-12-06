@@ -99,6 +99,12 @@ namespace IBlameYou.Tests
             Assert.AreEqual(BanterMoment.StageStart, BanterRule.StartMoment(3), "3~5 테마는 미정이라 숲 이야기는 2에서만");
             Assert.IsFalse(BanterRule.Important(BanterMoment.NewMonster), "새 적 한마디는 간격을 지킨다");
             Assert.Greater(BanterRule.Pick(BanterMoment.NewMonster, 3, 0).Length, 0);
+            Assert.AreEqual(BanterMoment.ForestBossDoor, BanterRule.ForRoom(RoomKind.Boss, 2));
+            Assert.AreEqual(BanterMoment.BossDoor, BanterRule.ForRoom(RoomKind.Boss, 1));
+            Assert.AreEqual(BanterMoment.MidBossDoor, BanterRule.ForRoom(RoomKind.MidBoss, 2));
+            Assert.IsNull(BanterRule.ForRoom(RoomKind.Combat, 2));
+            Assert.IsTrue(BanterRule.Important(BanterMoment.ForestBossDoor), "보스 방 앞은 숲도 중요한 순간");
+            Assert.Greater(BanterRule.Pick(BanterMoment.ForestBossDoor, 5, 100).Length, 0, "어두운 쪽은 보통 보스 방 대화를 같이 쓴다");
         }
     }
 }
