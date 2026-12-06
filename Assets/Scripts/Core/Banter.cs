@@ -32,6 +32,7 @@ namespace IBlameYou.Core
         private float lastLowHealth = -1000f;
         private bool wasLow;
         private int talkCount;
+        private int runSalt;
 
         private BanterMoment? pending;
         private float pendingAt;
@@ -79,7 +80,7 @@ namespace IBlameYou.Core
                 return;
             }
             FindStage();
-            if (streamer == null || player == null)
+            if (streamer == null || player == null || health != null && health.IsDead) // 쓰러지면 말풍선도 닫는다 (리뷰 LOW)
             {
                 StopTalking();
                 return;
@@ -138,6 +139,7 @@ namespace IBlameYou.Core
                 if (found == null || !found.IsRoomMode) return;
                 streamer = found;
                 streamer.RoomEntered += OnRoomEntered;
+                runSalt = Random.Range(0, 100000);
                 for (int i = 0; i < saidThisStage.Length; i++) saidThisStage[i] = false;
                 wasLow = false;
                 midBossCheckAt = -1f;
@@ -202,7 +204,7 @@ namespace IBlameYou.Core
         {
             float now = Time.time;
             if (!BanterRule.ShouldSpeak(moment, now - lastEnd, saidThisStage[(int)moment], now - lastLowHealth, Talking)) return;
-            int seed = unchecked(StageEvents.StageSeed * 31 + (int)moment * 7 + talkCount * 13);
+            int seed = unchecked(runSalt * 31 + GameSession.Stage * 101 + (int)moment * 7 + talkCount * 13); // StageSeed는 마을에서만 채워져 판마다 섞는 값을 따로 둔다 (리뷰 LOW)
             var picked = BanterRule.Pick(moment, seed, GloomState.Causality);
             if (picked.Length == 0) return;
             saidThisStage[(int)moment] = true;
