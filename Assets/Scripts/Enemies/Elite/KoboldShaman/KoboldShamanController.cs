@@ -50,7 +50,7 @@ namespace IBlameYou.Enemies
             if (fireHitPending)
             {
                 fireHitPending = false;
-                if (noticed)
+                if (noticed && nextHealAt - now < KoboldShamanRule.HealInterval - 0.5f) // 막 되돌린 박자를 또 끊었다고 하지 않는다 (불 연타에 글·한마디·업적이 겹치던 것)
                 {
                     nextHealAt = now + KoboldShamanRule.HealInterval;
                     DamageNumbers.ShowText(transform.position + new Vector3(0f, 1.9f, 0f), "북이 멎었다!", new Color(1f, 0.6f, 0.3f), 0.8f);
@@ -77,7 +77,7 @@ namespace IBlameYou.Enemies
             if (Mathf.Abs(dx) > 0.1f) SetFacing(Mathf.Sign(dx)); // 늘 플레이어를 본다 (뒷걸음질도)
             if (IsStunned) { moveDirection = 0f; return; }
 
-            if (KoboldShamanRule.ShouldBlink(distance, now, lastBlink) && TryBlink(target.position.x)) { lastBlink = now; return; }
+            if (KoboldShamanRule.ShouldBlink(distance, now, lastBlink) && TryBlink(target.position.x)) { lastBlink = now; moveDirection = 0f; return; }
 
             if (KoboldShamanRule.CanSummon(minions.Count, summoned, now, nextSummonAt))
             {
@@ -170,15 +170,19 @@ namespace IBlameYou.Enemies
             GameAudio.PlaySfx("Summon", 0.6f, 0.1f);
         }
 
+        private readonly System.Collections.Generic.HashSet<HealthSystem> healed = new System.Collections.Generic.HashSet<HealthSystem>();
+
         // 치유의 북: 반경 안 다친 다른 적을 최대 체력의 HealFraction만큼
         private void HealPulse()
         {
             Vector2 center = BodyBounds.center;
             bool any = false;
+            healed.Clear();
             foreach (var hit in OverlapQuery.Circle(center, KoboldShamanRule.HealRadius, overlaps))
             {
                 var health = hit.GetComponentInParent<HealthSystem>();
                 if (health == null || health == Health || health.IsDead || health.GetComponent<EnemyController>() == null) continue;
+                if (!healed.Add(health)) continue; // 콜라이더가 여럿인 적을 한 박자에 여러 번 치유하지 않게
                 float amount = KoboldShamanRule.HealAmount(health.Max, health.Current);
                 if (amount <= 0.5f) continue;
                 health.Heal(amount);
