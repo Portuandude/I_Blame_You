@@ -413,6 +413,7 @@ namespace IBlameYou.Core
                 case StageEnemy.Warg: return "와르그 (숲 보스 짝)";
                 case StageEnemy.BombGoblin: return "폭탄 고블린 (숲, 물로 끄고 불로 터뜨림)";
                 case StageEnemy.KoboldShaman: return "코볼트 주술사 (숲 정예, 부하·치유·순간이동)";
+                case StageEnemy.BurrowKobold: return "땅굴 코볼트 (숲, 땅속 접근·물로 끌어냄)";
                 default: return kind.ToString();
             }
         }
