@@ -27,8 +27,8 @@ namespace IBlameYou.Core
             if (enemy == null || GameSession.FeatureTest) return; // 기능 테스트는 영혼석이 없다 (RunStats.AddHeartDust)
             if (enemy.GetComponent<BossSummon>() != null) return; // 보스가 되풀이해 소환하는 적은 영혼석 없음
             var rank = RunGold.RankOf(enemy);
-            // 판이 끝난 뒤의 처치는 보스 몫만 (보스는 클리어와 같은 순간 — SkillHUD와 같은 규칙, 이벤트 순서와 상관없게 보스·중간보스는 늘 보인다)
-            if (RunStats.Ended && rank != EnemyRank.Boss && rank != EnemyRank.MidBoss) return;
+            // 판이 끝난 뒤의 처치는 슬라임 킹 몫만 (클리어와 같은 순간 — SkillHUD.OnEnemyKilled와 같은 규칙, 리뷰 MEDIUM)
+            if (RunStats.Ended && !(enemy is SlimeKingController)) return;
             int amount = HeartDustRule.ForKill(rank) * RunGold.Shares(enemy);
             var stones = SoulStoneRule.Split(amount);
             if (stones.Length == 0) return;
