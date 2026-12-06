@@ -61,6 +61,7 @@ namespace IBlameYou.Systems
         private static readonly Color LogColor = new Color(0.5f, 0.33f, 0.18f);
         private static readonly Color LeafColor = new Color(0.4f, 0.62f, 0.3f);
         private bool isLog;
+        private const float LogHalfHeight = 0.25f; // 통나무 몸 높이 0.5의 절반
         private bool rolls;       // 굴러오는 통나무 (스테이지 3부터, RollingLogRule)
         private int rollDirection;
 
@@ -286,6 +287,7 @@ namespace IBlameYou.Systems
             float dx = player != null ? player.position.x - transform.position.x : 0f;
             rollDirection = RollingLogRule.Direction(dx);
             if (shadow != null) shadow.enabled = false;
+            transform.position += Vector3.down * (TipOffset - LogHalfHeight); // 끝(0.45) 기준 착지라 떠 있던 것을 통나무 몸 바닥이 땅에 닿게 (리뷰)
             Enter(Phase.Roll);
             if (CameraNear()) GameAudio.PlaySfx("BoxSlide", 0.6f);
         }
