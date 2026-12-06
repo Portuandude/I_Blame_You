@@ -27,6 +27,8 @@ namespace IBlameYou.Systems
         CursedChests,   // 이긴 저주 상자 (누적)
         Ambushes,       // 돌파한 매복 방 (누적)
         MonstersFound,  // 몬스터 도감에 오른 종류 수 (2026-12-06, MonsterCodexRule.Total 기준)
+        NetEscapes,     // 코볼트 그물에서 빠져나온 횟수 (누적, 2026-12-06)
+        QuickNetEscapes,// 그중 QuickNetSeconds 안에 빠져나온 횟수 (누적)
     }
 
     public enum AchievementId
@@ -45,6 +47,7 @@ namespace IBlameYou.Systems
         FirstChoice, FirstSplit, RouletteRegular,
         GearCollector, GearCodexDone,
         MonsterWatcher, MonsterCodexDone, // 2026-12-06 몬스터 도감
+        NetEscape, NetMaster, QuickNet,   // 2026-12-06 코볼트 그물
     }
 
     public struct AchievementDefinition
@@ -101,6 +104,9 @@ namespace IBlameYou.Systems
             new AchievementDefinition(AchievementId.GearCodexDone, "장비 도감 완성", $"장비 {GearTotal}종을 모두 껴 본다", AchievementStat.GearFound, GearTotal, "IBY_GEAR_ALL"),
             new AchievementDefinition(AchievementId.MonsterWatcher, "몬스터 관찰 일기", "서로 다른 적 8종을 쓰러뜨려 몬스터 도감에 올린다", AchievementStat.MonstersFound, 8, "IBY_MONSTER_8"),
             new AchievementDefinition(AchievementId.MonsterCodexDone, "몬스터 도감 완성", $"몬스터 도감 {MonsterTotal}종을 모두 채운다", AchievementStat.MonstersFound, MonsterTotal, "IBY_MONSTER_ALL"),
+            new AchievementDefinition(AchievementId.NetEscape, "그물 따위", "코볼트 그물에서 처음 빠져나온다", AchievementStat.NetEscapes, 1, "IBY_NET_1"),
+            new AchievementDefinition(AchievementId.NetMaster, "탈출 전문가", "코볼트 그물에서 20번 빠져나온다", AchievementStat.NetEscapes, 20, "IBY_NET_20"),
+            new AchievementDefinition(AchievementId.QuickNet, "번개 발버둥", "코볼트 그물에서 2초 안에 빠져나온다", AchievementStat.QuickNetEscapes, 1, "IBY_NET_QUICK"),
             new AchievementDefinition(AchievementId.RichRun, "부자 마법사", "한 판에 골드 500을 모은다", AchievementStat.RunGold, 500, "IBY_GOLD_500"),
             new AchievementDefinition(AchievementId.Level10, "한창 크는 중", "한 판에 레벨 10에 오른다", AchievementStat.Level, 10, "IBY_LEVEL_10"),
             new AchievementDefinition(AchievementId.Scholar, "아카데미 우등생", $"아카데미 마법 {AcademyTotal}개를 모두 배운다", AchievementStat.SpellsLearned, AcademyTotal, "IBY_ACADEMY_ALL"),
@@ -125,7 +131,12 @@ namespace IBlameYou.Systems
             stat == AchievementStat.Kills || stat == AchievementStat.EliteKills || stat == AchievementStat.MidBossKills
             || stat == AchievementStat.TreasureGoblins || stat == AchievementStat.SoulStones
             || stat == AchievementStat.Choices || stat == AchievementStat.SplitChoices
-            || stat == AchievementStat.PuzzlesSolved || stat == AchievementStat.CursedChests || stat == AchievementStat.Ambushes;
+            || stat == AchievementStat.PuzzlesSolved || stat == AchievementStat.CursedChests || stat == AchievementStat.Ambushes
+            || stat == AchievementStat.NetEscapes || stat == AchievementStat.QuickNetEscapes;
+
+        public const float QuickNetSeconds = 2f; // "번개 발버둥": 그물 5초 중 A가 연타해 이 안에 빠져나옴
+
+        public static bool IsQuickNetEscape(float seconds) => seconds >= 0f && seconds <= QuickNetSeconds;
 
         // 새 값을 받았을 때 남길 값. 누적이면 old + amount (넘침 막음), 최고면 둘 중 큰 쪽. 음수는 무시.
         public static int Next(AchievementStat stat, int old, int value)
