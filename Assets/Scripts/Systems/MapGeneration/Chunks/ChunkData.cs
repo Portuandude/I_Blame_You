@@ -102,7 +102,8 @@ namespace IBlameYou.Systems
         KoboldChief,      // 스테이지 2 보스 코볼트 족장 (와르그 둘과 함께)
         Warg,             // 스테이지 2 보스 방 와르그 (족장의 늑대)
         BombGoblin,       // 숲 폭탄 고블린 (2026-12-06 가안): 가까이 오면 도화선에 불 → 1.2초 뒤 폭발. 물 마법이면 꺼지고, 불 마법이면 바로 터진다 (BombGoblinRule)
-        KoboldShaman      // 숲 정예 코볼트 주술사 (2026-12-07 가안): 멀리서 부하 코볼트를 부르고 다친 적을 치유, 붙으면 순간이동 (KoboldShamanRule)
+        KoboldShaman,     // 숲 정예 코볼트 주술사 (2026-12-07 가안): 멀리서 부하 코볼트를 부르고 다친 적을 치유, 붙으면 순간이동 (KoboldShamanRule)
+        BurrowKobold      // 숲 땅굴 코볼트 (2026-12-07 가안): 땅을 파고 들어가 발밑에서 튀어나온다. 물 마법이면 끌려 나온다 (BurrowKoboldRule)
     }
 
     public struct ChunkFeature

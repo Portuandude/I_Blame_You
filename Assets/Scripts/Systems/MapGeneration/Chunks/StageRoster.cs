@@ -57,7 +57,7 @@ namespace IBlameYou.Systems
                     return difficulty >= BombGoblinMinDifficulty && rest < BombGoblinChance ? StageEnemy.BombGoblin : StageEnemy.Goblin;
                 }
                 case StageEnemy.GoblinSoldier:
-                    return roll < KoboldChance(difficulty) ? StageEnemy.Kobold : StageEnemy.GoblinSoldier;
+                    return BurrowKoboldRule.ForestSoldier(roll, KoboldChance(difficulty), difficulty); // 깊은 곳 일부는 땅굴 코볼트 (2026-12-07 가안)
                 case StageEnemy.GoblinArcher:
                     return difficulty >= KoboldNetterMinDifficulty && roll < NetterChance ? StageEnemy.KoboldNetter : StageEnemy.GoblinArcher;
                 case StageEnemy.MotherSlime:
