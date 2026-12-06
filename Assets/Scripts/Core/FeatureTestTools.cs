@@ -411,6 +411,7 @@ namespace IBlameYou.Core
                 case StageEnemy.KoboldNetter: return "그물 코볼트 (숲, A 묶음)";
                 case StageEnemy.KoboldChief: return "코볼트 족장 (숲 보스)";
                 case StageEnemy.Warg: return "와르그 (숲 보스 짝)";
+                case StageEnemy.BombGoblin: return "폭탄 고블린 (숲, 물로 끄고 불로 터뜨림)";
                 default: return kind.ToString();
             }
         }
