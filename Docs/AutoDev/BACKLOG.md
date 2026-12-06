@@ -67,6 +67,7 @@
 - BLOCKED (사람 확인): 모든 아트(새 마법 → 아루·벨 → 몬스터 순, pixelfx 시안 먼저), 숲 중간보스 후보, 가시 덤불(F3), 인과율 줄이는 방법(K5 — NPC 서사 뒤, [NPCNarrative.md](../NPCNarrative.md) 4장 후보), NPC 15명·핵심 NPC 서사(사람이 [NPCNarrative.md](../NPCNarrative.md) 빈칸을 채움 — 채우기 전에는 NPC 이벤트 글을 지어 넣지 않는다), 스테이지 3~5 테마
 - DONE (claude/project-thread-vbxctx, PR #168): Unity Relay 초대 코드 온라인 — 호스트 "초대 코드로 방 열기"·친구 "코드로 참가", 코드로 다시 붙기, 직접 IP는 그대로. **남은 것 (사람)**: Unity Cloud 프로젝트 연결 + Relay 켜기(`Docs/OnlinePlay.md`), 서로 다른 인터넷 두 대로 플레이테스트(지연·↑KB/s·다시 붙기)
 - DONE (claude/project-thread-mey1ne): 새 추리 퍼즐 "떠도는 정령" 가안 (`Puzzles/WispPuzzle`, 퍼즐 순환 5종, 기능 테스트 구역 9). 남은 것: 사람 플레이 확인 — 정령 맞히기가 너무 어렵거나 쉽지 않은지, 벽화 길 모양이 알아보이는지. 정식 그림(아트 BLOCKED)
+- DONE (claude/project-thread-mey1ne): 숲 새 나는 적 "덤불 박쥐" 가안 — 슬라임 자리 일부(깊이 0.25+), 머리 위 맴돌기 → 예고 → 내리꽂기 → 헐떡임, 도감 19종. 기능 테스트 F7 정예 변이 셋. 남은 것: 사람 확인 — 넣을지·수치, 정식 그림(아트 BLOCKED)
 - DONE (claude/project-thread-mey1ne): 스테이지 3~5 중간보스 박자 가안 (`MidBossTempoRule`, 기사 돌진·방패·젤리 패턴·색 바뀜 간격). 기록 쪽에 주술사 북·땅굴 코볼트·변이 정예 줄. 남은 것: 플레이 확인
 - DONE (claude/project-thread-mey1ne): 스테이지 4·5 보스 방 와르그 셋 가안 (`StageRoster.WargCount`). 남은 것: 플레이 확인 — 마지막 몸 광폭화가 너무 빨라지지 않는지
 - DONE (claude/project-thread-mey1ne): 되밀리는 바람 상자 가안 (스테이지 3부터 7/6/5초 동안 안 밀면 처음 자리 쪽으로 한 칸, `WindBoxDriftRule`). 남은 것: 플레이 확인 — 답답하지 않은지
