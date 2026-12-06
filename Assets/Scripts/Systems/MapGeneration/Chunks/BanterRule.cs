@@ -26,6 +26,8 @@ namespace IBlameYou.Systems
         RouletteBel,  // 룰렛이 벨 쪽을 골랐다 (아루가 투덜)
         TreasureGoblin, // 보물 고블린이 있는 방에 들어감
         TreasureRoom,   // 보물 방에 처음 들어감
+        ForestStart,    // 스테이지 2 숲 첫 방 (2026-12-06, StageStart 대신. 3~5 테마는 미정이라 숲 이야기는 2에서만)
+        NewMonster,     // 처음 보는 적을 쓰러뜨려 몬스터 도감에 올랐다 (2026-12-06, Core/MonsterCodexLog.NewEntry)
     }
 
     public struct BanterLine
@@ -185,6 +187,28 @@ namespace IBlameYou.Systems
             new[] { "A:보물 냄새!", "B:그건 그냥 먼지 냄새야." },
         };
 
+        private static readonly string[][] ForestStartLines =
+        {
+            new[] { "A:우와, 나무다! 풀밭보다 숨을 데가 많겠다.", "B:적한테도 숨을 데가 많다는 뜻이야." },
+            new[] { "B:바닥 덩굴 조심해. 불로 태우면 길이 열려.", "A:태우는 건 자신 있지!" },
+            new[] { "A:여긴 고블린 말고 코볼트도 나온다며?", "B:고블린보다 한 수 위래. 방심 금지." },
+        };
+        private static readonly string[][] ForestStartGloomy =
+        {
+            new[] { "B:숲이 우리를 보는 것 같아.", "A:…기분 탓이겠지." },
+            new[] { "A:여기까지 오는 데 몇 번 쓰러졌더라.", "B:세지 마. 앞만 봐." },
+        };
+        private static readonly string[][] NewMonsterLines =
+        {
+            new[] { "A:방금 그거, 처음 보는 녀석이었지?", "B:응. 도감에 적어 둘게." },
+            new[] { "B:생김새랑 버릇, 기억해 둬.", "A:기억은 네 담당이잖아." },
+            new[] { "A:새 친구 사귀었다!", "B:방금 쓰러뜨린 걸 친구라고 하지 마." },
+        };
+        private static readonly string[][] NewMonsterGloomy =
+        {
+            new[] { "B:또 하나 늘었네. 우리가 쓰러뜨린 것.", "A:…적은 적이야." },
+        };
+
         // 룰렛이 정한 쪽 (choiceResult가 아루가 고른 것과 같으면 아루). 둘이 같은 걸 골라 룰렛이 안 돌았으면 null.
         public static BanterMoment? ForRoulette(bool spun, int choiceA, int result) =>
             !spun ? (BanterMoment?)null : result == choiceA ? BanterMoment.RouletteAru : BanterMoment.RouletteBel;
@@ -213,6 +237,8 @@ namespace IBlameYou.Systems
                 case BanterMoment.RouletteBel: return gloomy ? null : RouletteBelLines;
                 case BanterMoment.TreasureGoblin: return gloomy ? null : TreasureGoblinLines;
                 case BanterMoment.TreasureRoom: return gloomy ? null : TreasureRoomLines;
+                case BanterMoment.ForestStart: return gloomy ? ForestStartGloomy : ForestStartLines;
+                case BanterMoment.NewMonster: return gloomy ? NewMonsterGloomy : NewMonsterLines;
                 default: return null;
             }
         }
@@ -257,6 +283,9 @@ namespace IBlameYou.Systems
             if (Important(moment)) return true;
             return !talking && sinceLast >= MinGap;
         }
+
+        // 스테이지 첫 방 순간: 스테이지 2(숲)는 숲 이야기, 나머지는 보통 시작
+        public static BanterMoment StartMoment(int stage) => stage == StageRoster.ForestStage ? BanterMoment.ForestStart : BanterMoment.StageStart;
 
         // 방 종류 → 처음 들어갔을 때 말할 순간 (없으면 null)
         public static BanterMoment? ForRoom(RoomKind kind)
