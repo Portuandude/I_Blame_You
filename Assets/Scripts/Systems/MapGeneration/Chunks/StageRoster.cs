@@ -6,7 +6,7 @@ namespace IBlameYou.Systems
     // 방 지형·적 자리는 스테이지 1과 같은 생성기로 만들고, 스테이지 2+는 만들어진 적 종류만 이 규칙으로 바꿔 끼운다.
     // 그래서 스테이지 1 결과(같은 시드 = 같은 판)는 전혀 바뀌지 않고, 지형 난수도 건드리지 않는다.
     //  - 스테이지 2 숲: 슬라임 없음. 고블린 + 코볼트, 코볼트가 상위라 깊을수록(난이도↑) 코볼트가 많다.
-    //    그물 코볼트(원거리)는 궁수 자리에서 KoboldNetterMinDifficulty 이상일 때만. 정예 마더 슬라임 → 고블린 대전사.
+    //    그물 코볼트(원거리)는 궁수 자리에서 KoboldNetterMinDifficulty 이상일 때만. 정예 마더 슬라임 → 고블린 대전사 또는 코볼트 주술사(반반, 가안).
     //    보스 슬라임 킹 → 코볼트 족장 + 와르그 둘. 중간보스는 후보 미정이라 스테이지 1 것 그대로 (BLOCKED, 사람 결정).
     public static class StageRoster
     {
@@ -61,7 +61,8 @@ namespace IBlameYou.Systems
                 case StageEnemy.GoblinArcher:
                     return difficulty >= KoboldNetterMinDifficulty && roll < NetterChance ? StageEnemy.KoboldNetter : StageEnemy.GoblinArcher;
                 case StageEnemy.MotherSlime:
-                    return StageEnemy.GoblinWarrior;
+                case StageEnemy.GoblinWarrior:
+                    return KoboldShamanRule.ForestElite(roll); // 고블린 대전사 또는 코볼트 주술사 (2026-12-07 가안, 반반)
                 case StageEnemy.SlimeKing:
                     return StageEnemy.KoboldChief;
                 default:
