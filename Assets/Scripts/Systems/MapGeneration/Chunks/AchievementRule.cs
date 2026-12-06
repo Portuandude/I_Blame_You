@@ -31,6 +31,7 @@ namespace IBlameYou.Systems
         EliteHunter, MidBossDown,
         GoblinCatcher, GoblinRegular,
         Stage1, Stage3, Stage5,
+        Stage2, Stage4, // 2026-12-06 더함 (저장 키가 이름이라 뒤에 붙여도 된다)
         FirstEnding, AllEndings,
         RelicCollector, RelicCodex,
         RichRun, Level10,
@@ -77,7 +78,9 @@ namespace IBlameYou.Systems
             new AchievementDefinition(AchievementId.GoblinCatcher, "도둑 잡기", "보물 고블린을 잡는다", AchievementStat.TreasureGoblins, 1, "IBY_GOBLIN"),
             new AchievementDefinition(AchievementId.GoblinRegular, "고블린 단골손님", "보물 고블린을 10번 잡는다", AchievementStat.TreasureGoblins, 10, "IBY_GOBLIN_10"),
             new AchievementDefinition(AchievementId.Stage1, "첫 스테이지 돌파", "스테이지 1을 돌파한다", AchievementStat.StageCleared, 1, "IBY_STAGE_1"),
+            new AchievementDefinition(AchievementId.Stage2, "숲을 빠져나오다", "스테이지 2(숲)를 돌파한다", AchievementStat.StageCleared, 2, "IBY_STAGE_2"),
             new AchievementDefinition(AchievementId.Stage3, "반환점", "스테이지 3을 돌파한다", AchievementStat.StageCleared, 3, "IBY_STAGE_3"),
+            new AchievementDefinition(AchievementId.Stage4, "거의 다 왔다", "스테이지 4를 돌파한다", AchievementStat.StageCleared, 4, "IBY_STAGE_4"),
             new AchievementDefinition(AchievementId.Stage5, "끝까지 같이", "스테이지 5를 돌파한다", AchievementStat.StageCleared, 5, "IBY_STAGE_5"),
             new AchievementDefinition(AchievementId.FirstEnding, "첫 결말", "엔딩을 처음으로 본다", AchievementStat.Endings, 1, "IBY_ENDING_1"),
             new AchievementDefinition(AchievementId.AllEndings, "모든 갈림길", "서로 다른 엔딩을 모두 본다", AchievementStat.Endings, EndingRule.DistinctEndingCount, "IBY_ENDING_ALL"),
