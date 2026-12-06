@@ -115,6 +115,35 @@ namespace IBlameYou.Systems
             chunk.AddFeature(FeatureKind.WindBox, boxX, ground, WindLedgeWidth, x0);
         }
 
+        // 퍼즐 방 "떠도는 정령" (2026-12-07 가안, WispPuzzleRules): 등불 순서 방과 같은 평지 + 발판 둘(바닥·바닥 + 2·바닥 + 4 서는 칸).
+        // 세 자리에 정령 하나씩 (속성·길 모양 섞음). 길 가운데 높이가 그 자리 선 칸 + 1이라 그 높이에 서서 쏘면 길 위 어딘가에서 맞는다.
+        // 벽화는 등불 벽화 자리(오른쪽)에, 상자는 등불 상자 자리에.
+        private static void BuildWispPuzzle(ChunkData chunk, int[] heights, Random rng)
+        {
+            int ground = chunk.EntryHeight;
+            Flat(heights, ground);
+            ApplyHeights(chunk, heights);
+            AddWispPuzzle(chunk, ground, rng);
+        }
+
+        private static void AddWispPuzzle(ChunkData chunk, int ground, Random rng)
+        {
+            chunk.SetRow(LanternMidPlatformX0, LanternMidPlatformX1, ground + LanternMidRise - 1, StageTile.Platform);
+            chunk.SetRow(LanternHighPlatformX0, LanternHighPlatformX1, ground + LanternHighRise - 1, StageTile.Platform);
+            var elements = Shuffled(rng, WispPuzzleRules.Count);
+            var paths = Shuffled(rng, WispPuzzleRules.Count);
+            int[] xs = { LanternLowX, LanternMidX, LanternHighX };
+            int[] rises = { 0, LanternMidRise, LanternHighRise };
+            for (int i = 0; i < WispPuzzleRules.Count; i++)
+                chunk.Features.Add(new ChunkFeature
+                {
+                    Kind = FeatureKind.Wisp, X = xs[i], Y = ground + rises[i], Width = 1,
+                    ElementIndex = elements[i], Direction = paths[i]
+                });
+            chunk.AddFeature(FeatureKind.WispMural, LanternMuralX, ground);
+            chunk.AddFeature(FeatureKind.PuzzleChest, LanternChestX, ground);
+        }
+
         // 퍼즐 방 "상성 금고" (2026-12-06, Docs/PuzzleRoomDesign.md 2절 5번). 한쪽(시드)에 선반 위 금고: 바닥 위로 뜬 단단한 바닥·뒷벽·지붕 안에
         // 유물 상자 자리가 있고, 앞을 봉인문(CounterGate)이 막는다. 문의 두 문양은 "막는 속성"이고, 여는 것은 그 속성을 이기는 마법이다
         // (물 > 불 > 무 > 바람 > 땅 > 물, CounterPuzzleRules). 반대쪽 벽에는 상성 고리 벽화(CounterMural)가 단서로 걸린다.

@@ -2,7 +2,7 @@ namespace IBlameYou.Systems
 {
     // 기능 테스트 모드 맵 (2026-11-12 플레이테스트 피드백: 7·8·11·19번 "테스트 불가").
     // 적이 없는 짧은 외길: 텅 빈 방 → 통통 버섯·바람 구멍 방(2026-11-14) → 두 속성 봉인문(B 마법 둘) → 이중 스위치 발판
-    // → 등불 순서 방 → 거울 룬 방 → 바람 상자 방(2026-11-22) → 상성 금고 방(2026-12-06) → 버섯 탑 방(오른쪽 벽, 2026-11-14). 방어막 다리 방은 2026-11-16 빠졌다.
+    // → 등불 순서 방 → 거울 룬 방 → 바람 상자 방(2026-11-22) → 상성 금고 방(2026-12-06) → 떠도는 정령 방(2026-12-07) → 버섯 탑 방(오른쪽 벽, 2026-11-14). 방어막 다리 방은 2026-11-16 빠졌다.
     // 몬스터·유물은 이 맵 위에서 FeatureTestTools(키)로 불러 시험한다. 순수 C#이라 EditMode 테스트에서 그대로 검증한다.
     public static class FeatureTestStage
     {
@@ -13,7 +13,7 @@ namespace IBlameYou.Systems
         // 순서 = 청크 번호. FeatureTestTools의 "다음 구역" 키(F10)가 이 순서를 쓴다.
         public static readonly ChunkKind[] Order =
         {
-            ChunkKind.Start, ChunkKind.Rest, ChunkKind.ElementGate, ChunkKind.SwitchBridge, ChunkKind.LanternPuzzle, ChunkKind.MirrorPuzzle, ChunkKind.WindBoxPuzzle, ChunkKind.CounterPuzzle, ChunkKind.Rest
+            ChunkKind.Start, ChunkKind.Rest, ChunkKind.ElementGate, ChunkKind.SwitchBridge, ChunkKind.LanternPuzzle, ChunkKind.MirrorPuzzle, ChunkKind.WindBoxPuzzle, ChunkKind.CounterPuzzle, ChunkKind.WispPuzzle, ChunkKind.Rest
         };
 
         public const int BounceArea = 1; // 통통 버섯 방 (청크 번호)
@@ -21,9 +21,10 @@ namespace IBlameYou.Systems
         public const int MirrorArea = 5;  // 거울 룬 방 (청크 번호)
         public const int WindBoxArea = 6; // 바람 상자 방 (청크 번호, 2026-11-22)
         public const int CounterArea = 7; // 상성 금고 방 (청크 번호, 2026-12-06)
-        public const int TowerArea = 8;  // 버섯 탑 방 (청크 번호)
+        public const int WispArea = 8;   // 떠도는 정령 방 (청크 번호, 2026-12-07)
+        public const int TowerArea = 9;  // 버섯 탑 방 (청크 번호)
 
-        public static readonly string[] Names = { "텅 빈 방", "통통 버섯·바람 방", "두 속성 봉인문", "이중 스위치 발판", "등불 순서 방", "거울 룬 방", "바람 상자 방", "상성 금고 방", "버섯 탑 방" };
+        public static readonly string[] Names = { "텅 빈 방", "통통 버섯·바람 방", "두 속성 봉인문", "이중 스위치 발판", "등불 순서 방", "거울 룬 방", "바람 상자 방", "상성 금고 방", "떠도는 정령 방", "버섯 탑 방" };
 
         public static StageData Build()
         {

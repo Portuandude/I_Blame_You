@@ -533,9 +533,9 @@ namespace IBlameYou.Systems
         public static readonly MidBossKind[] MidBossPool = { MidBossKind.SlimeKnights, MidBossKind.PrismJelly };
         public static MidBossKind MidBossFor(int seed) => MidBossPool[(int)(unchecked((uint)seed * 2654435761u) % (uint)MidBossPool.Length)];
 
-        // 둘째 퍼즐 방 종류: 시드를 4로 나눈 나머지로 등불 순서 · 거울 룬 · 바람 상자 · 상성 금고 (배치 난수열을 쓰지 않아 다른 방은 그대로).
-        // 바람 상자는 2026-11-22, 상성 금고는 2026-12-06에 더했다 (더할 때마다 시드마다 고르는 퍼즐은 바뀐다).
-        public static readonly ChunkKind[] SecondPuzzles = { ChunkKind.LanternPuzzle, ChunkKind.MirrorPuzzle, ChunkKind.WindBoxPuzzle, ChunkKind.CounterPuzzle };
+        // 둘째 퍼즐 방 종류: 시드를 5로 나눈 나머지로 등불 순서 · 거울 룬 · 바람 상자 · 상성 금고 · 떠도는 정령 (배치 난수열을 쓰지 않아 다른 방은 그대로).
+        // 바람 상자는 2026-11-22, 상성 금고는 2026-12-06, 떠도는 정령은 2026-12-07에 더했다 (더할 때마다 시드마다 고르는 퍼즐은 바뀐다).
+        public static readonly ChunkKind[] SecondPuzzles = { ChunkKind.LanternPuzzle, ChunkKind.MirrorPuzzle, ChunkKind.WindBoxPuzzle, ChunkKind.CounterPuzzle, ChunkKind.WispPuzzle };
         public static ChunkKind DeductionPuzzle(int seed) => SecondPuzzles[DeductionIndex(seed)];
         private static int DeductionIndex(int seed) => ((seed % SecondPuzzles.Length) + SecondPuzzles.Length) % SecondPuzzles.Length;
 
@@ -647,7 +647,8 @@ namespace IBlameYou.Systems
                 case ChunkKind.LanternPuzzle:
                 case ChunkKind.MirrorPuzzle:
                 case ChunkKind.WindBoxPuzzle:
-                case ChunkKind.CounterPuzzle: return RoomKind.Puzzle;
+                case ChunkKind.CounterPuzzle:
+                case ChunkKind.WispPuzzle: return RoomKind.Puzzle;
                 default: return RoomKind.Travel;
             }
         }

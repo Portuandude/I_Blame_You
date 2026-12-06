@@ -35,7 +35,8 @@ namespace IBlameYou.Systems
         LanternPuzzle, // 퍼즐 방 "등불 순서" (2026-11-14, Docs/PuzzleRoomDesign.md): 높이가 다른 등불 셋 + 켜는 순서 벽화 + 풀면 유물 상자. 몹 없음
         MirrorPuzzle,  // 퍼즐 방 "거울 룬" (2026-11-14): 바닥 등불 셋 + 위에 걸린 거울이 켜는 순서를 좌우 뒤집힌 자리로 깜빡여 보인다. 몹 없음
         WindBoxPuzzle, // 퍼즐 방 "바람 상자" (2026-11-22): 바람 마법으로 칸 단위로 미는 돌 상자를 높은 선반 앞까지 밀어 발판으로 쓴다. 몹 없음
-        CounterPuzzle  // 퍼즐 방 "상성 금고" (2026-12-06): 선반 위 금고 봉인문 문양을 "이기는" 속성 마법으로 연다. 벽의 상성 고리가 단서. 몹 없음
+        CounterPuzzle, // 퍼즐 방 "상성 금고" (2026-12-06): 선반 위 금고 봉인문 문양을 "이기는" 속성 마법으로 연다. 벽의 상성 고리가 단서. 몹 없음
+        WispPuzzle     // 퍼즐 방 "떠도는 정령" (2026-12-07 가안): 색 없는 정령 셋이 서로 다른 길로 떠다닌다. 벽화의 길 모양 색으로 속성을 맞혀 켠다. 몹 없음
         // 퍼즐 방 "방어막 다리"(ShieldBridge)는 방어막 마법과 함께 빠졌다 (2026-11-16 사람 결정)
     }
 
@@ -77,7 +78,9 @@ namespace IBlameYou.Systems
         VineWall,       // 세로 덩굴 벽: X 열을 바닥(Y)부터 막는 불 전용 봉인문 (ElementGate와 같은 열 규칙). 보물 앞에만
         CounterGate,    // 상성 금고 봉인문 (2026-12-06): X 열, Y = 문이 선 칸(선반 위), 위 지붕까지 막는다. ElementIndex → SecondElementIndex = 문에 보이는 속성
                         // (Element 순서: 0 불, 1 물, 2 바람, 3 땅, 4 무). 여는 속성은 그 속성을 이기는 것 (CounterPuzzleRules.Counter). 검증에서는 무시
-        CounterMural    // 상성 고리 벽화: (X, Y)는 벽화 가운데 아래 서는 칸 (벽 장식, 몸 없음)
+        CounterMural,   // 상성 고리 벽화: (X, Y)는 벽화 가운데 아래 서는 칸 (벽 장식, 몸 없음)
+        Wisp,           // 떠도는 정령 (2026-12-07): (X, Y)는 정령 길 가운데 아래 서는 칸. ElementIndex = 속성, Direction = 길 모양(WispPath). 몸 없음 (검증에서는 무시)
+        WispMural       // 떠도는 정령 벽화: (X, Y)는 벽화 가운데 아래 서는 칸 (벽 장식, 몸 없음)
     }
 
     public enum StageEnemy
