@@ -16,7 +16,7 @@ namespace IBlameYou.Core
         private static readonly StageEnemy[] Monsters = (StageEnemy[])Enum.GetValues(typeof(StageEnemy));
 
         // F7 목록에서 몬스터 뒤에 오는 방 이벤트 시험 (2026-11-14): 시험 맵은 방 격자가 아니라서 매복·저주받은 상자·궁수 탑이 저절로 나오지 않는다.
-        private enum TestEvent { Ambush, CursedChest, ArcherTower }
+        private enum TestEvent { Ambush, CursedChest, ArcherTower, SwiftElite, ToughElite, FrenziedElite } // 정예 변이 셋 (2026-12-07: 시험 맵은 스테이지 1이라 저절로 붙지 않는다)
         private static readonly TestEvent[] Events = (TestEvent[])Enum.GetValues(typeof(TestEvent));
         private static int PickCount => Monsters.Length + Events.Length;
         private ArenaZone ambushZone;
@@ -169,12 +169,29 @@ namespace IBlameYou.Core
                 case TestEvent.Ambush: StartAmbush(); break;
                 case TestEvent.CursedChest: PlaceCursedChest(); break;
                 case TestEvent.ArcherTower: StartArcherTower(); break;
+                case TestEvent.SwiftElite: SpawnAffixElite(EliteAffix.Swift); break;
+                case TestEvent.ToughElite: SpawnAffixElite(EliteAffix.Tough); break;
+                case TestEvent.FrenziedElite: SpawnAffixElite(EliteAffix.Frenzied); break;
             }
+        }
+
+        // 정예 변이 시험: 앞에 고블린 대전사를 부르고 변이를 붙인다 (스테이지 배율은 없음)
+        private void SpawnAffixElite(EliteAffix affix)
+        {
+            var movement = player.GetComponent<PlayerMovement>();
+            float facing = movement != null ? movement.Facing : 1f;
+            var health = spawner(StageEnemy.GoblinWarrior, player.transform.position + new Vector3(facing * 4f, 1f, 0f), enemyRoot);
+            var enemy = health != null ? health.GetComponent<IBlameYou.Enemies.EnemyController>() : null;
+            IBlameYou.Enemies.EliteAffixMark.Attach(enemy, affix);
+            StageEvents.PostNotice(enemy != null ? $"소환: {EliteAffixRule.Prefix(affix)} 고블린 대전사" : "소환 실패");
         }
 
         private static string EventName(TestEvent kind) =>
             kind == TestEvent.Ambush ? "이벤트: 매복 (지금 구역)"
-            : kind == TestEvent.CursedChest ? "이벤트: 저주받은 상자 (앞에)" : "이벤트: 궁수 탑 (버섯 탑 방)";
+            : kind == TestEvent.CursedChest ? "이벤트: 저주받은 상자 (앞에)"
+            : kind == TestEvent.ArcherTower ? "이벤트: 궁수 탑 (버섯 탑 방)"
+            : kind == TestEvent.SwiftElite ? "정예 변이: 날쌘 대전사"
+            : kind == TestEvent.ToughElite ? "정예 변이: 단단한 대전사" : "정예 변이: 성난 대전사";
 
         private string PickName() =>
             monsterIndex < Monsters.Length ? MonsterName(Monsters[monsterIndex]) : EventName(Events[monsterIndex - Monsters.Length]);
