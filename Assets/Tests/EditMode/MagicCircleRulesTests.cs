@@ -37,8 +37,8 @@ namespace IBlameYou.Tests.EditMode
                 Assert.Greater(MagicCircleRules.TimeLimitOf(tier), MagicCircleRules.TimeLimitOf(tier - 1));
             }
             Assert.AreEqual(MagicCircleRules.ToleranceOf(2) * 1.2f, MagicCircleRules.ToleranceOf(2, 0.2f), 1e-5, "마법진 여유는 허용 폭 배율");
-            Assert.AreEqual("견습", MagicCircleRules.TierName(0));
-            Assert.AreEqual("대마법", MagicCircleRules.TierName(7));
+            Assert.AreEqual("쉬움", MagicCircleRules.TierName(0));
+            Assert.AreEqual("고급", MagicCircleRules.TierName(7));
         }
 
         // 단계마다 한 획이고, 위 단계일수록 길다. 2단계는 바깥 원에서, 3단계는 바깥 원 위 도형 꼭짓점에서 시작해 안쪽 원을 지난다.

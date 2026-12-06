@@ -11,6 +11,7 @@ namespace IBlameYou.Player
     // 마우스를 떼는 순간(또는 제한 시간이 다 되면) 일치율로 판정한다: 50% 이하면 마나만 날아가고, 그 위는 피해 × 일치율 ÷ 75% (MagicCircleRules).
     // 그리는 동안 게임은 그대로 흐르고 P1 키보드도 막히지 않는다 (마우스만 쓰므로). 우클릭·Esc는 마나 소모 없이 취소.
     // 개발자 모드에서는 상단 1~5·6~9·0으로 마법진 없이 바로 발동한다 (피해 ×1).
+    // 2026-12-02 사람 결정: 고르면 먼저 W/A/S/D 패턴(4·4·8·12개), 중급 마법부터 이어서 마법진 (기본 마법은 패턴만, SpellPatternRules).
     // 마법진 그림은 UI(SkillHUD.MagicCircle)가 그리고, 판 자리(BoardCenter/BoardRadius)는 여기서 정한다.
     [RequireComponent(typeof(PlayerControlState))]
     [RequireComponent(typeof(ManaSystem))]
@@ -78,6 +79,7 @@ namespace IBlameYou.Player
             if (focused || IBlameYou.Net.P2Input.Remote) return;
             RoleInput.CloseSpellDial();
             if (CircleOpen && !openedRemote) CancelCircle();
+            if (PatternOpen && !openedRemote) CancelPattern();
         }
 
         private void Update()
@@ -86,7 +88,14 @@ namespace IBlameYou.Player
             {
                 RoleInput.CloseSpellDial();
                 if (CircleOpen) CloseCircle();
+                if (PatternOpen) ClosePattern();
                 lockedAim = null; // 커서 자리 마법 조준이 다음 즉시 시전(개발자 모드)에 남지 않게
+                return;
+            }
+
+            if (PatternOpen)
+            {
+                UpdatePattern();
                 return;
             }
 
@@ -95,6 +104,8 @@ namespace IBlameYou.Player
                 UpdateCircle();
                 return;
             }
+
+            UpdateMeditation(); // 마법을 쓰지 않는 동안 벨 W→D→S→A 명상 (2026-12-02)
 
             if (WindingUp)
             {
@@ -123,7 +134,119 @@ namespace IBlameYou.Player
                 return;
             }
 
-            OpenCircle(spell);
+            OpenPattern(spell);
+        }
+
+        // ---- 명상 (2026-12-02 사람 결정, MeditationRules) ----
+        // 마법 패턴·마법진이 닫혀 있을 때 벨이 고정 패턴 W → D → S → A를 치면 한 바퀴마다 공용 마나 +1. 이동 구간에 벨이 할 일.
+        public readonly MeditationState Meditation = new MeditationState();
+
+        private void UpdateMeditation()
+        {
+            if (control.Locked || Time.timeScale <= 0f) return; // 일시정지·창이 떠 있는 동안 친 키로 마나가 차지 않게
+            if (!RoleInput.PatternKeyDown(out var key)) return;
+            if (!Meditation.Press(key, Time.unscaledTime)) return;
+            mana.Restore(MeditationRules.ManaPerCycle);
+            InputActivityTracker.AddMeditationCycle();
+            GameAudio.PlaySfx("Pickup", 0.35f);
+        }
+
+        // ---- W/A/S/D 패턴 (2026-12-02 사람 결정, SpellPatternRules) ----
+        // 마법을 고르면 벨 왼손으로 무작위 W/A/S/D 패턴을 친다 (기본·중급 4개, 대마법 8개, 극대마법 12개).
+        // 틀린 키는 그 칸에 머물고 위력 -10%씩, 허용 수를 넘으면 실패(마나 날림). 시간이 다 되면 마나 그대로 닫힘.
+        // 패턴을 끝내면 기본 마법은 바로 나가고, 중급부터는 이어서 마법진(쉬움·중급·고급)을 그린다. 최종 위력 = 패턴 배율 × 마법진 배율.
+        public bool PatternOpen { get; private set; }
+        public readonly PatternState Pattern = new PatternState();
+        public float PatternOpenedAt { get; private set; }
+        private float patternPower = 1f;
+        private static readonly System.Random patternRng = new System.Random();
+
+        private void OpenPattern(SpellDefinition spell)
+        {
+            float cost = CostOf(spell);
+            if (!mana.CanAfford(cost * mana.TotalCostMultiplier))
+            {
+                SkillMessages.Post(ManaUser.PlayerB, $"마나 부족: {spell.Name} (필요 {cost * mana.TotalCostMultiplier:0})", true);
+                return;
+            }
+            PendingSpell = spell;
+            openedRemote = IBlameYou.Net.P2Input.Remote;
+            Pattern.Begin(SpellPatternRules.Generate(SpellPatternRules.LengthOf(SpellBook.Rank(spell)), patternRng));
+            PatternOpenedAt = Time.unscaledTime;
+            patternPower = 1f;
+            lockedAim = null;
+            PatternOpen = true;
+            control.ChantActive = true;
+        }
+
+        private void UpdatePattern()
+        {
+            var spell = PendingSpell;
+            if (control.Locked) { CancelPattern("조작이 잠겨 마법 취소"); return; }
+            if (openedRemote != IBlameYou.Net.P2Input.Remote) { CancelPattern(openedRemote ? "친구 연결이 끊겨 마법 취소" : "친구가 연결되어 마법 취소"); return; }
+            if (RoleInput.PatternCancelDown())
+            {
+                RoleInput.MarkCircleCancel(); // 같은 프레임의 Esc가 일시정지 창까지 열지 않게
+                CancelPattern("마법 취소");
+                return;
+            }
+
+            Pattern.Tick(Time.deltaTime);
+            if (Time.timeScale > 0f && RoleInput.PatternKeyDown(out var key)) // 일시정지·창 동안 친 키는 패턴에 넣지 않는다
+            {
+                bool hit = Pattern.Press(key, Time.unscaledTime);
+                GameAudio.PlaySfx(hit ? "UiClick" : "Fizzle", hit ? 0.5f : 0.6f);
+            }
+
+            if (Pattern.Failed)
+            {
+                ClosePattern();
+                float cost = CostOf(spell);
+                if (mana.TryConsume(cost, ManaUser.PlayerB))
+                {
+                    if (!mana.LastPaidByCover) mana.MarkWasted(ManaUser.PlayerB, cost);
+                    SkillMessages.Post(ManaUser.PlayerB, $"패턴 실패 ({Pattern.Mistakes}번 틀림) — 마나 {cost * mana.TotalCostMultiplier:0} 날림", true);
+                }
+                echoElement = -1;
+                return;
+            }
+            if (Pattern.TimedOut)
+            {
+                ClosePattern();
+                SkillMessages.Post(ManaUser.PlayerB, $"{spell.Name}: 패턴 시간 초과 (마나는 그대로)", true);
+                return;
+            }
+            if (!Pattern.Done) return;
+
+            ClosePattern();
+            patternPower = SpellPatternRules.PowerOf(Pattern.Mistakes);
+            if (SpellPatternRules.UsesCircle(SpellBook.Rank(spell)))
+            {
+                OpenCircle(spell);
+                return;
+            }
+            float c = CostOf(spell);
+            if (!mana.TryConsume(c, ManaUser.PlayerB))
+            {
+                SkillMessages.Post(ManaUser.PlayerB, $"마나 부족: {spell.Name} (필요 {c * mana.TotalCostMultiplier:0})", true);
+                return;
+            }
+            AfterCast(spell);
+            int percent = Mathf.RoundToInt(patternPower * 100f);
+            Cast(spell, patternPower, Pattern.Mistakes > 0 ? percent : -1);
+        }
+
+        public void CancelPattern(string reason = "마법 취소")
+        {
+            if (!PatternOpen) return;
+            ClosePattern();
+            SkillMessages.Post(ManaUser.PlayerB, reason);
+        }
+
+        private void ClosePattern()
+        {
+            PatternOpen = false;
+            control.ChantActive = false;
         }
 
         // ---- 마법진 ----
@@ -268,7 +391,7 @@ namespace IBlameYou.Player
             }
 
             AfterCast(spell);
-            Cast(spell, result.Power, result.Percent);
+            Cast(spell, result.Power * patternPower, result.Percent); // 패턴에서 틀린 만큼 곱한다
         }
 
         public void CancelCircle(string reason = "마법진 취소")
@@ -351,7 +474,7 @@ namespace IBlameYou.Player
         public bool FireBasicBolt()
         {
             var bolt = SpellBook.BasicBolt;
-            if (health.IsDead || WindingUp || CircleOpen) return false;
+            if (health.IsDead || WindingUp || CircleOpen || PatternOpen) return false;
             float cost = Mathf.Max(0f, bolt.ManaCost - BoltCostReduction);
             if (!mana.TryConsume(cost, ManaUser.PlayerB))
             {

@@ -110,9 +110,10 @@ namespace IBlameYou.UI
             string explore = ExploreText(true);           // 방 N/M 탐험 · 동전 무더기 a/b · 마을 (SkillHUD.Pause.cs)
             string events = WithHeartDust(RoomEventText()); // 매복 돌파 a/b · 저주 상자 해제 c/d · 보물 고블린 e/f · 퍼즐 g/h (만난 것만) · 영혼석 +N
             bool favorite = !string.IsNullOrEmpty(FavoriteLine());
+            string control = IBlameYou.Player.InputActivityTracker.ResultLine(); // 조작 비율 아루 N% · 벨 M% (2026-12-02 목표 90~99%)
             const float top = 60f, line = 26f, summary = 28f, small22 = 22f, relics = 30f;
             float height = top + line * 2f + (compare ? 24f : 0f) + (hasEnding ? small22 : 0f) + summary + (explore.Length > 0 ? small22 : 0f) + (events.Length > 0 ? small22 : 0f)
-                           + (favorite ? small22 : 0f) + relics + EndButtonHeight + 16f;
+                           + (favorite ? small22 : 0f) + (control.Length > 0 ? small22 : 0f) + relics + EndButtonHeight + 16f;
             float y0 = Mathf.Max(8f, Mathf.Min(Screen.height * 0.35f, Screen.height - height - 12f));
             var rect = new Rect((Screen.width - width) / 2f, y0, width, height);
 
@@ -193,6 +194,14 @@ namespace IBlameYou.UI
             {
                 lift = BeginRow(row, out previous);
                 DrawFavoriteLine(rect.x, y + lift, rect.width); // B 최애 마법 · 새 유물
+                GUI.color = previous;
+                y += small22; row++;
+            }
+
+            if (control.Length > 0)
+            {
+                lift = BeginRow(row, out previous);
+                GUI.Label(new Rect(rect.x, y + lift, rect.width, small22), control, smallLineCenterCream);
                 GUI.color = previous;
                 y += small22; row++;
             }

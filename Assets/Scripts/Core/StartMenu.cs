@@ -688,7 +688,7 @@ namespace IBlameYou.Core
 
         // P1 줄은 지금 조작 키로 (KeyBindings, 기본값이면 예전 문구와 같은 키 이름)
         private static string P1KeysLine =>
-            $"이동 {IBlameYou.Player.KeyBindings.MoveKeys} · 점프 {IBlameYou.Player.KeyBindings.Name(IBlameYou.Player.P1Action.Jump)} · 달리기 {IBlameYou.Player.KeyBindings.Name(IBlameYou.Player.P1Action.Run)} · 대쉬 {IBlameYou.Player.KeyBindings.Name(IBlameYou.Player.P1Action.Dash)} · 순간이동 {IBlameYou.Player.KeyBindings.TeleportKeys}";
+            $"이동 {IBlameYou.Player.KeyBindings.MoveKeys} · 점프 {IBlameYou.Player.KeyBindings.Name(IBlameYou.Player.P1Action.Jump)} · 달리기 {IBlameYou.Player.KeyBindings.Name(IBlameYou.Player.P1Action.Run)} · 대쉬 {IBlameYou.Player.KeyBindings.Name(IBlameYou.Player.P1Action.Dash)} · 순간이동 {IBlameYou.Player.KeyBindings.TeleportKeys} · 근접 베기 {IBlameYou.Player.KeyBindings.Name(IBlameYou.Player.P1Action.Melee)} (온라인은 호스트 마우스: 좌클릭 베기 · 우클릭 마우스 쪽 대쉬)";
 
         private static string DevModeHelp =>
             "A  " + P1KeysLine + "\n" +
@@ -699,7 +699,7 @@ namespace IBlameYou.Core
         private static string NormalModeHelp =>
             "P1(A)  키보드: " + P1KeysLine + "\n" +
             "P2(B)  마우스: 평타 좌클릭\n" +
-            "P2(B)  공격 스킬 우클릭 꾹 → 다이얼에서 고르고 떼기(또는 휠+우클릭, 상단 1~4) → 화면의 마법진을 하얀 점부터 좌클릭 꾹 한 번에 따라 그리기 (떼면 판정, 50% 이하면 마나만 소모, 우클릭 취소)\n" +
-            "P2가 마법진을 그리는 동안에도 게임은 그대로 흐르고 P1은 계속 움직일 수 있다.";
+            "P2(B)  공격 스킬 우클릭 꾹 → 다이얼에서 고르고 떼기(또는 휠+우클릭, 상단 1~4) → 머리 위 W/A/S/D 패턴 치기 (온라인은 W/A/S/D, 한 키보드면 방향키. 기본·중급 4개, 대마법 8개, 극대마법 12개) → 중급부터 이어서 마법진 한붓그리기 (우클릭·Esc 취소)\n" +
+            "P2가 마법을 쓰는 동안에도 게임은 그대로 흐르고 P1은 계속 움직일 수 있다.";
     }
 }

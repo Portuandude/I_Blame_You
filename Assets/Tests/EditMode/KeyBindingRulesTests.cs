@@ -22,6 +22,7 @@ namespace IBlameYou.Tests
             Assert.AreEqual(KeyBindingRules.LeftControl, Key(b, P1Action.Dash));
             Assert.AreEqual(KeyBindingRules.Return, Key(b, P1Action.Teleport));
             Assert.AreEqual(KeyBindingRules.KeypadEnter, Key(b, P1Action.Teleport, 1));
+            Assert.AreEqual(KeyBindingRules.F, Key(b, P1Action.Melee));
             Assert.IsFalse(KeyBindingRules.HasDuplicates(b));
             for (int i = 0; i < KeyBindingRules.ActionCount; i++)
                 for (int s = 0; s < KeyBindingRules.Slots; s++)
@@ -207,6 +208,19 @@ namespace IBlameYou.Tests
         {
             for (int i = 0; i < KeyBindingRules.ActionCount; i++)
                 Assert.AreNotEqual(((P1Action)i).ToString(), KeyBindingRules.ActionName((P1Action)i));
+        }
+
+        [Test]
+        public void Parse_OldSaveWithoutMelee_KeepsKeysAndAddsMelee() // 2026-12-02 근접 베기 추가 전 저장 (동작 8개)
+        {
+            var old = KeyBindingRules.Defaults();
+            old[(int)P1Action.Jump, 0] = KeyBindingRules.Z;
+            string text = KeyBindingRules.Serialize(old);
+            text = text.Substring(0, text.LastIndexOf(';')); // 마지막(근접 베기) 칸을 떼어 옛 형식으로
+            var b = KeyBindingRules.Parse(text, out bool repaired);
+            Assert.IsFalse(repaired);
+            Assert.AreEqual(KeyBindingRules.Z, Key(b, P1Action.Jump));
+            Assert.AreEqual(KeyBindingRules.F, Key(b, P1Action.Melee));
         }
     }
 }

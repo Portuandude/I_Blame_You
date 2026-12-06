@@ -22,6 +22,16 @@
 - DONE (claude/project-thread-luiovb, PR #175): 엔딩 목록 (E7) — 도시 업적 창 "엔딩 목록" 쪽 (←→·Tab), 못 본 결말은 ???
 - DONE (claude/project-thread-gzpcmb): 걸어 다니는 쉼터 장면 (C2, `Core/RestArea`, `Chunks/RestAreaRule`, 광장과 같은 몸통 `Core/HubRoom`). 남은 것: 쉼터 NPC 한 명(B0 NPC 서사 뒤), 정식 그림 (아트 BLOCKED)
 
+## 최우선: 2026-12-02 사람 결정 — 두 플레이어 조작 (2026-12-05 절 다음, 아래 절들보다 앞선다)
+
+> "게임 스타일은 던그리드와 스컬 위주로. 두 플레이어가 양손을 사용, 플레이 중 90%~99% 조작 중."
+> "아루는 이동 + 근접 베기 + 마우스 대시. 벨은 wasd 랜덤 조작으로 기본 마법은 패턴 4개, 중급 4개 + 한붓 쉬움, 대마법 8개 + 한붓 중급, (극대마법) 12개 + 한붓 고급." "선악도 시스템은 아직 반영하지 말 것."
+
+설계·수치: [TwoPlayerControls.md](../TwoPlayerControls.md).
+- DONE (claude/project-thread-k2n7wu, PR #163): 벨 패턴+한붓 단계(`SpellPatternRules`), 아루 근접 베기(`AruMelee`)·온라인 마우스 대쉬, 조작 비율 측정(결과 창), 시뮬레이션(`ControlLoadSim`), 개발자 모드 라1 반복 수정. 벨 명상(마법을 쓰지 않을 때 W→D→S→A 한 바퀴마다 마나 +1, `MeditationRules`). 이단 점프는 넣지 않는다 (사람 결정)
+- TODO (사람 확인 — 친구와 온라인 플레이테스트): 패턴 길이·제한 시간·틀림 허용, 근접 베기 수치(×0.8·0.38초·마나 +3), 마우스 대쉬 30도가 방·퍼즐을 깨지 않는지, 결과 창 조작 비율이 목표(90~99%) 안인지
+- BLOCKED (사람 결정): 극대마법(12개 + 고급) 단계에 넣을 마법·이름. 선악도 관련 일은 하지 않는다.
+
 ## 최우선: 2026-11-24 사람 결정 (새 기획 — 이 절이 아래 모든 절보다 앞선다)
 
 > 결정 원본: [DesignDecisionsTodo.md](../DesignDecisionsTodo.md) (✅ 정함), [OpenDecisions.md](../OpenDecisions.md) (→ ✅), 유물 [RelicList.md](../RelicList.md). 아래 옛 절과 다르면 **이 절과 그 문서들이 이긴다.** 옛 절의 "사람 확인 필요" 항목은 그대로 두고 건너뛴다.

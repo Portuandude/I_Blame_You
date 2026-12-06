@@ -20,7 +20,7 @@ namespace IBlameYou.UI
         {
             if (Event.current.type != EventType.Repaint) return; // 글자만 그리므로 Layout·입력 이벤트에서는 할 일이 없다
             if (GameSession.DevMode || caster == null || control == null) return;
-            if (caster.CircleOpen || control.Locked || health.IsDead || deathHandled || stageCleared) return;
+            if (caster.CircleOpen || caster.PatternOpen || control.Locked || health.IsDead || deathHandled || stageCleared) return;
             if (paused || traitWindowOpen || relicWindowOpen || equipCardOpen || villageOpen || choiceOpen) return; // 창 위에는 안 띄운다
             if (RoleInput.Focus == ControlFocus.A) return; // 기능 테스트 A만 조작 중이면 B 표시는 뺀다
             if (RoleInput.Dial.IsOpen) return; // 다이얼이 열리면 다이얼이 대신 보여 준다 (SkillHUD.SpellDial.cs)
@@ -35,7 +35,9 @@ namespace IBlameYou.UI
             if (spell != mouseSpellShown) // 고른 스킬이 바뀔 때만 글자·크기를 다시 만든다 (늘 보이는 표시라 매 프레임 할당하던 것)
             {
                 mouseSpellShown = spell;
-                mouseSpellContent = new GUIContent($"우클릭 {spell.Name}");
+                int rank = SpellBook.Rank(spell);
+                string circle = SpellPatternRules.UsesCircle(rank) ? " + 마법진" : "";
+                mouseSpellContent = new GUIContent($"우클릭 {spell.Name} · 패턴 {SpellPatternRules.LengthOf(rank)}{circle}"); // 2026-12-02 단계 표시
                 mouseSpellSize = mouseSpellStyle.CalcSize(mouseSpellContent);
             }
             var content = mouseSpellContent;
