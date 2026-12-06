@@ -21,6 +21,7 @@ namespace IBlameYou.Tests
                         {
                             case StageEnemy.MotherSlime:
                             case StageEnemy.GoblinWarrior:
+                            case StageEnemy.KoboldShaman:
                             case StageEnemy.Warg: e++; break;
                             case StageEnemy.SlimeKing:
                             case StageEnemy.KoboldChief:
