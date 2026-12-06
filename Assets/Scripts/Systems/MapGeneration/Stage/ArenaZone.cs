@@ -383,6 +383,12 @@ namespace IBlameYou.Systems
         private IEnumerator WatchLanding(HealthSystem enemy, SpriteRenderer mark, float groundY)
         {
             float until = Time.time + 2f;
+            var flyer = enemy != null ? enemy.GetComponent<Rigidbody2D>() : null;
+            if (flyer != null && flyer.gravityScale == 0f) // 나는 적(덤불 박쥐)은 떨어지지 않고 날아오른다: 타원만 바로 지움 (2026-12-07)
+            {
+                if (mark != null) Destroy(mark.gameObject);
+                yield break;
+            }
             while (enemy != null && !enemy.IsDead && Time.time < until && enemy.transform.position.y > groundY + 0.15f)
                 yield return null;
             if (mark != null) Destroy(mark.gameObject);
