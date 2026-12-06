@@ -8,7 +8,7 @@ namespace IBlameYou.Core
     // 아루·벨 한마디 말풍선 (규칙·글은 Chunks/BanterRule, 2026-12-06 자동 개발 가안).
     // 판 안 몇몇 순간(스테이지 첫 방·보스/중간보스/퍼즐/마을 방에 처음 들어감·체력 낮음·정예/중간보스 처치·스테이지 클리어)에
     // 플레이어 머리 위에 둘이 한 줄씩 주고받는다. 인과율이 오르면 어두운 대화 (K3). 플레이를 막지 않는다 (입력·시간을 멈추지 않음).
-    // 씬에 하나 스스로 생긴다. 방 격자 스테이지(ChunkStreamer)가 있을 때만 말한다 — 도시 광장·쉼터·기능 테스트·온라인 친구 화면에서는 말하지 않는다.
+    // 씬에 하나 스스로 생긴다. 방 격자 스테이지(ChunkStreamer)나 걸어 다니는 쉼터(RestArea, 도착 한마디)에서만 말한다 — 도시 광장·기능 테스트·온라인 친구 화면에서는 말하지 않는다.
     // 말풍선은 월드 글자(TextMesh)라 마을 NPC 말풍선과 같은 모양 (그림은 자리 표시 — 단색 상자).
     public class Banter : MonoBehaviour
     {
@@ -24,6 +24,7 @@ namespace IBlameYou.Core
         private static readonly Color BelColor = new Color(0.16f, 0.42f, 0.78f);  // 벨: 파랑
 
         private ChunkStreamer streamer;
+        private RestArea rest; // 쉼터에서는 도착 한마디만
         private PlayerMovement player;
         private HealthSystem health;
         private float nextSearch;
@@ -80,7 +81,7 @@ namespace IBlameYou.Core
                 return;
             }
             FindStage();
-            if (streamer == null || player == null || health != null && health.IsDead) // 쓰러지면 말풍선도 닫는다 (리뷰 LOW)
+            if (streamer == null && rest == null || player == null || health != null && health.IsDead) // 쓰러지면 말풍선도 닫는다 (리뷰 LOW)
             {
                 StopTalking();
                 return;
@@ -130,9 +131,24 @@ namespace IBlameYou.Core
         // 스테이지(방 격자)와 플레이어를 찾는다. 새 스테이지면 순간 기록을 지우고 "스테이지 첫 방"을 건다.
         private void FindStage()
         {
-            if (streamer != null && player != null) return;
+            if ((streamer != null || rest != null) && player != null) return;
             if (Time.unscaledTime < nextSearch) return;
             nextSearch = Time.unscaledTime + SearchInterval;
+            if (streamer == null && rest == null)
+            {
+                var area = FindFirstObjectByType<RestArea>();
+                if (area != null && area.Body != null)
+                {
+                    rest = area;
+                    player = area.Body;
+                    health = null; // 쉼터 몸의 체력 바는 저장 값을 보여 줄 뿐이라 체력 낮음 한마디는 하지 않는다
+                    pending = null;
+                    StopTalking();
+                    saidThisStage[(int)BanterMoment.RestArrive] = false;
+                    Request(BanterMoment.RestArrive, 1.5f);
+                    return;
+                }
+            }
             if (streamer == null)
             {
                 var found = FindFirstObjectByType<ChunkStreamer>();
