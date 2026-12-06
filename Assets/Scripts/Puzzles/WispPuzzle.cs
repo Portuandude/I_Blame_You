@@ -35,7 +35,8 @@ namespace IBlameYou.Puzzles
         private float period = WispPuzzleRules.Period;
         private int lastResetFrame = -1;
 
-        public static event Action Solved; // 업적·한마디용 (다른 퍼즐처럼 방 기록으로도 센다)
+        public static event Action Solved;  // 업적·한마디용 (다른 퍼즐처럼 방 기록으로도 센다)
+        public static event Action Snuffed; // 틀린 속성으로 켜진 정령이 모두 꺼졌다 (한마디)
 
         public static WispPuzzle Create(Transform parent, IList<WispSpec> specs, Vector2 muralBottom, bool alreadySolved, Action onSolved, float period)
         {
@@ -110,9 +111,14 @@ namespace IBlameYou.Puzzles
                 case WispReaction.ResetAll:
                     if (Time.frameCount == lastResetFrame) return; // 다발 사격이 한 프레임에 여러 번 틀려도 한 번만
                     lastResetFrame = Time.frameCount;
+                    bool anyLit = false;
                     foreach (var w in wisps)
+                    {
+                        if (w.Lit) anyLit = true;
                         if (w.Lit || w == wisp) w.Snuff();
+                    }
                     GameAudio.PlaySfx("Fizzle", 0.8f);
+                    if (anyLit) Snuffed?.Invoke(); // 켜 둔 것을 잃었을 때만 (처음부터 틀린 것은 한마디 거리가 아님)
                     return;
             }
 
