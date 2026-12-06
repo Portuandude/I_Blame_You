@@ -77,7 +77,7 @@ namespace IBlameYou.Enemies
                 case Phase.Swoop:
                     velocity = swoopDirection * ForestBatRule.SwoopSpeed;
                     // 땅·벽에 막혀 거의 못 움직이면 (또는 시간이 다 되면) 멈춘다
-                    if (phaseTime >= ForestBatRule.SwoopMaxTime || (phaseTime > 0.1f && Rb.linearVelocity.sqrMagnitude < 1f)) Enter(Phase.Rest);
+                    if (phaseTime >= ForestBatRule.SwoopMaxTime || (phaseTime > 0.1f && !IsStunned && Rb.linearVelocity.sqrMagnitude < 1f)) Enter(Phase.Rest);
                     break;
                 case Phase.Rest:
                     velocity = Vector2.zero;
