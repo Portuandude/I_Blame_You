@@ -182,7 +182,8 @@ namespace IBlameYou.Enemies
             if (phase == Phase.SlamWindup || phase == Phase.DropletWindup) EnemySquash.For(gameObject).Cancel();
             phase = Phase.None;
             slime.Suspended = false;
-            nextPattern = Time.time + PrismJellyRules.PatternInterval;
+            var combat = GetComponent<CombatStats>(); // 뒤 스테이지 박자 (MidBossTempoRule)
+            nextPattern = Time.time + PrismJellyRules.PatternInterval / Mathf.Max(0.1f, combat != null ? combat.AttackSpeedMultiplier : 1f);
         }
 
         private float nextPlayerLookup = -10f;

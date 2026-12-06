@@ -15,6 +15,8 @@ namespace IBlameYou.Enemies
         private const int ShardCount = 6;
 
         private HealthSystem health;
+        private CombatStats combat; // 뒤 스테이지 박자 (MidBossTempoRule, 스폰 때 AttackSpeedMultiplier로 들어옴)
+        private float ShiftInterval => MidBossTempoRule.ColorInterval(PrismJellyRules.ShiftInterval, combat != null ? combat.AttackSpeedMultiplier : 1f);
         private CombatStats stats;
         private SlimeController slime;
         private ElementRecolor recolor;
@@ -51,6 +53,7 @@ namespace IBlameYou.Enemies
         private void Awake()
         {
             health = GetComponent<HealthSystem>();
+            combat = GetComponent<CombatStats>();
             stats = GetComponent<CombatStats>();
             slime = GetComponent<SlimeController>();
             if (stats != null)
@@ -71,7 +74,7 @@ namespace IBlameYou.Enemies
         {
             killY = FallRecovery.FloorY + FallRecovery.KillY;
             started = true;
-            nextShiftAt = Time.time + PrismJellyRules.ShiftInterval;
+            nextShiftAt = Time.time + ShiftInterval;
             nextColor = PrismJellyRules.NextColor(color, Random.value);
             if (!Alive.Contains(this)) Alive.Add(this);
             BossEvents.Register(DisplayName, health);
@@ -98,7 +101,7 @@ namespace IBlameYou.Enemies
             if (Time.time >= nextShiftAt)
             {
                 SetColor(nextColor, true);
-                nextShiftAt = Time.time + PrismJellyRules.ShiftInterval;
+                nextShiftAt = Time.time + ShiftInterval;
                 nextColor = PrismJellyRules.NextColor(color, Random.value);
                 UpdateNotice();
             }
