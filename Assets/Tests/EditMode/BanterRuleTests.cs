@@ -90,5 +90,15 @@ namespace IBlameYou.Tests
             Assert.AreEqual("아루", BanterRule.Parse("A:좋아").Speaker);
             Assert.AreEqual("벨", BanterRule.Parse("B:응").Speaker);
         }
+
+        [Test]
+        public void ForestStartOnlyOnStageTwo()
+        {
+            Assert.AreEqual(BanterMoment.StageStart, BanterRule.StartMoment(1));
+            Assert.AreEqual(BanterMoment.ForestStart, BanterRule.StartMoment(2));
+            Assert.AreEqual(BanterMoment.StageStart, BanterRule.StartMoment(3), "3~5 테마는 미정이라 숲 이야기는 2에서만");
+            Assert.IsFalse(BanterRule.Important(BanterMoment.NewMonster), "새 적 한마디는 간격을 지킨다");
+            Assert.Greater(BanterRule.Pick(BanterMoment.NewMonster, 3, 0).Length, 0);
+        }
     }
 }
