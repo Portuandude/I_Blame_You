@@ -71,12 +71,14 @@ namespace IBlameYou.Core
             instance = this;
             EnemyController.Killed += OnKilled;
             StageEvents.Cleared += OnCleared;
+            MonsterCodexLog.NewEntry += OnNewMonster;
         }
 
         private void OnDisable()
         {
             EnemyController.Killed -= OnKilled;
             StageEvents.Cleared -= OnCleared;
+            MonsterCodexLog.NewEntry -= OnNewMonster;
             if (streamer != null) streamer.RoomEntered -= OnRoomEntered;
         }
 
@@ -182,7 +184,7 @@ namespace IBlameYou.Core
                 midBossCheckAt = -1f;
                 pending = null;
                 StopTalking();
-                Request(BanterMoment.StageStart, BanterRule.FirstDelay + 0.8f);
+                Request(BanterRule.StartMoment(GameSession.Stage), BanterRule.FirstDelay + 0.8f);
             }
             if (player == null)
             {
@@ -212,6 +214,13 @@ namespace IBlameYou.Core
                     midBossCheckAt = Time.time + MidBossCheckDelay; // 쌍둥이 기사는 둘 다 쓰러져야
                     break;
             }
+        }
+
+        // 처음 보는 적을 쓰러뜨렸다 (몬스터 도감에 올랐다). 정예 한마디와 겹치면 먼저 온 쪽 (둘 다 덜 중요한 순간)
+        private void OnNewMonster(StageEnemy kind)
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.NewMonster, 0.8f);
         }
 
         private void OnCleared()

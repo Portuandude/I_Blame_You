@@ -14,6 +14,9 @@ namespace IBlameYou.Core
 
         private static bool Counting => !GameSession.FeatureTest;
 
+        // 새 종류가 처음 도감에 올랐다 (아루·벨 한마디가 듣는다)
+        public static event System.Action<StageEnemy> NewEntry;
+
         private static string Key(StageEnemy kind, bool dev) => KeyKills + kind + (dev ? ".Dev" : ".Normal");
 
         public static int Kills(StageEnemy kind, bool dev) => PlayerPrefs.GetInt(Key(kind, dev), 0);
@@ -45,6 +48,7 @@ namespace IBlameYou.Core
             if (MonsterCodexRule.TryGet(kind, out var entry)) AchievementToast.ShowNote(MonsterCodexRule.NewEntryTitle(entry), MonsterCodexRule.NewEntryBody);
             Achievements.Report(AchievementStat.MonstersFound, FoundCount(dev), dev);
             PlayerPrefs.Save();
+            NewEntry?.Invoke(kind);
         }
     }
 }
