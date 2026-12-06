@@ -28,6 +28,9 @@ namespace IBlameYou.Puzzles
         private bool solved;
         private bool mirror;
         private Action onSolved;
+        private float fadeSeconds; // 꺼지는 등불 (LanternFadeRule, 스테이지 3부터). 0 = 꺼지지 않음
+        private float firstLitAt;  // 첫 등불을 켠 때 (Time.time)
+        private int lastWarnTick = -1;
 
         private static readonly Color MuralStone = new Color(0.36f, 0.33f, 0.42f, 1f);
         private static readonly Color MuralLine = new Color(0.62f, 0.58f, 0.7f, 1f);
@@ -38,7 +41,7 @@ namespace IBlameYou.Puzzles
         // muralBottom: 벽화(거울이면 거울) 가운데 아래 (월드, 바닥). solved면 처음부터 모두 켜진 채로.
         // mirror: "거울 룬" — 벽화 대신 높이 걸린 거울이 켜는 순서를 좌우 뒤집힌 자리의 그림으로 차례로 깜빡여 보인다.
         public static LanternPuzzle Create(Transform parent, IList<LanternSpec> specs, Vector2 muralBottom, bool alreadySolved, Action onSolved,
-            bool mirror = false)
+            bool mirror = false, float fadeSeconds = 0f)
         {
             var go = new GameObject("LanternPuzzle");
             go.transform.SetParent(parent, false);
@@ -46,6 +49,7 @@ namespace IBlameYou.Puzzles
             puzzle.onSolved = onSolved;
             puzzle.solved = alreadySolved;
             puzzle.mirror = mirror;
+            puzzle.fadeSeconds = fadeSeconds;
 
             var sorted = new List<LanternSpec>(specs);
             sorted.Sort((a, b) => a.Order.CompareTo(b.Order));
@@ -147,6 +151,7 @@ namespace IBlameYou.Puzzles
 
         private void Update()
         {
+            UpdateFade();
             if (!mirror) return;
             float t = Mathf.Repeat(Time.time, MirrorCycle);
             int beat = Mathf.FloorToInt(t / MirrorBeat);
@@ -158,6 +163,26 @@ namespace IBlameYou.Puzzles
                 bool flash = on && i == beat;
                 head.color = i < step ? MuralLit : flash ? Color.white : MuralLine;
                 if (i < mirrorHeadScale.Count) head.transform.localScale = mirrorHeadScale[i] * (flash ? 1.35f : 1f);
+            }
+        }
+
+        // 꺼지는 등불: 첫 등불을 켠 뒤 fadeSeconds가 지나면 모두 꺼진다. 끝나기 전 몇 초는 똑딱 소리 + 켜진 등불이 깜빡인다.
+        private void UpdateFade()
+        {
+            if (fadeSeconds <= 0f) return;
+            float elapsed = Time.time - firstLitAt;
+            if (LanternFadeRule.ShouldFade(fadeSeconds, step, solved, elapsed))
+            {
+                ResetAll(null);
+                return;
+            }
+            int tick = LanternFadeRule.WarnTick(fadeSeconds, step, solved, elapsed);
+            if (tick >= 0 && tick != lastWarnTick)
+            {
+                lastWarnTick = tick;
+                GameAudio.PlaySfx("Switch_Tick", 0.55f + 0.1f * tick, 0f);
+                foreach (var l in lanterns)
+                    if (l != null && l.Lit) EffectLibrary.PlayHit(l.Element, l.HeadPosition, 0.6f);
             }
         }
 
@@ -183,6 +208,7 @@ namespace IBlameYou.Puzzles
             }
 
             lantern.SetLit(true, true);
+            if (step == 0) { firstLitAt = Time.time; lastWarnTick = -1; } // 꺼지는 등불 시간은 첫 등불부터
             lastResetFrame = -1; // 같은 프레임에 맞게 켠 뒤 또 틀리면 그때는 다시 끈다
             if (step < muralHeads.Count) muralHeads[step].color = MuralLit;
             step++;
@@ -203,6 +229,7 @@ namespace IBlameYou.Puzzles
                 if (l.Lit || l == wrong) l.Snuff();
             foreach (var head in muralHeads) head.color = MuralLine;
             step = 0;
+            lastWarnTick = -1;
             GameAudio.PlaySfx("Fizzle", 0.8f);
         }
     }
