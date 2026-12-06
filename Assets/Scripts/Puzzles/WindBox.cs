@@ -212,7 +212,12 @@ namespace IBlameYou.Puzzles
                 sigil.enabled = !WindBoxDriftRule.Warning(driftSeconds, column, home, onStep, idle) || Mathf.Repeat(Time.time * 8f, 1f) < 0.5f;
             if (!WindBoxDriftRule.ShouldDrift(driftSeconds, column, home, onStep, idle)) return;
             int next = WindBoxRules.Push(chunk, column, row, WindBoxDriftRule.DirectionHome(column, home));
-            if (next == column || Occupied(next)) return;
+            // 막혔거나 플레이어가 그 칸·상자 위에 있으면 (위에 탄 채 벽으로 실려 가지 않게) 0.5초 뒤 다시 본다 (리뷰)
+            if (next == column || Occupied(next) || PlayerAt(body.position + new Vector2(0f, Size / 2f + 0.3f), new Vector2(Size, 0.5f)))
+            {
+                lastPushTime = Time.time - driftSeconds + 0.5f;
+                return;
+            }
             lastPushTime = Time.time;
             slideBackColumn = column;
             column = next;
