@@ -48,6 +48,37 @@ namespace IBlameYou.Systems
             if (solved) SpawnRelicChest(root, index, chestAt, false);
         }
 
+        // 퍼즐 방 "떠도는 정령" (2026-12-07 가안): 정령 셋 + 길 모양 벽화. 셋 다 켜면 상자 자리에 유물 상자 (등불 퍼즐과 같은 기록).
+        private void LoadWispPuzzle(int index, Transform root, ChunkData chunk, float ox, float oy)
+        {
+            List<IBlameYou.Puzzles.WispPuzzle.WispSpec> specs = null;
+            Vector2 mural = Vector2.zero;
+            Vector2? chest = null;
+            foreach (var f in chunk.Features)
+            {
+                if (f.Kind == FeatureKind.Wisp)
+                    (specs ?? (specs = new List<IBlameYou.Puzzles.WispPuzzle.WispSpec>())).Add(new IBlameYou.Puzzles.WispPuzzle.WispSpec
+                    {
+                        Center = new Vector2(ox + f.X + 0.5f, oy + f.Y + WispPuzzleRules.BaseHeight),
+                        Element = (Element)f.ElementIndex,
+                        Path = (WispPath)f.Direction
+                    });
+                else if (f.Kind == FeatureKind.WispMural) mural = new Vector2(ox + f.X + 0.5f, oy + f.Y);
+                else if (f.Kind == FeatureKind.PuzzleChest) chest = new Vector2(ox + f.X + 0.5f, oy + f.Y);
+            }
+            if (specs == null) return;
+
+            bool solved = solvedPuzzles.Contains(index);
+            var chestAt = chest ?? mural;
+            IBlameYou.Puzzles.WispPuzzle.Create(root, specs, mural, solved, () =>
+            {
+                solvedPuzzles.Add(index);
+                IBlameYou.Core.RunStats.AddHeartDust(HeartDustRule.Puzzle); // 퍼즐을 풀면 영혼석
+                if (root != null) SpawnRelicChest(root, index, chestAt, true);
+            }, WispPuzzleRules.PeriodFor(chunk.Stage));
+            if (solved) SpawnRelicChest(root, index, chestAt, false);
+        }
+
         // 퍼즐 방 "상성 금고" (2026-12-06): 금고 봉인문 + 상성 고리 벽화. 문을 다 열면 금고 안 상자 자리에 유물 상자.
         // 맞힌 단계는 두 속성 봉인문과 같은 기록(gateSteps, 방 번호)을 쓰고, 푼 방은 solvedPuzzles에 둔다 (등불 퍼즐과 같음).
         private void LoadCounterPuzzle(int index, Transform root, ChunkData chunk, float ox, float oy)
