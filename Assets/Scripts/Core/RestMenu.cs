@@ -205,7 +205,8 @@ namespace IBlameYou.Core
                 int cost = EquipmentShop.NetCost(item, current, priceRate);
                 string swap = current != null ? $" ← {current.Name}" : "";
                 string price = data.gold >= cost ? $"{cost}G" : $"<color=#ff8080>{cost}G</color>";
-                if (MenuButton(SlotShop(i), $"{item.Name}{swap} · {price}", 34f, pressed)) bought = i;
+                string fresh = SaveData.IsNewGear((int)item.Id) ? " <color=#7dff7a>NEW</color>" : ""; // 장비 도감에 없는 장비 (2026-12-06)
+                if (MenuButton(SlotShop(i), $"{item.Name}{fresh}{swap} · {price}", 34f, pressed)) bought = i;
                 GUILayout.Space(3f);
             }
             if (bought >= 0) Buy(bought);

@@ -330,6 +330,10 @@ namespace IBlameYou.Core
         public static long GearCodexMask(bool devMode) =>
             RelicCodex.Join(PlayerPrefs.GetInt(ModeKey(KeyGearCodex, devMode), 0), PlayerPrefs.GetInt(ModeKey(KeyGearCodexHigh, devMode), 0));
 
+        // 상점 진열에 NEW를 붙일지: 장비 도감에 없는 장비. 기능 테스트 모드는 기록하지 않으므로 붙이지 않는다.
+        public static bool IsNewGear(int gearId) =>
+            !GameSession.FeatureTest && !IBlameYou.Player.GearCodex.Has(GearCodexMask(GameSession.DevMode), gearId);
+
         // 장비를 끼면 도감에 남긴다. 처음 낀 장비면 true. 기능 테스트 모드는 기록하지 않는다.
         public static bool RecordGear(int gearId)
         {
