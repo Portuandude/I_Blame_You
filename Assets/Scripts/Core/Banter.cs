@@ -48,6 +48,15 @@ namespace IBlameYou.Core
         private TextMesh label;
         private Transform back, edge;
 
+        private static Banter instance;
+
+        // 다른 곳에서 알리는 순간 (A·B 선택지 룰렛 — UI/SkillHUD.Choice). 스테이지가 없거나 말할 수 없는 모드면 무시.
+        public static void Notify(BanterMoment moment, float delay = 0.4f)
+        {
+            if (instance == null || instance.streamer == null || !instance.Allowed) return;
+            instance.Request(moment, delay);
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Create()
         {
@@ -59,6 +68,7 @@ namespace IBlameYou.Core
 
         private void OnEnable()
         {
+            instance = this;
             EnemyController.Killed += OnKilled;
             StageEvents.Cleared += OnCleared;
         }
