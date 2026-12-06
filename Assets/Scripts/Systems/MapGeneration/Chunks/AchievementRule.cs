@@ -33,6 +33,7 @@ namespace IBlameYou.Systems
         BombBlastKills, // 폭탄 고블린 폭발로 쓰러진 다른 적 (누적, 2026-12-06)
         CounterNoHint,  // 힌트(벽화 깜빡임) 없이 푼 상성 금고 (누적, 2026-12-06)
         FadingLanternsSolved, // 꺼지는 등불(스테이지 3부터, LanternFadeRule)을 시간 안에 다 켠 퍼즐 (누적, 2026-12-06)
+        ShamanDrumsStopped,   // 불 마법으로 코볼트 주술사의 치유 북을 끊은 횟수 (누적, 2026-12-07)
     }
 
     public enum AchievementId
@@ -54,6 +55,7 @@ namespace IBlameYou.Systems
         NetEscape, NetMaster, QuickNet,   // 2026-12-06 코볼트 그물
         Firefighter, BlastBuddy, AffinityScholar, // 2026-12-06 폭탄 고블린·상성 금고
         BeforeItFades, // 2026-12-06 꺼지는 등불
+        DrumStopper, // 2026-12-07 코볼트 주술사 (저장 번호가 밀리지 않게 늘 맨 뒤에 더한다)
     }
 
     public struct AchievementDefinition
@@ -117,6 +119,7 @@ namespace IBlameYou.Systems
             new AchievementDefinition(AchievementId.BlastBuddy, "누가 터뜨렸어?", "폭탄 고블린의 폭발로 다른 적을 쓰러뜨린다", AchievementStat.BombBlastKills, 1, "IBY_BOMB_BLAST"),
             new AchievementDefinition(AchievementId.AffinityScholar, "상성 박사", "상성 금고를 벽화 힌트 없이 푼다", AchievementStat.CounterNoHint, 1, "IBY_COUNTER_NOHINT"),
             new AchievementDefinition(AchievementId.BeforeItFades, "꺼지기 전에", "스테이지 3부터 나오는 꺼지는 등불 퍼즐을 시간 안에 푼다", AchievementStat.FadingLanternsSolved, 1, "IBY_LANTERN_FADE"),
+            new AchievementDefinition(AchievementId.DrumStopper, "북 치기 그만", "불 마법으로 코볼트 주술사의 치유 북을 3번 멎게 한다", AchievementStat.ShamanDrumsStopped, 3, "IBY_SHAMAN_DRUM"),
             new AchievementDefinition(AchievementId.RichRun, "부자 마법사", "한 판에 골드 500을 모은다", AchievementStat.RunGold, 500, "IBY_GOLD_500"),
             new AchievementDefinition(AchievementId.Level10, "한창 크는 중", "한 판에 레벨 10에 오른다", AchievementStat.Level, 10, "IBY_LEVEL_10"),
             new AchievementDefinition(AchievementId.Scholar, "아카데미 우등생", $"아카데미 마법 {AcademyTotal}개를 모두 배운다", AchievementStat.SpellsLearned, AcademyTotal, "IBY_ACADEMY_ALL"),
@@ -144,7 +147,7 @@ namespace IBlameYou.Systems
             || stat == AchievementStat.PuzzlesSolved || stat == AchievementStat.CursedChests || stat == AchievementStat.Ambushes
             || stat == AchievementStat.NetEscapes || stat == AchievementStat.QuickNetEscapes
             || stat == AchievementStat.BombsDefused || stat == AchievementStat.BombBlastKills || stat == AchievementStat.CounterNoHint
-            || stat == AchievementStat.FadingLanternsSolved;
+            || stat == AchievementStat.FadingLanternsSolved || stat == AchievementStat.ShamanDrumsStopped;
 
         public const float QuickNetSeconds = 2f; // "번개 발버둥": 그물 5초 중 A가 연타해 이 안에 빠져나옴
 
