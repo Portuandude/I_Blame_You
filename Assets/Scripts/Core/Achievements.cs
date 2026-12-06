@@ -110,6 +110,8 @@ namespace IBlameYou.Core
             BombGoblinController.BlastKilled += OnBombBlastKilled;
             KoboldShamanController.HealInterrupted -= OnShamanDrumStopped;
             KoboldShamanController.HealInterrupted += OnShamanDrumStopped;
+            BurrowKoboldController.Flushed -= OnBurrowFlushed;
+            BurrowKoboldController.Flushed += OnBurrowFlushed;
             IBlameYou.Puzzles.CounterSeal.Solved -= OnCounterSolved;
             IBlameYou.Puzzles.CounterSeal.Solved += OnCounterSolved;
             IBlameYou.Puzzles.LanternPuzzle.SolvedBeforeFade -= OnLanternSolvedBeforeFade;
@@ -137,6 +139,7 @@ namespace IBlameYou.Core
 
         private static void OnBombDefused() => Report(AchievementStat.BombsDefused, 1);
         private static void OnShamanDrumStopped() => Report(AchievementStat.ShamanDrumsStopped, 1);
+        private static void OnBurrowFlushed() => Report(AchievementStat.BurrowsFlushed, 1);
 
         private static void OnBombBlastKilled(int count) => Report(AchievementStat.BombBlastKills, count);
 
