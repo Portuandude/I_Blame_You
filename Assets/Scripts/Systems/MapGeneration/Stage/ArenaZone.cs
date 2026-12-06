@@ -450,7 +450,7 @@ namespace IBlameYou.Systems
 
         private static readonly Color EliteWarnColor = new Color(0.62f, 0.25f, 0.95f); // 정예 보라 (미니맵 정예 색과 같은 계열)
 
-        private static bool IsElite(Spawn spawn) => spawn.Kind == StageEnemy.MotherSlime || spawn.Kind == StageEnemy.GoblinWarrior;
+        private static bool IsElite(Spawn spawn) => spawn.Kind == StageEnemy.MotherSlime || spawn.Kind == StageEnemy.GoblinWarrior || spawn.Kind == StageEnemy.KoboldShaman;
 
         // 스테이지 보스 (슬라임 킹·코볼트 족장, StageRoster.IsBoss) → 보스 곡
         private static bool IsKing(Spawn spawn) => StageRoster.IsBoss(spawn.Kind);

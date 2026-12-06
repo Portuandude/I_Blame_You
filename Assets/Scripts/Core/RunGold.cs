@@ -43,6 +43,7 @@ namespace IBlameYou.Core
             var pack = enemy.GetComponent<KoboldPack>(); // 스테이지 2 보스 무리: 족장 = 보스, 와르그 = 정예
             if (pack != null) return pack.IsChief ? EnemyRank.Boss : EnemyRank.Elite;
             if (enemy.GetComponent<EnrageAbility>() != null || enemy.GetComponent<SplitOnDeath>() != null) return EnemyRank.Elite;
+            if (enemy is KoboldShamanController) return EnemyRank.Elite; // 숲 정예 코볼트 주술사 (부하는 BossSummon이라 골드 없음)
             return EnemyRank.Normal;
         }
 
