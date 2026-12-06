@@ -14,6 +14,8 @@
 - DONE (claude/project-thread-iujkri): 장비 둘째 묶음 6종 (C6, 부위마다 8종 — 솜털 망토·바람결 로브·가시나무 지팡이·바닷바람 지팡이·모래 장화·불똥 신발, 가안, 그림은 빌림). 도시 광장 업적 비석. 선택지 업적 3개
 - TODO (#161 머지 뒤): 퍼즐 풀기 업적 — 풀이 보상 지점이 `ChunkStreamer.cs`(#161이 건드림)에 있어 미룸
 - DONE (claude/project-thread-iujkri): 게임 안 업적 (I4·F3 "업적 + 클라우드 저장", 스팀 전 단계) — `AchievementRule` 23개 가안, `Core/Achievements` 세기(개발자 모드 따로, 기능 테스트 제외), 오른쪽 위 알림 `AchievementToast`, 도시 메뉴 "업적" 창. 남은 것: 목록·목표 수 사람 확인, 스팀 SetAchievement·클라우드 저장(스팀 등록 뒤)
+- DONE (claude/project-thread-luiovb, PR #175): 드랍 동작 D4·G2·G3 — 골드 동전 단위 1·5·10(50 뺌, 40개 상한), 적·보물 고블린 골드는 바닥에 떨어졌다 모임(`Systems/Effects/GoldCoinFx`), 영혼석은 적 머리 쪽에서 색 돌(흰1·파5·빨10·금50, `Chunks/SoulStoneRule`·`Core/SoulStoneDrops`)로 보임. 그림은 임시(동전 그림·반짝임 색만) — 정식 그림 아트 BLOCKED
+- DONE (claude/project-thread-luiovb, PR #175): 엔딩 목록 (E7) — 도시 업적 창 "엔딩 목록" 쪽 (←→·Tab), 못 본 결말은 ???
 - DONE (claude/project-thread-gzpcmb): 걸어 다니는 쉼터 장면 (C2, `Core/RestArea`, `Chunks/RestAreaRule`, 광장과 같은 몸통 `Core/HubRoom`). 남은 것: 쉼터 NPC 한 명(B0 NPC 서사 뒤), 정식 그림 (아트 BLOCKED)
 
 ## 최우선: 2026-11-24 사람 결정 (새 기획 — 이 절이 아래 모든 절보다 앞선다)
@@ -26,7 +28,7 @@
 - 솔로 모드 없음. 입력은 레거시(키보드+마우스)만, 패드 없음.
 
 **할 일 (위에서부터)**
-- 일부 DONE (PR #140): 마음 가루 → 영혼석 이름(글자만, 저장 키 그대로), 동전 소리 겹침 크기(`CoinSoundRule`). **남은 것 BLOCKED (아트 사람 확인)**: 드랍 그림 — 재화 — 영혼석은 죽은 적 머리 쪽에 드랍·색(흰 1·파랑 5·빨강 10·황금 50), 골드는 바닥에 드랍(1 = 동전, 5 = 쌓은 동전, 10 = 돈주머니), 골드 줍는 소리가 겹치면 겹친 수에 비례해 작게
+- 일부 DONE (PR #140): 마음 가루 → 영혼석 이름(글자만, 저장 키 그대로), 동전 소리 겹침 크기(`CoinSoundRule`). (드랍 동작·색 단위는 PR #175에서 DONE) **남은 것 BLOCKED (아트 사람 확인)**: 드랍 그림 — 재화 — 영혼석은 죽은 적 머리 쪽에 드랍·색(흰 1·파랑 5·빨강 10·황금 50), 골드는 바닥에 드랍(1 = 동전, 5 = 쌓은 동전, 10 = 돈주머니), 골드 줍는 소리가 겹치면 겹친 수에 비례해 작게
 - 일부 DONE (claude/project-thread-sndau5, PR #141): 숲 스테이지 2 첫 구현 — 스테이지 번호(`StageRoster`, 개발자 모드 "스테이지 2부터"), 코볼트 돌격형·그물 코볼트(그물 = A만 5초, A 키마다 -0.5초), 보스 코볼트 족장 + 와르그 둘, 함정(통나무·가시 덤불·바닥 덩굴·덩굴 벽·대나무 가시). 그림은 고블린 그림 색만 바꾼 임시. **남은 것**: 숲 중간보스(후보 미정 → BLOCKED), 숲 배경·적 그림(아트 BLOCKED), 가시 덤불 추가 효과(F3 BLOCKED)
 - DONE (claude/project-thread-sndau5, 2026-11-24 두 번째 PR): 스테이지 사이 쉼터(메뉴 창 `RestMenu`: 샘·상인·한마디), 한 판 = 스테이지 1→5 연속(`RunFlowRule`), 쉼터에서만 저장(`RunSave` 6), 저장 슬롯 99(`SaveSlotRule`, 런 저장·숨은 능력치만 슬롯별). **남은 것**: 걸어 다니는 쉼터 장면·NPC 그림(아트 BLOCKED), 사람 확인 — 도시(영혼석·탑·마법)를 슬롯별로 할지(지금 공용), 스테이지 도중 나가면 쉼터 저장 유지(지금 유지), 중간 클리어 결과 창을 보일지(지금 짧게 보임)
 - 일부 DONE (PR #140): 새 방 — 마나 샘(3분 마나 재생 +10%, 샘물 반지와 중첩, 판마다 0~1개). 선악도 방 DONE (claude/project-thread-e0tygk, PR #146: 0~1개, A·B 선택지 이벤트 5개 가안 `AlignmentRoomRule`). **남은 것**: NPC 방(1개 고정, NPC·서사 필요 — 아트 BLOCKED), 인과율 감소 이벤트(K5: **NPC 서사를 정한 뒤** — 뼈대 [NPCNarrative.md](../NPCNarrative.md), 사람이 스토리라인 작성 중), 이벤트 글·보상 크기 사람 확인

@@ -83,6 +83,27 @@ namespace IBlameYou.Systems
                 new Option("다시 세워 둔다 (허리가 뻐근)", 2, healthPct: -0.05f),
                 new Option("그대로 둔다", 0),
                 new Option("거꾸로 돌려 꽂는다", -2, gold: 5)),
+            // 2026-12-06 늘림 (가안, 사람 없는 장면만)
+            new Event("둥지에서 떨어진 새끼 새",
+                new Option("둥지에 올려 준다 (어미가 쪼아 댄다)", 3, healthPct: -0.1f),
+                new Option("모른 척 지나간다", 0),
+                new Option("구워 먹는다", -3, healthPct: 0.2f)),
+            new Event("모험가의 무덤",
+                new Option("꽃을 놓고 묵념한다", 2),
+                new Option("그냥 지나간다", 0),
+                new Option("함께 묻힌 동전을 파낸다", -3, gold: 35)),
+            new Event("반쯤 무너진 다리",
+                new Option("돌을 괴어 다음 사람을 위해 고친다", 2, healthPct: -0.1f),
+                new Option("조심조심 건넌다", 0),
+                new Option("건넌 뒤 남은 판자를 걷어차 버린다", -2, gold: 5)),
+            new Event("고블린 아이의 장난감",
+                new Option("주인이 찾게 눈에 띄는 곳에 둔다", 2),
+                new Option("그냥 둔다", 0),
+                new Option("부숴서 쇠붙이를 판다", -2, gold: 15)),
+            new Event("엎어진 꿀단지",
+                new Option("남은 꿀을 개미에게 양보한다", 1),
+                new Option("한 숟갈만 맛본다", 0, healthPct: 0.1f),
+                new Option("개미 굴을 밟아 뭉개고 다 퍼먹는다", -3, healthPct: 0.25f)),
         };
 
         // 그 판(스테이지 시드)·방에서 나올 이벤트. 같은 판이면 늘 같은 이벤트.

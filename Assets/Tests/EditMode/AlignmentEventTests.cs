@@ -29,7 +29,7 @@ namespace IBlameYou.Tests
         [Test]
         public void TenEvents_AllReachable()
         {
-            Assert.GreaterOrEqual(AlignmentRoomRule.Events.Length, 10, "2026-12-05 10개로 늘림");
+            Assert.GreaterOrEqual(AlignmentRoomRule.Events.Length, 15, "2026-12-06 15개로 늘림");
             var seen = new System.Collections.Generic.HashSet<int>();
             for (int seed = 0; seed < 2000; seed++) seen.Add(AlignmentRoomRule.Pick(seed * 7 + 1, seed % 13));
             Assert.AreEqual(AlignmentRoomRule.Events.Length, seen.Count);

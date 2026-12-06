@@ -128,6 +128,22 @@ namespace IBlameYou.Systems
             }
         }
 
+        // 엔딩 목록 창(도시 업적 비석 "엔딩" 쪽)에 보이는 칸: 서로 다른 결말만, 표 순서 (라1 재도전·나5(= 나4)는 빼고 16칸)
+        public static EndingId[] Listed()
+        {
+            var list = new System.Collections.Generic.List<EndingId>();
+            foreach (EndingId id in Enum.GetValues(typeof(EndingId)))
+            {
+                if (!IsRetry(id) && SameResultAs(id) == id) list.Add(id);
+            }
+            return list.ToArray();
+        }
+
+        // 엔딩 목록 한 칸의 글. 본 결말은 "가1 · 요약", 못 본 결말은 "???" — 번호(가·나·다·라 = 인과율·승패 묶음)도 숨긴다 (B0 7: 숨은 값의 힌트 없음)
+        public const string UnseenLine = "???";
+
+        public static string ListLine(int mask, EndingId id) => HasSeen(mask, id) ? $"{Code(id)} · {Summary(id)}" : UnseenLine;
+
         // 같은 결말로 치는 엔딩: 나5 = 나4 (NPC의 희생으로 악신을 저지, 둘은 귀환)
         public static EndingId SameResultAs(EndingId id) => id == EndingId.Na5 ? EndingId.Na4 : id;
 

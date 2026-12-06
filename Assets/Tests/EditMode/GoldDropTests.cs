@@ -102,15 +102,38 @@ namespace IBlameYou.Tests
         [Test]
         public void SplitCoinsSumsToAmount()
         {
-            for (int amount = 1; amount <= 400; amount++)
+            for (int amount = 1; amount <= 2000; amount++) // 코볼트 족장 두 몫 × 스테이지 배율 × 복주머니까지
             {
                 var coins = GoldDropTable.SplitCoins(amount);
                 int sum = 0;
                 foreach (int c in coins) sum += c;
                 Assert.AreEqual(amount, sum, $"{amount}");
-                Assert.That(coins.Length, Is.InRange(1, 24));
+                Assert.That(coins.Length, Is.InRange(1, GoldDropTable.MaxCoins));
             }
             Assert.AreEqual(0, GoldDropTable.SplitCoins(0).Length);
+        }
+
+        [Test]
+        public void SplitCoinsUsesDecidedUnits()
+        {
+            // D4·G3: 1골드 동전 · 5골드 더미 · 10골드 돈주머니. 50 단위는 없다. 31골드 = 10 ×3 + 1
+            CollectionAssert.AreEqual(new[] { 10, 5, 1 }, GoldDropTable.CoinValues);
+            CollectionAssert.AreEqual(new[] { 10, 10, 10, 1 }, GoldDropTable.SplitCoins(31));
+            CollectionAssert.AreEqual(new[] { 10, 5, 1, 1 }, GoldDropTable.SplitCoins(17));
+            for (int amount = 1; amount <= 300; amount++) // 동전 40개 안에 들어가는 양은 단위가 그대로
+                foreach (int c in GoldDropTable.SplitCoins(amount)) Assert.That(c, Is.EqualTo(1).Or.EqualTo(5).Or.EqualTo(10), $"{amount}");
+        }
+
+        [Test]
+        public void SplitCoinsSpreadsOverflowOverBags()
+        {
+            var coins = GoldDropTable.SplitCoins(1000); // 돈주머니 40개 상한 → 하나에 25
+            Assert.AreEqual(GoldDropTable.MaxCoins, coins.Length);
+            foreach (int c in coins) Assert.AreEqual(25, c);
+            coins = GoldDropTable.SplitCoins(403);
+            int max = 0, min = int.MaxValue;
+            foreach (int c in coins) { max = System.Math.Max(max, c); min = System.Math.Min(min, c); }
+            Assert.That(max - min, Is.LessThanOrEqualTo(1), "넘친 3골드는 한 주머니에 몰리지 않는다");
         }
 
         [Test]
