@@ -131,6 +131,7 @@ namespace IBlameYou.Core
             StageEvents.Depth = 0f; // 지난 판 값이 첫 방에 들어가기 전 배경 색조·후반 곡에 남지 않게 (버그 점검 2026-11-25)
             StageEvents.VillageVisit = 0;
             StageEvents.VillageRoom = -1;
+            StageScene.Begin(); // 여기부터 EndBuild까지 만든 것(방·적·함정·플레이어)은 스테이지 씬에 담겨 판을 치울 때 통째로 내려간다 (I5)
             streamer = new GameObject("Stage").AddComponent<ChunkStreamer>();
             System.Func<StageEnemy, Vector3, Transform, HealthSystem> spawner = (kind, position, parent) => SpawnEnemy(kind, position, parent, artConfig);
             StageData featureStage = null;
@@ -143,16 +144,12 @@ namespace IBlameYou.Core
             }
             else if (roomGrid)
             {
-                var layout = RoomLayout.Generate(runSeed, targetSeconds, stageNumber);
+                // 쉼터에서 미리 만들어 둔 다음 스테이지가 있으면 그대로 쓴다 (I5 로딩 줄이기). 없거나 다른 스테이지면 지금 만든다
+                var built = TakePrebuilt(runSeed, targetSeconds, stageNumber) ?? StagePrebuild.Build(runSeed, targetSeconds, stageNumber);
+                var layout = built.Layout;
+                var geometries = built.Geometries;
+                int invalid = built.Invalid;
                 StageEvents.RoomCount = layout.Rooms.Count;
-                var geometries = new System.Collections.Generic.List<RoomGeometry>();
-                int invalid = 0;
-                foreach (var room in layout.Rooms)
-                {
-                    var geometry = RoomShaper.Build(runSeed, room);
-                    if (!geometry.Valid) invalid++;
-                    geometries.Add(geometry);
-                }
 
                 Debug.Log($"[Stage] 스테이지 {stageNumber}, 시드 {runSeed}, 방 {layout.Rooms.Count}개 (격자 {layout.MaxX - layout.MinX + 1}×{layout.MaxY - layout.MinY + 1}), 검증 실패 {invalid}");
                 streamer.InitializeRooms(layout, geometries, groundTile, spawner);
@@ -180,6 +177,7 @@ namespace IBlameYou.Core
             if (resume != null) RestorePlayer(resume, start); // HUD를 붙이기 전에 (특성 다시 찍기가 HUD 알림으로 쏟아지지 않게)
             streamer.SetPlayer(player.transform);
 
+            StageScene.EndBuild(); // 카메라·배경·HUD는 Boot 씬에 (다음 판에도 다시 쓴다)
             SetupCamera(streamer, movement);
 
             cheats = gameObject.AddComponent<DevCheats>();
@@ -359,6 +357,7 @@ namespace IBlameYou.Core
             finalRetryActive = false; // 스테이지 1~4를 깬 것이면 재도전 판이 아니다 (저장이 없어 새 판으로 열린 재도전 등)
             TeardownWorld();
             yield return null; // Destroy가 끝난 다음 프레임에
+            yield return StageScene.Close(); // 스테이지 씬을 내리고 지난 스테이지 그림·소리를 해제 (I5)
             RunStats.CommitHeartDust(); // 런 도중 저장은 쉼터에서만 (2026-12-03): 지금까지 얻은 영혼석도 이때 캐릭터에 쌓는다
             RunSave.Save(data); // 쉼터에 들어오는 순간 저장 (앱이 꺼져도 남게)
             if (toMenu)
@@ -383,18 +382,21 @@ namespace IBlameYou.Core
         {
             TeardownWorld();
             yield return null; // Destroy가 끝난 다음 프레임에
+            yield return StageScene.Close();
             finalRetryActive = true;
             ContinueWorld();
         }
 
         private void OpenRest(RunSave.Data data)
         {
+            StartPrebuild(data);
             gameObject.AddComponent<RestMenu>().Initialize(data, d =>
             {
                 RunSave.Save(d);
                 BuildWorld(d);
             }, d =>
             {
+                prebuild = null; // 시작 화면으로 나가면 미리 만든 다음 스테이지는 버린다 (이어하기 때 다시 만든다)
                 RunSave.Save(d);
                 RestoreSettingsDevMode();
                 ShowMenu();
@@ -480,6 +482,7 @@ namespace IBlameYou.Core
             finalRetryActive = false;
             TeardownWorld();
             yield return null; // Destroy가 끝난 다음 프레임에 새로 만든다
+            yield return StageScene.Close(); // 스테이지 씬을 내리고 쓰지 않는 리소스 해제 (I5)
 
             // 판이 끝났으면(포기·쓰러짐·클리어) 이어한 런의 모드도 끝난다: 도시·새 런은 설정의 모드로 (버그 점검 2026-11-24 — 개발자 모드 저장을 이어하고 끝나면 일반 설정인데 도시가 개발자 모드였던 것)
             if (backToMenu || !GameSession.FeatureTest) RestoreSettingsDevMode();
@@ -495,6 +498,40 @@ namespace IBlameYou.Core
                 ShowCity(CityArrival.AfterRun); // 일반 판이 끝나거나 포기하면 도시로 (CityDesign.md 2절)
             }
             else BuildWorld(null);
+        }
+
+        // 쉼터 창이 열려 있는 동안 다음 스테이지 방 배치·지형을 다른 스레드에서 미리 만든다 (I5, StagePrebuild — 순수 C#이라 스레드 안전).
+        // 출발할 때 BuildWorld가 같은 시드·스테이지면 받아 쓰고, 아직 덜 끝났으면 끝날 때까지 기다린다(직접 만드는 것보다 늦지 않음).
+        private System.Threading.Tasks.Task<StagePrebuild> prebuild;
+        private (int seed, float target, int stage) prebuildKey; // 덜 끝난 것을 기다리기 전에 다른 판이면 버리려고
+
+        private void StartPrebuild(RunSave.Data data)
+        {
+            prebuild = null;
+            if (!roomGrid || data == null) return;
+            int stage = StageRoster.Clamp(data.stage);
+            int stageSeed = RunFlowRule.StageSeed(data.seed, stage);
+            float target = data.targetSeconds > 0f ? data.targetSeconds : targetMinutes * 60f;
+            prebuildKey = (stageSeed, target, stage);
+            prebuild = System.Threading.Tasks.Task.Run(() => StagePrebuild.Build(stageSeed, target, stage));
+        }
+
+        private StagePrebuild TakePrebuilt(int stageSeed, float targetSeconds, int stage)
+        {
+            var task = prebuild;
+            prebuild = null;
+            if (task == null) return null;
+            if (prebuildKey.seed != stageSeed || prebuildKey.stage != stage || prebuildKey.target != targetSeconds) return null; // 다른 판 (시작 화면에서 새 판 등): 기다리지 않고 버림
+            try
+            {
+                var built = task.Result; // 덜 끝났으면 여기서 기다린다
+                return built != null && built.Matches(stageSeed, targetSeconds, stage) ? built : null;
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning($"[Stage] 미리 만든 스테이지를 못 써서 지금 만든다: {e.Message}");
+                return null;
+            }
         }
 
         // 지금 판(스테이지)의 플레이어·맵·HUD·남은 마법을 치운다. 다시 시작·쉼터 가기가 같이 쓴다.
