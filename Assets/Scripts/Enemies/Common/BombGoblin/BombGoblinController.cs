@@ -145,7 +145,10 @@ namespace IBlameYou.Enemies
             foreach (var hit in OverlapQuery.Circle(center, BombGoblinRule.Radius, blastOverlaps))
             {
                 var health = hit.GetComponentInParent<HealthSystem>();
-                if (health == null || health.IsDead || !blasted.Add(health)) continue;
+                if (health == null || health.IsDead || blasted.Contains(health)) continue;
+                // 벽·바닥 너머(옆 방·아래층)는 맞히지 않는다 (버그 점검 2026-12-07). 한쪽 발판은 막지 않는다 (SolidCast)
+                if (ground != 0 && SolidCast.Linecast(center, hit.bounds.ClosestPoint(center), ground).collider != null) continue;
+                blasted.Add(health);
                 if (health.GetComponent<EnemyController>() != null)
                 {
                     DamageCalculator.Strike(Stats, health, DamageKind.Physical, Element.Neutral, enemyMultiplier);
