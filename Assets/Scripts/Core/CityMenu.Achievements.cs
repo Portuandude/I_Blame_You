@@ -111,7 +111,7 @@ namespace IBlameYou.Core
             for (int i = 0; i < AchievementTabCount; i++)
             {
                 if (i > 0) GUILayout.Space(6f);
-                string label = achievementTab == i ? $"<b><color=#ffd24d>{labels[i]}</color></b>" : labels[i]; // 고른 쪽은 금색 굵게 (▶는 4칸에 넘쳐 뺌)
+                string label = achievementTab == i ? $"<b><color=#ffd24d>{labels[i]}</color></b>" : labels[i]; // 고른 쪽은 금색 굵게 (▶는 칸에 넘쳐 뺌, 5칸)
                 if (CuteButton.LayoutButton(label, tabStyle, GUILayout.Height(34f))) SelectAchievementTab(i);
             }
             GUILayout.EndHorizontal();
