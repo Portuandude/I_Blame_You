@@ -125,7 +125,10 @@ namespace IBlameYou.Core
             if (enemy is TreasureGoblinController) Report(AchievementStat.TreasureGoblins, 1);
             switch (RunGold.RankOf(enemy))
             {
-                case EnemyRank.Elite: Report(AchievementStat.EliteKills, 1); break;
+                case EnemyRank.Elite:
+                    Report(AchievementStat.EliteKills, 1);
+                    if (enemy.GetComponent<EliteAffixMark>() != null) Report(AchievementStat.AffixElitesKilled, 1); // 스테이지 3~5 변이 정예
+                    break;
                 case EnemyRank.MidBoss: Report(AchievementStat.MidBossKills, 1); break;
             }
         }
