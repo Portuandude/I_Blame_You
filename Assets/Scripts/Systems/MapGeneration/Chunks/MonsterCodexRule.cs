@@ -47,6 +47,7 @@ namespace IBlameYou.Systems
             new MonsterCodexEntry(StageEnemy.Kobold, "코볼트", MonsterRank.Normal, 2, "고블린보다 한 수 위라고 우기는 숲의 돌격대. 실제로 조금 더 세다."),
             new MonsterCodexEntry(StageEnemy.BombGoblin, "폭탄 고블린", MonsterRank.Normal, 2, "가까이 오면 도화선에 불을 붙인다. 물을 끼얹으면 꺼지고, 불을 붙이면 그 자리에서 펑."),
             new MonsterCodexEntry(StageEnemy.BurrowKobold, "땅굴 코볼트", MonsterRank.Normal, 2, "땅속으로 숨어 발밑에서 튀어나온다. 흙더미에 물을 부으면 콜록거리며 기어 나온다."),
+            new MonsterCodexEntry(StageEnemy.ForestBat, "덤불 박쥐", MonsterRank.Normal, 2, "머리 위에서 빙빙 돌다가 끽 소리를 내고 내리꽂는다. 높이 뛰어야 마법이 닿는다."),
             new MonsterCodexEntry(StageEnemy.KoboldNetter, "그물 코볼트", MonsterRank.Normal, 2, "그물을 던져 발을 묶는다. 묶이면 이동 키를 마구 눌러 빠져나오자."),
             new MonsterCodexEntry(StageEnemy.KoboldShaman, "코볼트 주술사", MonsterRank.Elite, 2, "뒤에서 북을 치며 부하를 부르고 상처를 낫게 한다. 다가가면 펑 하고 사라진다. 불이 닿으면 북이 멎는다."),
             new MonsterCodexEntry(StageEnemy.Warg, "와르그", MonsterRank.Elite, 2, "코볼트 족장이 길들인 늑대. 짝을 잃으면 더 빨라진다."),
@@ -102,6 +103,7 @@ namespace IBlameYou.Systems
                 case "BombGoblin": kind = StageEnemy.BombGoblin; return true;
                 case "KoboldShaman": kind = StageEnemy.KoboldShaman; return true;
                 case "BurrowKobold": kind = StageEnemy.BurrowKobold; return true;
+                case "ForestBat": kind = StageEnemy.ForestBat; return true;
                 default: return false;
             }
         }

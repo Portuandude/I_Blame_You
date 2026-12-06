@@ -58,6 +58,12 @@ namespace IBlameYou.Systems
                     if (roll < kobold) return StageEnemy.Kobold;
                     // 고블린 자리의 일부는 폭탄 고블린 (2026-12-06 가안): 남은 값을 0~1로 다시 펴서 쓴다 → 코볼트 비율은 그대로
                     double rest = (roll - kobold) / Math.Max(1e-6, 1.0 - kobold);
+                    if (kind == StageEnemy.Slime)
+                    {
+                        // 슬라임 자리의 일부는 덤불 박쥐 (2026-12-07 가안). 나머지는 다시 펴서 고블린 자리와 같은 규칙
+                        if (ForestBatRule.IsSlimeSlotBat(rest, difficulty)) return StageEnemy.ForestBat;
+                        if (difficulty >= ForestBatRule.MinDifficulty) rest = (rest - ForestBatRule.Chance) / (1.0 - ForestBatRule.Chance);
+                    }
                     return difficulty >= BombGoblinMinDifficulty && rest < BombGoblinChance ? StageEnemy.BombGoblin : StageEnemy.Goblin;
                 }
                 case StageEnemy.GoblinSoldier:
