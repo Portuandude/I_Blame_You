@@ -85,6 +85,8 @@ namespace IBlameYou.Systems
 
             bool applied = !health.IsInvulnerable && !health.IsDead; // 쓰러진 대상은 TakeDamage가 무시하므로 피해 숫자·연출도 내지 않는다
             health.TakeDamage(damage);
+            if (applied && kind == DamageKind.Magic && attacker != null && attacker.GetComponent<IBlameYou.Player.PlayerCombat>() != null)
+                health.LastPlayerMagicTime = Time.time; // 아루 연계 베기 표시 (벨 마법이 맞은 때)
             if (applied)
             {
                 DamageNumbers.Show(health.transform.position, damage, critical, kind, element);

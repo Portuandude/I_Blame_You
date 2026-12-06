@@ -18,6 +18,8 @@ namespace IBlameYou.Systems
         public bool IsInvulnerable => Invulnerable || Time.time < graceUntil;
         public bool GraceActive => Time.time < graceUntil; // 시간 무적만 (깜빡임 연출용)
         private float graceUntil = -1f;
+        // 플레이어 마법이 마지막으로 들어간 때 (아루 연계 베기, AruActionRules.IsCombo). DamageCalculator가 적에게만 적는다.
+        public float LastPlayerMagicTime { get; set; } = -1f;
         public event Action<float, float> HealthChanged;
         public event Action<float> Damaged; // 무적 등으로 무시되지 않고 실제로 데미지가 들어갔을 때만 발생
         public event Action DeathPrevented;
