@@ -34,6 +34,10 @@ namespace IBlameYou.Enemies
 
         public bool Lit => lit;
 
+        public static event System.Action Defused;          // 물 마법으로 도화선이 꺼졌다 (업적)
+        public static event System.Action FireDetonated;    // 불 마법에 맞아 터졌다 (한마디)
+        public static event System.Action<int> BlastKilled; // 폭발로 쓰러진 다른 적 수 (0이면 오지 않는다, 업적)
+
         protected override bool ContactDamageActive => false; // 몸으로 부딪혀서는 다치지 않는다 (폭발로만)
 
         public void Configure(LayerMask groundMask) => ground = groundMask;
@@ -59,7 +63,7 @@ namespace IBlameYou.Enemies
             {
                 var reaction = pending;
                 pending = BombReaction.None;
-                if (reaction == BombReaction.Detonate) { Explode(); return; }
+                if (reaction == BombReaction.Detonate) { FireDetonated?.Invoke(); Explode(); return; }
                 if (reaction == BombReaction.Defuse && lit) Defuse();
             }
 
@@ -95,7 +99,10 @@ namespace IBlameYou.Enemies
 
         protected override void OnDied()
         {
-            if (BombGoblinRule.ExplodesOnDeath(lit, pending == BombReaction.Detonate)) Explode();
+            bool byFire = pending == BombReaction.Detonate;
+            if (!BombGoblinRule.ExplodesOnDeath(lit, byFire)) return;
+            if (byFire && !exploded) FireDetonated?.Invoke();
+            Explode();
         }
 
         private void Light()
@@ -113,6 +120,7 @@ namespace IBlameYou.Enemies
             dazedUntil = Time.time + BombGoblinRule.DefuseStun;
             if (body != null) body.color = baseColor;
             GameAudio.PlaySfx("FlameSizzle", 0.8f, 0.05f);
+            Defused?.Invoke();
             EffectLibrary.PlayHit(Element.Water, transform.position + Vector3.up * 0.9f, 1.2f);
             DamageNumbers.ShowText(transform.position + new Vector3(0f, 1.6f, 0f), "치익…", new Color(0.7f, 0.85f, 1f), 0.7f);
         }
@@ -133,16 +141,21 @@ namespace IBlameYou.Enemies
             blasted.Clear();
             blasted.Add(Health);
             float enemyMultiplier = BombGoblinRule.EnemyDamage / Mathf.Max(1f, Stats.Stats.physicalDamage);
+            int killed = 0;
             foreach (var hit in OverlapQuery.Circle(center, BombGoblinRule.Radius, blastOverlaps))
             {
                 var health = hit.GetComponentInParent<HealthSystem>();
                 if (health == null || health.IsDead || !blasted.Add(health)) continue;
                 if (health.GetComponent<EnemyController>() != null)
+                {
                     DamageCalculator.Strike(Stats, health, DamageKind.Physical, Element.Neutral, enemyMultiplier);
+                    if (health.IsDead) killed++;
+                }
                 else
                     StrikePlayer(health, BombGoblinRule.PlayerDamageMultiplier);
             }
 
+            if (killed > 0) BlastKilled?.Invoke(killed);
             if (body != null) body.color = baseColor;
             if (!Health.IsDead) Health.Drain(Health.Current);
         }

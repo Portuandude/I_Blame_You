@@ -33,6 +33,10 @@ namespace IBlameYou.Puzzles
         private int hintElement = -1;
         private Vector3 hintBaseScale;
         private bool solved;
+        private bool hinted; // 이 방에 들어와 있는 동안 힌트(벽화 깜빡임)를 봤는지
+
+        public static event Action HintShown;    // 벽화 힌트가 깜빡이기 시작했다 (한마디)
+        public static event Action<bool> Solved; // 상성 금고를 이 자리에서 다 열었다 (힌트를 봤는지, 업적)
 
         public static CounterSeal Create(Transform parent, Vector2 muralBottom, Vector2 gateBottom, float gateHeight, Element[] shownElements,
             bool alreadySolved, int startStep, Action<int> onStep, Action onOpened)
@@ -51,6 +55,7 @@ namespace IBlameYou.Puzzles
             ElementGate.CreateCounter(parent, gateBottom, gateHeight, shownElements, required, alreadySolved, () =>
             {
                 seal.Solve();
+                Solved?.Invoke(seal.hinted);
                 onOpened?.Invoke();
             }, startStep, s =>
             {
@@ -116,6 +121,8 @@ namespace IBlameYou.Puzzles
         {
             if (!ringIcons.TryGetValue(element, out var icon) || icon == null) return;
             hintElement = element;
+            hinted = true;
+            HintShown?.Invoke();
             hintBaseScale = icon.transform.localScale;
         }
 
