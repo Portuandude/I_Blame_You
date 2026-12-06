@@ -96,7 +96,9 @@ namespace IBlameYou.Tests
         {
             Assert.AreEqual(BanterMoment.StageStart, BanterRule.StartMoment(1));
             Assert.AreEqual(BanterMoment.ForestStart, BanterRule.StartMoment(2));
-            Assert.AreEqual(BanterMoment.StageStart, BanterRule.StartMoment(3), "3~5 테마는 미정이라 숲 이야기는 2에서만");
+            Assert.AreEqual(BanterMoment.HalfwayStart, BanterRule.StartMoment(3), "3~5 테마는 미정이라 숲 이야기는 2에서만, 3·4는 진행 이야기");
+            Assert.AreEqual(BanterMoment.HalfwayStart, BanterRule.StartMoment(4));
+            Assert.AreEqual(BanterMoment.FinalStageStart, BanterRule.StartMoment(5));
             Assert.IsFalse(BanterRule.Important(BanterMoment.NewMonster), "새 적 한마디는 간격을 지킨다");
             Assert.Greater(BanterRule.Pick(BanterMoment.NewMonster, 3, 0).Length, 0);
             Assert.AreEqual(BanterMoment.ForestBossDoor, BanterRule.ForRoom(RoomKind.Boss, 2));
