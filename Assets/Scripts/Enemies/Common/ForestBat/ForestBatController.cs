@@ -25,7 +25,8 @@ namespace IBlameYou.Enemies
         private Color baseColor = Color.white;
         private Vector3 wingScale = Vector3.one;
 
-        public static event System.Action Swooped; // 내리꽂기 시작 (한마디 후보)
+        public static event System.Action Swooped;      // 내리꽂기 시작 (한마디 후보)
+        public static event System.Action ShotDownAloft; // 맴도는 중(헐떡이거나 내리꽂는 중 말고)에 쓰러짐 (업적·한마디)
 
         protected override bool ContactDamageActive => phase == Phase.Swoop;
 
@@ -95,6 +96,7 @@ namespace IBlameYou.Enemies
 
         protected override void OnDied()
         {
+            if (phase == Phase.Hover || phase == Phase.Climb || phase == Phase.Warn) ShotDownAloft?.Invoke();
             Rb.gravityScale = 3f; // 날개가 멈추면 떨어진다
             if (bodyRenderer != null) bodyRenderer.color = baseColor;
         }
