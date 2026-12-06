@@ -53,5 +53,16 @@ namespace IBlameYou.Tests
                 Assert.IsNotEmpty(EliteAffixRule.Prefix(a));
             Assert.IsNull(EliteAffixRule.Prefix(EliteAffix.None));
         }
+
+        [Test]
+        public void AffixedElitesGiveMoreGoldAndCountForAchievement()
+        {
+            Assert.AreEqual(30, EliteAffixRule.GoldFor(20, EliteAffix.Swift));
+            Assert.AreEqual(17, EliteAffixRule.GoldFor(11, EliteAffix.Frenzied), "올림");
+            Assert.AreEqual(20, EliteAffixRule.GoldFor(20, EliteAffix.None));
+            Assert.AreEqual(0, EliteAffixRule.GoldFor(0, EliteAffix.Tough));
+            Assert.IsTrue(AchievementRule.IsCumulative(AchievementStat.AffixElitesKilled));
+            Assert.AreEqual(AchievementStat.AffixElitesKilled, AchievementRule.Get(AchievementId.AffixHunter).Stat);
+        }
     }
 }
