@@ -14,6 +14,17 @@ namespace IBlameYou.Tests
         }
 
         [Test]
+        public void Melee_ComboOnlyRightAfterBelMagic()
+        {
+            Assert.IsFalse(AruActionRules.IsCombo(5f, -1f), "마법을 안 맞은 적");
+            Assert.IsTrue(AruActionRules.IsCombo(5f, 4.5f));
+            Assert.IsTrue(AruActionRules.IsCombo(5f, 5f - AruActionRules.ComboWindow));
+            Assert.IsFalse(AruActionRules.IsCombo(5f, 5f - AruActionRules.ComboWindow - 0.01f), "너무 늦음");
+            Assert.IsFalse(AruActionRules.IsCombo(1f, 3f), "시계가 되돌아간 지난 판 값");
+            Assert.Greater(AruActionRules.ComboMultiplier, 1f);
+        }
+
+        [Test]
         public void Melee_ManaOncePerSwing()
         {
             Assert.AreEqual(0f, AruActionRules.ManaFor(0));
