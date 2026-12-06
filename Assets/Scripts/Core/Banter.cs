@@ -74,6 +74,9 @@ namespace IBlameYou.Core
 
         private bool Talking => lines != null;
 
+        // 쉼터·광장 창(상인·수정 탑·아카데미·메뉴)은 시간을 멈추지 않으므로, 열린 동안 말풍선을 숨기고 줄 시간도 멈춘다 (리뷰 LOW)
+        private bool HubWindowOpen => hub != null && hub.Locked;
+
         private void Update()
         {
             if (!Allowed)
@@ -109,7 +112,7 @@ namespace IBlameYou.Core
                 TrySpeak(moment);
             }
 
-            if (Talking)
+            if (Talking && !HubWindowOpen)
             {
                 lineLeft -= Time.deltaTime;
                 if (lineLeft <= 0f)
@@ -124,7 +127,7 @@ namespace IBlameYou.Core
         private void LateUpdate()
         {
             if (bubble == null) return;
-            bool show = Talking && player != null && Time.timeScale > 0f; // 창이 열려 멈춘 동안은 숨김 (시간도 멈춰 이어서 나온다)
+            bool show = Talking && player != null && Time.timeScale > 0f && !HubWindowOpen; // 창이 열려 멈춘 동안은 숨김 (시간도 멈춰 이어서 나온다)
             if (bubble.activeSelf != show) bubble.SetActive(show);
             if (show) bubble.transform.position = player.transform.position + Vector3.up * BubbleHeight;
         }
