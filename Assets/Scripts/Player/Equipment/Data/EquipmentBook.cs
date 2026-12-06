@@ -39,7 +39,14 @@ namespace IBlameYou.Player
         ThornStaff,
         SeaBreezeStaff,
         SandBoots,
-        SparkShoes
+        SparkShoes,
+        // 2026-12-06 셋째 묶음 (C6, 가안): 숲(스테이지 2) 느낌 이름, 지금 있는 능력치만 써서 아직 없던 조합
+        WargCloak,
+        LanternRobe,
+        BoneStaff,
+        IcicleStaff,
+        VineSandals,
+        WebbedShoes
     }
 
     // 속성 능력치는 Element 순서(불, 물, 바람, 땅)로 붙여 둔다: FireDamage + 속성 번호.
@@ -114,7 +121,14 @@ namespace IBlameYou.Player
             Def(EquipmentId.ThornStaff, EquipSlot.Staff, "가시나무 지팡이", 60, S(EquipStat.PhysicalDamage, 2), S(EquipStat.CritChance, 0.04f)),
             Def(EquipmentId.SeaBreezeStaff, EquipSlot.Staff, "바닷바람 지팡이", 55, S(EquipStat.WaterDamage, 3), S(EquipStat.WindDamage, 3)),
             Def(EquipmentId.SandBoots, EquipSlot.Shoes, "모래 장화", 50, S(EquipStat.MaxStamina, 10), S(EquipStat.EarthDamage, 3), S(EquipStat.EarthDefense, 6)),
-            Def(EquipmentId.SparkShoes, EquipSlot.Shoes, "불똥 신발", 50, S(EquipStat.MoveSpeed, 0.03f), S(EquipStat.FireDamage, 3))
+            Def(EquipmentId.SparkShoes, EquipSlot.Shoes, "불똥 신발", 50, S(EquipStat.MoveSpeed, 0.03f), S(EquipStat.FireDamage, 3)),
+            // 2026-12-06 셋째 묶음 (가안): 기력 로브·마나+불 로브·물리+땅 지팡이·물+치명타 지팡이·기력 몰기 신발·물 신발
+            Def(EquipmentId.WargCloak, EquipSlot.Robe, "와르그 털 망토", 55, S(EquipStat.Defense, 4), S(EquipStat.MaxStamina, 10), S(EquipStat.MoveSpeed, 0.02f)),
+            Def(EquipmentId.LanternRobe, EquipSlot.Robe, "등불지기 로브", 55, S(EquipStat.MaxMana, 10), S(EquipStat.FireDamage, 2), S(EquipStat.FireDefense, 6)),
+            Def(EquipmentId.BoneStaff, EquipSlot.Staff, "코볼트 뼈 지팡이", 55, S(EquipStat.PhysicalDamage, 2), S(EquipStat.EarthDamage, 3)),
+            Def(EquipmentId.IcicleStaff, EquipSlot.Staff, "고드름 지팡이", 60, S(EquipStat.WaterDamage, 4), S(EquipStat.CritChance, 0.02f)),
+            Def(EquipmentId.VineSandals, EquipSlot.Shoes, "덩굴 짚신", 45, S(EquipStat.MaxStamina, 15), S(EquipStat.EarthDefense, 5)),
+            Def(EquipmentId.WebbedShoes, EquipSlot.Shoes, "물갈퀴 신발", 55, S(EquipStat.MoveSpeed, 0.03f), S(EquipStat.WaterDefense, 8), S(EquipStat.WaterDamage, 2))
         };
 
         // 아이콘 그림 이름 (Resources/UI/HUD/Equipment/<이름>.png). 새 장비 그림은 pixelfx 시안을 사람이 확인하기 전까지 같은 부위 비슷한 장비 그림을 빌려 쓴다.
@@ -134,6 +148,12 @@ namespace IBlameYou.Player
                 case EquipmentId.SeaBreezeStaff: return EquipmentId.DropletStaff;
                 case EquipmentId.SandBoots: return EquipmentId.MudBoots;
                 case EquipmentId.SparkShoes: return EquipmentId.BoltShoes;
+                case EquipmentId.WargCloak: return EquipmentId.ApprenticeRobe;
+                case EquipmentId.LanternRobe: return EquipmentId.FlameRobe;
+                case EquipmentId.BoneStaff: return EquipmentId.WoodStaff;
+                case EquipmentId.IcicleStaff: return EquipmentId.DropletStaff;
+                case EquipmentId.VineSandals: return EquipmentId.ClothShoes;
+                case EquipmentId.WebbedShoes: return EquipmentId.FeatherShoes;
                 default: return id;
             }
         }
