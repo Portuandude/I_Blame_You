@@ -92,10 +92,10 @@ namespace IBlameYou.Core
                 GUILayout.Label("결말마다 다른 길이 있다. 어떤 길이었는지는 둘이 기억할 일.", small);
             }
             else
-            {
-            GUILayout.Label($"<color=#ffd98a><b>달성 {AchievementRule.Summary(unlocked)}</b></color>  <size=12>({(dev ? "개발자 모드" : "일반 모드")} 기록)</size>", body);
-            GUILayout.Label(AchievementRule.RecordLine(Achievements.Stat(AchievementStat.Kills, dev), Achievements.Stat(AchievementStat.EliteKills, dev),
-                Achievements.Stat(AchievementStat.MidBossKills, dev), Achievements.Stat(AchievementStat.TreasureGoblins, dev),
+                {
+                GUILayout.Label($"<color=#ffd98a><b>달성 {AchievementRule.Summary(unlocked)}</b></color>  <size=12>({(dev ? "개발자 모드" : "일반 모드")} 기록)</size>", body);
+                GUILayout.Label(AchievementRule.RecordLine(Achievements.Stat(AchievementStat.Kills, dev), Achievements.Stat(AchievementStat.EliteKills, dev),
+                    Achievements.Stat(AchievementStat.MidBossKills, dev), Achievements.Stat(AchievementStat.TreasureGoblins, dev),
                 Achievements.Stat(AchievementStat.SplitChoices, dev), Achievements.Stat(AchievementStat.SoulStones, dev)), small); // 누적 기록 (길면 두 줄로 접힘)
             }
             GUILayout.Space(4f);
