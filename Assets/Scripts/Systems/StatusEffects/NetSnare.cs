@@ -23,6 +23,9 @@ namespace IBlameYou.Systems
         // 새로 묶였다 (아루·벨 한마디가 듣는다, 2026-12-06)
         public static event System.Action Caught;
 
+        // 그물에서 빠져나왔다: 걸린 뒤 흐른 초 (업적이 듣는다, 2026-12-06). 쓰러지거나 꺼져서 풀린 것은 아님
+        public static event System.Action<float> Escaped;
+
         public static bool IsSnared(GameObject player)
         {
             var snare = player != null ? player.GetComponent<NetSnare>() : null;
@@ -96,6 +99,7 @@ namespace IBlameYou.Systems
             {
                 GameAudio.PlaySfx("Dash", 0.4f, 0.1f);
                 EffectLibrary.PlayOneShot(transform.position + Vector3.up * 0.5f, null, 12f, NetColor, 0.9f);
+                Escaped?.Invoke(Time.time - startedAt);
             }
         }
 
