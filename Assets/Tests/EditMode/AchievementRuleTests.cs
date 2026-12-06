@@ -31,6 +31,15 @@ namespace IBlameYou.Tests
             Assert.AreEqual(RelicBook.All.Length, AchievementRule.Get(AchievementId.RelicCodex).Target);
             Assert.AreEqual(EndingRule.DistinctEndingCount, AchievementRule.Get(AchievementId.AllEndings).Target);
             Assert.AreEqual(CrystalTowerRule.TotalLevels, AchievementRule.Get(AchievementId.TowerRestored).Target);
+            Assert.AreEqual(EquipmentBook.All.Count, AchievementRule.GearTotal, "장비 수가 바뀌면 장비 도감 업적 목표도 바꾼다");
+            Assert.AreEqual(EquipmentBook.All.Count, AchievementRule.Get(AchievementId.GearCodexDone).Target);
+            Assert.IsTrue(AchievementRule.IsCumulative(AchievementStat.PuzzlesSolved), "방 이벤트는 누적");
+            Assert.IsTrue(AchievementRule.IsCumulative(AchievementStat.CursedChests));
+            Assert.IsTrue(AchievementRule.IsCumulative(AchievementStat.Ambushes));
+            Assert.AreEqual(2, AchievementRule.Gain(1, 3), "늘어난 만큼만");
+            Assert.AreEqual(0, AchievementRule.Gain(3, 3));
+            Assert.AreEqual(0, AchievementRule.Gain(3, 0), "새 스테이지(기록 0)는 빼지 않는다");
+            Assert.IsFalse(AchievementRule.IsCumulative(AchievementStat.GearFound), "장비 도감 수는 최고 값 (끼울 때마다 다시 센 수를 알린다)");
         }
 
         [Test]
@@ -51,8 +60,8 @@ namespace IBlameYou.Tests
             CollectionAssert.IsEmpty(AchievementRule.Reached(AchievementStat.Kills, 0));
             CollectionAssert.AreEquivalent(new[] { AchievementId.FirstHunt }, AchievementRule.Reached(AchievementStat.Kills, 99));
             CollectionAssert.AreEquivalent(new[] { AchievementId.FirstHunt, AchievementId.Hunter }, AchievementRule.Reached(AchievementStat.Kills, 100));
-            CollectionAssert.AreEquivalent(new[] { AchievementId.Stage1, AchievementId.Stage3 }, AchievementRule.Reached(AchievementStat.StageCleared, 4));
-            CollectionAssert.AreEquivalent(new[] { AchievementId.Stage1, AchievementId.Stage3, AchievementId.Stage5 }, AchievementRule.Reached(AchievementStat.StageCleared, 5));
+            CollectionAssert.AreEquivalent(new[] { AchievementId.Stage1, AchievementId.Stage2, AchievementId.Stage3, AchievementId.Stage4 }, AchievementRule.Reached(AchievementStat.StageCleared, 4));
+            CollectionAssert.AreEquivalent(new[] { AchievementId.Stage1, AchievementId.Stage2, AchievementId.Stage3, AchievementId.Stage4, AchievementId.Stage5 }, AchievementRule.Reached(AchievementStat.StageCleared, 5));
         }
 
         [Test]

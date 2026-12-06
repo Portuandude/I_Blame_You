@@ -17,6 +17,9 @@ namespace IBlameYou.Core
         private static readonly Color AcademyTint = new Color(0.78f, 0.86f, 1f);
         private const float CrystalHeight = 5.2f;
 
+        // 어떻게 왔는지 (아루·벨 한마디가 판을 마치고 왔을 때만 말한다 — Core/Banter)
+        public CityArrival Arrival { get; private set; }
+
         // 광장을 만들고 플레이어·카메라를 준비한다. 무엇이 빠져 만들 수 없으면 null (CityMenu는 예전 메뉴 창만 쓴다).
         public static CityPlaza Create(CityArrival arrival, int towerLevels)
         {
@@ -25,6 +28,7 @@ namespace IBlameYou.Core
 
         private void Build(CityArrival arrival, int towerLevels)
         {
+            Arrival = arrival;
             BuildRoom(new Vector2(CityPlazaRule.OriginX, CityPlazaRule.OriginY), CityPlazaRule.Cols, CityPlazaRule.WallWidth, CityPlazaRule.FloorTop,
                 CityPlazaRule.ViewHeight, CityPlazaRule.SpotXs(), CityPlazaRule.InteractHalfWidth, CityPlazaRule.StartX(arrival));
             float ground = origin.y + CityPlazaRule.FloorTop;

@@ -28,6 +28,8 @@ namespace IBlameYou.Core
         private const string KeyRevivals = "Hidden.Revivals";     // 숨은 능력치: 부활 횟수 (인과율 = HiddenStatsRule.Causality). 일반 모드만
         private const string KeyAlignment = "Hidden.Align.";      // 숨은 능력치: 선악도 (뒤에 A/B). 일반 모드만
         private const string KeyKeyNpcAlive = "Hidden.KeyNpcAlive"; // 핵심 NPC 생사 (E6, 1명). 1 = 생존(처음). 일반 모드만
+        private const string KeyGearCodex = "Codex.Gear";         // 장비 도감 0~30번 (GearCodex, 2026-12-06). 모드별
+        private const string KeyGearCodexHigh = "Codex.Gear2";    // 31~61번
         private const string KeyEndings = "Codex.Endings";        // 본 엔딩 (EndingRule.WithSeen 비트 마스크). 모드별, 슬롯·새 게임과 상관없이 남는다 (E7)
 
         private static bool settingsLoaded;
@@ -321,6 +323,31 @@ namespace IBlameYou.Core
             PlayerPrefs.SetInt(ModeKey(KeyRelicCodexHigh, dev), RelicCodex.High(next));
             PlayerPrefs.Save();
             Achievements.Report(AchievementStat.RelicsFound, Achievements.RelicsFound(dev), dev); // 업적 "유물 수집가"·"유물 도감 완성"
+            return true;
+        }
+
+        // 장비 도감 (2026-12-06, GearCodex): 한 번이라도 낀 장비. 유물 도감처럼 모드별, 저장 키 둘(31비트씩)로 나눈다.
+        public static long GearCodexMask(bool devMode) =>
+            RelicCodex.Join(PlayerPrefs.GetInt(ModeKey(KeyGearCodex, devMode), 0), PlayerPrefs.GetInt(ModeKey(KeyGearCodexHigh, devMode), 0));
+
+        // 상점 진열에 NEW를 붙일지: 장비 도감에 없는 장비. 기능 테스트 모드는 기록하지 않으므로 붙이지 않는다.
+        public static bool IsNewGear(int gearId) =>
+            !GameSession.FeatureTest && gearId >= 0 && gearId < IBlameYou.Player.GearCodex.MaxGear
+            && !IBlameYou.Player.GearCodex.Has(GearCodexMask(GameSession.DevMode), gearId);
+
+        // 장비를 끼면 도감에 남긴다. 처음 낀 장비면 true. 기능 테스트 모드는 기록하지 않는다.
+        public static bool RecordGear(int gearId)
+        {
+            if (gearId < 0 || gearId >= IBlameYou.Player.GearCodex.MaxGear) return false;
+            if (GameSession.FeatureTest) return false;
+            bool dev = GameSession.DevMode;
+            long mask = GearCodexMask(dev);
+            if (IBlameYou.Player.GearCodex.Has(mask, gearId)) return false;
+            long next = IBlameYou.Player.GearCodex.With(mask, gearId);
+            PlayerPrefs.SetInt(ModeKey(KeyGearCodex, dev), RelicCodex.Low(next));
+            PlayerPrefs.SetInt(ModeKey(KeyGearCodexHigh, dev), RelicCodex.High(next));
+            PlayerPrefs.Save();
+            Achievements.Report(AchievementStat.GearFound, IBlameYou.Player.GearCodex.Count(next), dev); // 업적 "옷장 정리"·"장비 도감 완성"
             return true;
         }
 

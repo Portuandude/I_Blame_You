@@ -133,6 +133,8 @@ namespace IBlameYou.Core
             return sprite;
         }
 
+        public bool Locked => locked; // 창이 열려 있는지 (아루·벨 한마디가 창 뒤에서 흘러가지 않게 — Core/Banter)
+
         // 창이 열린 동안 몸을 묶는다 (판의 HUD 창과 같은 PlayerControlState.Locked)
         public void Lock(bool value)
         {

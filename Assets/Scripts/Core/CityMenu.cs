@@ -157,10 +157,10 @@ namespace IBlameYou.Core
             bool dev = GameSession.DevMode;
 
             GUILayout.BeginArea(new Rect(area.x + 28f, area.y + 18f, width - 56f, height - 36f));
-            GUILayout.Label(towerOpen ? "수정 탑" : academyOpen ? "아카데미" : achievementsOpen ? (endingsTab ? "엔딩 목록" : "업적") : "마법 도시 클라리온", title, GUILayout.Height(52f));
+            GUILayout.Label(towerOpen ? "수정 탑" : academyOpen ? "아카데미" : achievementsOpen ? AchievementTabTitle : "마법 도시 클라리온", title, GUILayout.Height(52f));
             GUILayout.Label(towerOpen ? "영혼석을 바치면 몸이 튼튼해진다. 바칠수록 수정의 금이 메워진다."
                 : academyOpen ? "\"역사상 가장 시끄러운 입학생들이군.\" 영혼석을 내면 이 세계의 주문을 가르쳐 준다."
-                : achievementsOpen ? (endingsTab ? "둘이 지나온 끝들. 세계는 처음으로 돌아가도 기억은 남는다." : "둘이 함께 해낸 일들. 누구 덕인지는 묻지 말자.")
+                : achievementsOpen ? AchievementTabSubtitle
                 : "금이 간 수정 탑 아래 광장. 성문 밖에는 괴물이 다가오고 있다.", small);
             GUILayout.Space(10f);
             string mode = dev ? "개발자 모드" : "일반 모드";
@@ -185,10 +185,10 @@ namespace IBlameYou.Core
                 back = MenuButton(SlotBack, plaza != null ? "시작 화면" : "시작 화면 (Esc)", 40f, pressed);
             }
             GUILayout.FlexibleSpace();
-            GUILayout.Label(towerOpen ? "↑↓ 고르기 · Enter 바치기 · Esc 돌아가기" : achievementsOpen ? "←→ 업적·엔딩 · ↑↓ 넘겨 보기 · Enter·Esc 돌아가기" : academyOpen ? "↑↓ 고르기 · Enter 배우기 · Esc 돌아가기" : plaza != null ? "↑↓ 고르기 · Enter 누르기 · Esc 광장으로" : "↑↓ 고르기 · Enter 누르기", small);
+            GUILayout.Label(towerOpen ? "↑↓ 고르기 · Enter 바치기 · Esc 돌아가기" : achievementsOpen ? "←→·Tab 쪽 바꾸기 · ↑↓ 넘겨 보기 · Enter·Esc 돌아가기" : academyOpen ? "↑↓ 고르기 · Enter 배우기 · Esc 돌아가기" : plaza != null ? "↑↓ 고르기 · Enter 누르기 · Esc 광장으로" : "↑↓ 고르기 · Enter 누르기", small);
             GUILayout.EndArea();
             GUI.matrix = screenMatrix;
-            ApplyPendingEndingsTab(); // 업적 ↔ 엔딩 목록은 그리기가 끝난 뒤 바꾼다
+            ApplyPendingAchievementTab(); // 업적 · 엔딩 목록 · 장비 도감 쪽은 그리기가 끝난 뒤 바꾼다
 
             if (pressed == CloseSubPressed)
             {
@@ -257,9 +257,12 @@ namespace IBlameYou.Core
             if (achievementsOpen && (e.keyCode == KeyCode.LeftArrow || e.keyCode == KeyCode.RightArrow || e.keyCode == KeyCode.Tab
                 || e.keyCode == KeyCode.A || e.keyCode == KeyCode.D))
             {
-                // 업적 ↔ 엔딩 목록 (←·A = 업적, →·D = 엔딩, Tab = 바꾸기)
+                // 업적 · 엔딩 목록 · 장비 도감 (←·A = 왼쪽 쪽, →·D = 오른쪽 쪽, Tab = 다음 쪽으로 돌기)
                 e.Use();
-                ToggleEndingsTab(e.keyCode == KeyCode.Tab ? !endingsTab : e.keyCode == KeyCode.RightArrow || e.keyCode == KeyCode.D);
+                int next = e.keyCode == KeyCode.Tab ? (achievementTab + 1) % AchievementTabCount
+                    : e.keyCode == KeyCode.RightArrow || e.keyCode == KeyCode.D ? Mathf.Min(achievementTab + 1, AchievementTabCount - 1)
+                    : Mathf.Max(achievementTab - 1, 0);
+                SelectAchievementTab(next);
                 return -1;
             }
             int step = 0;

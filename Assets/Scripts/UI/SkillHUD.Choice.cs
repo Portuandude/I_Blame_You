@@ -64,6 +64,8 @@ namespace IBlameYou.UI
             IBlameYou.Core.SaveData.AddAlignment("B", ChoiceRouletteRule.AlignmentDelta(choiceAlignment, choiceB));
             IBlameYou.Core.Achievements.Report(AchievementStat.Choices, 1); // 업적 "둘이서 정하기"
             if (choiceSpun) IBlameYou.Core.Achievements.Report(AchievementStat.SplitChoices, 1); // 업적 "누구 탓이야?"·"룰렛 단골"
+            var banter = BanterRule.ForRoulette(choiceSpun, choiceA, choiceResult);
+            if (banter.HasValue) IBlameYou.Core.Banter.Notify(banter.Value); // 룰렛에 진 쪽이 투덜 (아루·벨 한마디, 가안)
             done?.Invoke(choiceResult);
         }
 

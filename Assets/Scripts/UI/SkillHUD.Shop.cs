@@ -153,7 +153,7 @@ namespace IBlameYou.UI
                     var item = shop.Stock[i];
                     var current = equip.Get(item.Slot);
                     int cost = EquipmentShop.NetCost(item, current, rate);
-                    DrawShopItem(row, $"{i + 1}. ", item, labelRich, smallRich);
+                    DrawShopItem(row, $"{i + 1}. ", item, labelRich, smallRich, true);
                     bool wasEnabled = GUI.enabled;
                     GUI.enabled = shop.CanBuy(i, current, gold, rate);
                     string price = current != null ? $"{cost} G <size=11>(-{current.SellPrice})</size>" : $"{cost} G";
@@ -198,13 +198,16 @@ namespace IBlameYou.UI
             GUI.matrix = fitMatrix;
         }
 
+        public const string NewGearTag = " <b><color=#7dff7a>NEW</color></b>";
+
         // 아이콘 + 이름 + 능력치 한 줄
-        private void DrawShopItem(Rect row, string prefix, EquipmentItem item, GUIStyle labelRich, GUIStyle smallRich)
+        // markNew: 장비 도감에 없는(껴 본 적 없는) 진열 장비 이름 뒤에 NEW (2026-12-06, 유물 카드 NEW와 같은 색)
+        private void DrawShopItem(Rect row, string prefix, EquipmentItem item, GUIStyle labelRich, GUIStyle smallRich, bool markNew = false)
         {
             var icon = EquipmentIcon(item.Id);
             if (icon != null) GUI.DrawTexture(new Rect(row.x + 8f, row.y + 6f, 32f, 32f), icon, ScaleMode.ScaleToFit);
             GUI.Label(new Rect(row.x + 46f, row.y + 2f, row.width - 320f, 22f),
-                $"{prefix}<b><color={ItemNameColor}>{item.Name}</color></b>", labelRich);
+                $"{prefix}<b><color={ItemNameColor}>{item.Name}</color></b>" + (markNew && IBlameYou.Core.SaveData.IsNewGear((int)item.Id) ? NewGearTag : ""), labelRich);
             var stats = new System.Text.StringBuilder();
             foreach (var s in item.Stats())
             {
