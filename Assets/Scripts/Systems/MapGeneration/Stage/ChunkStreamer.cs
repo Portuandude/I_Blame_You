@@ -320,8 +320,9 @@ namespace IBlameYou.Systems
                         // 바람 상자 (Puzzles/WindBox): 밀어 둔 자리를 기억해 다시 들어와도 그 자리에. Direction = 선반 왼쪽 열, Width = 선반 폭
                         int boxChunk = index;
                         int boxColumn = windBoxColumns.TryGetValue(index, out int keptColumn) ? keptColumn : f.X;
-                        IBlameYou.Puzzles.WindBox.Create(root, chunk, new Vector2(ox, oy), boxColumn, f.Y, f.Direction, f.Width,
+                        var windBox = IBlameYou.Puzzles.WindBox.Create(root, chunk, new Vector2(ox, oy), boxColumn, f.Y, f.Direction, f.Width,
                             column => windBoxColumns[boxChunk] = column);
+                        windBox.ConfigureDrift(f.X, WindBoxDriftRule.DriftSeconds(chunk.Stage)); // 스테이지 3부터 되밀림 (가안)
                         break;
                     case FeatureKind.CoinPile:
                         SpawnCoinPile(root, CoinPileKey(index, coinOrdinal++), new Vector2(ox + f.X + 0.5f, oy + f.Y), chunk.Difficulty);
