@@ -51,6 +51,7 @@ namespace IBlameYou.Tests
             Assert.AreEqual("와르그 · 정예 · 쓰러뜨림 3", MonsterCodexRule.NameLine(warg, 3));
             Assert.AreEqual(warg.Description, MonsterCodexRule.DescriptionLine(warg, 3));
             Assert.AreEqual("9999+", MonsterCodexRule.FormatCount(12000));
+            Assert.AreEqual("◆ 몬스터 도감 — 와르그", MonsterCodexRule.NewEntryTitle(warg));
         }
 
         [Test]
