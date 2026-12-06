@@ -83,6 +83,7 @@ namespace IBlameYou.Tests
             Assert.IsNull(BanterRule.ForRoom(RoomKind.Combat));
             Assert.AreEqual(BanterMoment.ManaSpring, BanterRule.ForRoom(RoomKind.ManaSpring));
             Assert.AreEqual(BanterMoment.AlignmentRoom, BanterRule.ForRoom(RoomKind.Alignment));
+            Assert.AreEqual(BanterMoment.TreasureRoom, BanterRule.ForRoom(RoomKind.Treasure));
             Assert.IsNull(BanterRule.ForRoulette(false, 0, 0), "둘이 같은 걸 고르면 룰렛 한마디 없음");
             Assert.AreEqual(BanterMoment.RouletteAru, BanterRule.ForRoulette(true, 1, 1));
             Assert.AreEqual(BanterMoment.RouletteBel, BanterRule.ForRoulette(true, 1, 0));
