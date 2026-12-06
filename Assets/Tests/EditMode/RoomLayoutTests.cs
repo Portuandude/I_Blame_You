@@ -536,5 +536,19 @@ namespace IBlameYou.Tests
                 System.Console.WriteLine($"목표 {target / 60f}분: 좌우 전투 방 평균 {total / (float)runs:0.00} · 최소 {min} · 최대 {max}");
             }
         }
+
+        // 정예 전투는 스테이지마다 1~2회 (2026-12-02 사람 결정 D5). 스테이지 1~5 모두.
+        [Test]
+        public void EveryStageHasOneOrTwoEliteFights()
+        {
+            for (int stage = 1; stage <= 5; stage++)
+                for (int seed = 0; seed < SeedCount; seed++)
+                {
+                    int elites = 0;
+                    foreach (var room in RoomLayout.Generate(seed, TargetSeconds, stage).Rooms)
+                        if (room.Kind == RoomKind.Elite) elites++;
+                    Assert.That(elites, Is.InRange(1, 2), $"stage {stage} seed {seed}");
+                }
+        }
     }
 }

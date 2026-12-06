@@ -32,6 +32,7 @@ namespace IBlameYou.Enemies
         private Collider2D bodyCollider;
         private Transform target;
         private HealthSystem targetHealthCache; // target의 체력 (FindTarget이 매번 GetComponent 하지 않게)
+        private Collider2D targetBodyCache;     // target의 몸 (발 높이를 재려고, ChaseStep)
         private float nextTargetSearchTime;
         private readonly Dictionary<HealthSystem, float> lastHitTime = new Dictionary<HealthSystem, float>();
         // 접촉 피해 겹침 결과를 담아 두고 다시 쓴다 (OverlapBoxAll은 적마다 물리 프레임마다 새 배열을 만든다). 적마다 따로 둬서 피해 처리 중 다른 조회가 덮어쓰지 않는다
@@ -159,6 +160,7 @@ namespace IBlameYou.Enemies
                 var player = FindFirstObjectByType<PlayerMovement>();
                 target = player != null ? player.transform : null;
                 targetHealthCache = target != null ? target.GetComponent<HealthSystem>() : null;
+                targetBodyCache = target != null ? target.GetComponent<Collider2D>() : null;
                 nextTargetSearchTime = Time.time + TargetSearchInterval;
             }
 
@@ -166,6 +168,130 @@ namespace IBlameYou.Enemies
             if (target != null && targetHealthCache != null && targetHealthCache.IsDead) return null;
 
             return target;
+        }
+
+        // ---- 추적 발판 오르내리기 (2026-12-02 사람 지시: "발판 위로 올라가거나 내려오면 못 따라오더라") ----
+        // 근접 적(고블린류·슬라임·코볼트)이 추적할 때 부른다. 감지기 값을 재서 ChaseNavRule에 묻고,
+        // 위 발판·낮은 턱이면 뛰어오르고(점프는 다음 물리 프레임 Move 뒤에 넣음), 아래면 한쪽 발판을 잠깐 무시해 뚫고 내려간다.
+        // 돌려주는 값은 걸어갈 방향(-1, 0, +1). stopDistance: 같은 층에서 이 가로 거리 안이면 멈춘다.
+        private const float NavJumpCooldown = 0.6f;
+        private const float DropIgnoreTime = 0.4f;
+        private bool navJumpPending;
+        private float navJumpVelocity;
+        private float nextNavJumpTime;
+        private Collider2D droppedPlatform;
+        private float dropRestoreTime;
+        private readonly RaycastHit2D[] navHits = new RaycastHit2D[8];
+
+        protected float ChaseStep(Transform chaseTarget, float stopDistance, LayerMask ground)
+        {
+            if (chaseTarget == null) return 0f;
+            var body = BodyBounds;
+            float feetY = body.min.y;
+            float targetFeetY = targetBodyCache != null && chaseTarget == target ? targetBodyCache.bounds.min.y : chaseTarget.position.y;
+            float dx = chaseTarget.position.x - body.center.x;
+            float dir = Mathf.Abs(dx) > ChaseNavRule.ArrivalTolerance ? Mathf.Sign(dx) : 0f;
+
+            var under = FirstHit(new Vector2(body.center.x, feetY + 0.05f), Vector2.down, 0.3f, ground, true);
+            var senses = new ChaseNavRule.Senses
+            {
+                Dx = dx,
+                Dy = targetFeetY - feetY,
+                Grounded = under.collider != null && Rb.linearVelocity.y <= 0.1f,
+                OnOneWay = under.collider != null && under.collider.usedByEffector,
+                WallAheadHeight = dir != 0f ? StepHeightAhead(body, dir, ground) : 0f,
+                LedgeAhead = dir != 0f && LedgeAhead(dir, ground),
+                DropDepth = dir != 0f ? DropDepthAhead(body, dir, ground) : float.PositiveInfinity,
+                PlatformAbove = PlatformAboveHeight(body, dir, ground),
+            };
+
+            var decision = ChaseNavRule.Decide(senses, stopDistance);
+            switch (decision.Action)
+            {
+                case ChaseNavRule.Action.Jump:
+                    if (Time.time >= nextNavJumpTime)
+                    {
+                        float gravity = Mathf.Abs(Physics2D.gravity.y) * Rb.gravityScale;
+                        navJumpVelocity = ChaseNavRule.JumpVelocity(decision.JumpRise, gravity);
+                        navJumpPending = navJumpVelocity > 0f;
+                        nextNavJumpTime = Time.time + NavJumpCooldown;
+                    }
+                    return decision.Direction;
+                case ChaseNavRule.Action.DropThrough:
+                    if (under.collider != null && bodyCollider != null)
+                    {
+                        // 앞서 뚫은 다른 발판이 아직 꺼져 있으면 먼저 되돌린다 (기록을 덮어써 영영 통과하게 되지 않게)
+                        if (droppedPlatform != null && droppedPlatform != under.collider) Physics2D.IgnoreCollision(bodyCollider, droppedPlatform, false);
+                        Physics2D.IgnoreCollision(bodyCollider, under.collider, true);
+                        droppedPlatform = under.collider;
+                        dropRestoreTime = Time.time + DropIgnoreTime;
+                    }
+                    return decision.Direction;
+                case ChaseNavRule.Action.Walk:
+                    return decision.Direction;
+                default:
+                    return 0f;
+            }
+        }
+
+        // 뚫고 내려간 발판과의 충돌을 다시 켠다 (몸이 발판을 다 지나간 뒤에)
+        private void RestoreDroppedPlatform()
+        {
+            if (droppedPlatform == null || Time.time < dropRestoreTime) return;
+            if (bodyCollider != null && bodyCollider.bounds.Intersects(droppedPlatform.bounds)) return;
+            if (bodyCollider != null) Physics2D.IgnoreCollision(bodyCollider, droppedPlatform, false);
+            droppedPlatform = null;
+        }
+
+        // 트리거·뚫고 내려가는 중인 발판을 빼고 첫 충돌. oneWayCounts=false면 한쪽 발판도 뺀다.
+        private RaycastHit2D FirstHit(Vector2 origin, Vector2 direction, float distance, LayerMask ground, bool oneWayCounts)
+        {
+            int count = Physics2D.RaycastNonAlloc(origin, direction, navHits, distance, ground);
+            RaycastHit2D best = default;
+            float bestDistance = float.MaxValue;
+            for (int i = 0; i < count; i++)
+            {
+                var hit = navHits[i];
+                if (hit.collider == null || hit.collider.isTrigger || hit.collider == droppedPlatform || hit.collider == bodyCollider) continue;
+                if (!oneWayCounts && hit.collider.usedByEffector) continue;
+                if (hit.distance < bestDistance) { best = hit; bestDistance = hit.distance; }
+            }
+            return best;
+        }
+
+        // 바로 앞 단단한 턱의 높이 (발 기준). 막힘 없으면 0, 오를 수 없게 높으면 큰 값. 한쪽 발판은 옆으로 막지 않으니 턱이 아니다.
+        private float StepHeightAhead(Bounds body, float dir, LayerMask ground)
+        {
+            float front = body.center.x + dir * body.extents.x;
+            if (FirstHit(new Vector2(front, body.min.y + 0.25f), new Vector2(dir, 0f), 0.4f, ground, false).collider == null) return 0f;
+            float top = ChaseNavRule.MaxJumpRise + 0.5f;
+            var down = FirstHit(new Vector2(front + dir * 0.45f, body.min.y + top), Vector2.down, top, ground, false);
+            if (down.collider == null) return 0f;
+            if (down.distance <= 0.01f) return 99f; // 위에서 내려 쏜 자리부터 벽 안 = 너무 높은 벽
+            return Mathf.Max(0.01f, top - down.distance);
+        }
+
+        // 앞쪽 아래 바닥까지 깊이 (못 찾으면 무한대)
+        private float DropDepthAhead(Bounds body, float dir, LayerMask ground)
+        {
+            Vector2 ahead = new Vector2(body.center.x + dir * (body.extents.x + 0.3f), body.min.y + 0.1f);
+            var hit = FirstHit(ahead, Vector2.down, ChaseNavRule.MaxSafeDrop + 0.5f, ground, true);
+            return hit.collider != null ? hit.distance - 0.1f : float.PositiveInfinity;
+        }
+
+        // 머리 위(지금 자리, 가는 쪽 한 칸 앞)에서 뛰어 오를 수 있는 한쪽 발판 윗면 높이. 단단한 천장에 먼저 막히면 그 자리는 없다.
+        private float PlatformAboveHeight(Bounds body, float dir, LayerMask ground)
+        {
+            float best = float.PositiveInfinity;
+            for (int i = 0; i < 2; i++)
+            {
+                if (i == 1 && dir == 0f) break;
+                float x = body.center.x + dir * 1.2f * i;
+                var hit = FirstHit(new Vector2(x, body.max.y + 0.05f), Vector2.up, ChaseNavRule.MaxJumpRise, ground, true);
+                if (hit.collider == null || !hit.collider.usedByEffector) continue;
+                best = Mathf.Min(best, hit.collider.bounds.max.y - body.min.y);
+            }
+            return best;
         }
 
         // 바로 앞에 디딜 땅이 없으면(낭떠러지나 3칸 넘게 꺼진 곳) true. 순찰/추적 중 스스로 떨어지지 않게 벽처럼 취급한다.
@@ -230,8 +356,10 @@ namespace IBlameYou.Enemies
 
         private void FixedUpdate()
         {
+            RestoreDroppedPlatform();
             if (IsDead || hitStun.IsStunned)
             {
+                navJumpPending = false; // 맞아서 경직되면 하려던 점프는 접는다
                 // 경직 중에는 넉백 속도만 (줄어들며) 남는다. 죽으면 바로 멈춘다.
                 // 넉백이 낭떠러지 끝에 닿으면 거기서 멈춘다 (적이 스스로 걷지 않는 것과 같은 기준, LedgeAhead — 버그 점검 2026-11-24)
                 if (!IsDead && knockVelocity != 0f && LedgeAhead(Mathf.Sign(knockVelocity), KnockbackGround)) knockVelocity = 0f;
@@ -243,6 +371,11 @@ namespace IBlameYou.Enemies
             knockVelocity = 0f;
 
             Move();
+            if (navJumpPending)
+            {
+                navJumpPending = false;
+                Rb.linearVelocity = new Vector2(Rb.linearVelocity.x, navJumpVelocity);
+            }
             if (ContactDamageActive) ApplyContactDamage();
         }
 
@@ -303,6 +436,7 @@ namespace IBlameYou.Enemies
         protected virtual void OnDestroy()
         {
             if (Health != null) Health.HealthChanged -= OnHealthChanged;
+            if (droppedPlatform != null && bodyCollider != null) Physics2D.IgnoreCollision(bodyCollider, droppedPlatform, false);
         }
     }
 }

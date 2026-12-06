@@ -110,6 +110,7 @@ namespace IBlameYou.Systems
         public bool HasSecondElement;  // ElementGate: 두 속성 봉인문 (ElementIndex → SecondElementIndex 순서로 맞혀야 열림)
         public int SecondElementIndex; // ElementGate: 둘째 속성 (HasSecondElement일 때만, ElementIndex와 다름)
         public bool SwitchDriven;      // MovingPlatform: 처음엔 멈춰 있고 같은 청크의 PlatformSwitch를 맞혀야 움직인다
+        public int Wave;               // 전투 구역 적(Deferred): 몇 차 웨이브에 나오는지 (0부터, ArenaPlanRule). 매복 구역은 무시하고 한 번에
     }
 
     public class ChunkData
@@ -187,14 +188,14 @@ namespace IBlameYou.Systems
             Features.Add(new ChunkFeature { Kind = kind, X = x, Y = y, Width = width, Direction = direction });
         }
 
-        public void AddEnemy(StageEnemy enemy, int x, int y, bool deferred = false)
+        public void AddEnemy(StageEnemy enemy, int x, int y, bool deferred = false, int wave = 0)
         {
             // 지금 있는 적 번호 다음 번호 (중간보스 방처럼 적을 뺐다가 다시 넣어도 겹치지 않게)
             int id = Index * 100;
             foreach (var feature in Features) if (feature.Kind == FeatureKind.Enemy) id = Math.Max(id, feature.Id + 1);
             Features.Add(new ChunkFeature
             {
-                Kind = FeatureKind.Enemy, X = x, Y = y, Width = 1, Enemy = enemy, Deferred = deferred, Id = id
+                Kind = FeatureKind.Enemy, X = x, Y = y, Width = 1, Enemy = enemy, Deferred = deferred, Id = id, Wave = wave
             });
         }
 

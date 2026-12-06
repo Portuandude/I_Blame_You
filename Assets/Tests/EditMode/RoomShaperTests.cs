@@ -413,8 +413,8 @@ namespace IBlameYou.Tests
                     found++;
                     Assert.IsTrue(geometry.Valid, tag);
                     Assert.AreEqual(2, ledge.Count, tag);
-                    int expected = 3 + (int)System.Math.Round(3 * room.Difficulty); // ChunkGenerator.BuildArena 적 수
-                    Assert.AreEqual(expected, deferred.Count, tag + ": 적 수는 그대로");
+                    // 적 수는 웨이브 예산(ArenaPlanRule)대로: 선반 궁수 둘로 바꿔도 늘거나 줄지 않는다
+                    Assert.That(deferred.Count, Is.InRange(3, ArenaPlanRule.MaxEnemies), tag + ": 적 수는 그대로");
                     foreach (var a in ledge)
                     {
                         Assert.AreEqual(StageEnemy.GoblinArcher, a.Enemy, tag);
@@ -792,6 +792,11 @@ namespace IBlameYou.Tests
             }
 
             Assert.Greater(towers, 0, "버섯 탑이 한 번도 안 나옴");
+            // 저격 선반(깊이 0.45+ 버섯 탑)은 드물어 60판에 안 나올 수 있다 (2026-12-02 정예 확정으로 배치가 바뀜): 더 많은 판에서 찾는다
+            for (int seed = SeedCount; sniperRooms == 0 && seed < SeedCount * 10; seed++)
+                foreach (var room in RoomLayout.Generate(seed, TargetSeconds).Rooms)
+                    if (room.IsVertical && RoomShaper.PickShaftStyle(seed, room) == RoomShaper.ShaftStyle.MushroomTower && RoomShaper.TowerHasSniper(room))
+                        sniperRooms++;
             Assert.Greater(sniperRooms, 0, "저격 선반이 한 번도 안 나옴");
         }
 

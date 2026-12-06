@@ -47,7 +47,7 @@ namespace IBlameYou.Systems
             Vector2 dir = delta.normalized;
             if (blockers.value != 0)
             {
-                var hit = Physics2D.Raycast(from, dir, length, blockers);
+                var hit = SolidCast.Raycast(from, dir, length, blockers); // 화살처럼 한쪽 발판은 지나간다
                 if (hit.collider != null) length = hit.distance;
             }
 
