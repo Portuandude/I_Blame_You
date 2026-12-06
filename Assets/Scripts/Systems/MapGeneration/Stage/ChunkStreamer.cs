@@ -267,7 +267,7 @@ namespace IBlameYou.Systems
                             VineFloor.Create(root, new Vector2(ox + f.X, oy + f.Y), f.Width, () => burnedVines.Add(vineKey));
                         break;
                     case FeatureKind.FallingLog:
-                        Stalactite.CreateLog(root, new Vector2(ox + f.X + 0.5f, oy + f.Y + 0.5f));
+                        Stalactite.CreateLog(root, new Vector2(ox + f.X + 0.5f, oy + f.Y + 0.5f), chunk.Stage); // 스테이지 3부터 굴러옴 (RollingLogRule, 가안)
                         break;
                     case FeatureKind.VineWall:
                         // 세로 덩굴 벽 = 불 한 번이면 열리는 봉인문 (덩굴 색). 연 기록은 봉인문과 같은 방 번호 기록 (한 방에 하나뿐)
