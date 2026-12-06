@@ -196,6 +196,7 @@ namespace IBlameYou.UI
             if (!RunStats.TrySpendGold(price, RunGold.InFlight)) // 날아오는 동전 몫까지 빼면 모자란 때: 말없이 끝나지 않게 (버그 점검 2026-12-06)
             {
                 villageMessage = "<color=#ff9a6b>골드가 모자라요</color>";
+                VillageGoldShake();
                 GameAudio.PlaySfx("Switch_Tick", 0.5f);
                 return;
             }
