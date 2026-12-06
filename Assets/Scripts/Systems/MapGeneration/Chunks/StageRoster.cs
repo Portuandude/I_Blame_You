@@ -21,6 +21,10 @@ namespace IBlameYou.Systems
         public const float BombGoblinMinDifficulty = 0.35f; // 폭탄 고블린은 이 깊이부터 (2026-12-06 가안)
         public const float BombGoblinChance = 0.2f;         // 그 깊이 이상 고블린 자리가 폭탄 고블린일 확률
         public const int WargOffset = 6;             // 보스 방 와르그: 족장 자리에서 양옆 칸 수
+        public const int ExtraWargStage = 4;         // 이 스테이지부터 와르그 하나 더 (2026-12-07 가안 — 3~5 테마 전까지 뒤 스테이지 보스를 조금 다르게)
+        public const int ExtraWargOffset = 3;        // 셋째 와르그: 족장 한쪽(시드로) 가까이
+
+        public static int WargCount(int stage) => Clamp(stage) >= ExtraWargStage ? 3 : 2;
 
         public static int Clamp(int stage) => Math.Max(FirstStage, Math.Min(LastStage, stage));
 
@@ -107,6 +111,12 @@ namespace IBlameYou.Systems
             foreach (int side in new[] { -1, 1 })
             {
                 int x = Math.Max(arenaX0 + 1, Math.Min(arenaX1 - 1, chief.X + side * WargOffset));
+                chunk.AddEnemy(StageEnemy.Warg, x, chief.Y, true);
+            }
+            if (WargCount(chunk.Stage) > 2)
+            {
+                int side = (seed & 1) == 0 ? -1 : 1;
+                int x = Math.Max(arenaX0 + 1, Math.Min(arenaX1 - 1, chief.X + side * ExtraWargOffset));
                 chunk.AddEnemy(StageEnemy.Warg, x, chief.Y, true);
             }
         }
