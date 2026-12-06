@@ -185,7 +185,7 @@ namespace IBlameYou.Core
                 back = MenuButton(SlotBack, plaza != null ? "시작 화면" : "시작 화면 (Esc)", 40f, pressed);
             }
             GUILayout.FlexibleSpace();
-            GUILayout.Label(towerOpen ? "↑↓ 고르기 · Enter 바치기 · Esc 돌아가기" : achievementsOpen ? "←→ 업적·엔딩 · ↑↓ 넘겨 보기 · Enter·Esc 돌아가기" : academyOpen ? "↑↓ 고르기 · Enter 배우기 · Esc 돌아가기" : plaza != null ? "↑↓ 고르기 · Enter 누르기 · Esc 광장으로" : "↑↓ 고르기 · Enter 누르기", small);
+            GUILayout.Label(towerOpen ? "↑↓ 고르기 · Enter 바치기 · Esc 돌아가기" : achievementsOpen ? "←→·Tab 쪽 바꾸기 · ↑↓ 넘겨 보기 · Enter·Esc 돌아가기" : academyOpen ? "↑↓ 고르기 · Enter 배우기 · Esc 돌아가기" : plaza != null ? "↑↓ 고르기 · Enter 누르기 · Esc 광장으로" : "↑↓ 고르기 · Enter 누르기", small);
             GUILayout.EndArea();
             GUI.matrix = screenMatrix;
             ApplyPendingAchievementTab(); // 업적 · 엔딩 목록 · 장비 도감 쪽은 그리기가 끝난 뒤 바꾼다
