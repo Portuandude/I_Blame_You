@@ -54,6 +54,7 @@ namespace IBlameYou.Systems
                 case ChunkKind.LanternPuzzle: BuildLanternPuzzle(chunk, heights, rng); break;
                 case ChunkKind.MirrorPuzzle: BuildMirrorPuzzle(chunk, heights, rng); break;
                 case ChunkKind.WindBoxPuzzle: BuildWindBoxPuzzle(chunk, heights, rng); break;
+                case ChunkKind.CounterPuzzle: BuildCounterPuzzle(chunk, heights, rng); break;
                 case ChunkKind.Boss: BuildBoss(chunk, heights); break;
                 default: Flat(heights, entryHeight); break;
             }
@@ -79,6 +80,7 @@ namespace IBlameYou.Systems
             if (kind == ChunkKind.LanternPuzzle) AddLanternPuzzle(chunk, entryHeight, new Random(Hash(index, 7, 0))); // 대체 청크에도 퍼즐은 둔다
             if (kind == ChunkKind.MirrorPuzzle) AddMirrorPuzzle(chunk, entryHeight, new Random(Hash(index, 7, 0)));
             if (kind == ChunkKind.WindBoxPuzzle) AddWindBoxPuzzle(chunk, entryHeight, new Random(Hash(index, 7, 0)));
+            if (kind == ChunkKind.CounterPuzzle) AddCounterPuzzle(chunk, entryHeight, new Random(Hash(index, 7, 0)));
             chunk.ExitHeight = entryHeight;
             return chunk;
         }

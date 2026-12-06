@@ -34,7 +34,8 @@ namespace IBlameYou.Systems
         TwinPath,      // 두 갈래 길: 아래는 가시 + 적, 위는 발판 계단 → 발판 줄(무너지는 발판 섞임). 싸울지 뛸지 고른다 (진행도 25%+)
         LanternPuzzle, // 퍼즐 방 "등불 순서" (2026-11-14, Docs/PuzzleRoomDesign.md): 높이가 다른 등불 셋 + 켜는 순서 벽화 + 풀면 유물 상자. 몹 없음
         MirrorPuzzle,  // 퍼즐 방 "거울 룬" (2026-11-14): 바닥 등불 셋 + 위에 걸린 거울이 켜는 순서를 좌우 뒤집힌 자리로 깜빡여 보인다. 몹 없음
-        WindBoxPuzzle  // 퍼즐 방 "바람 상자" (2026-11-22): 바람 마법으로 칸 단위로 미는 돌 상자를 높은 선반 앞까지 밀어 발판으로 쓴다. 몹 없음
+        WindBoxPuzzle, // 퍼즐 방 "바람 상자" (2026-11-22): 바람 마법으로 칸 단위로 미는 돌 상자를 높은 선반 앞까지 밀어 발판으로 쓴다. 몹 없음
+        CounterPuzzle  // 퍼즐 방 "상성 금고" (2026-12-06): 선반 위 금고 봉인문 문양을 "이기는" 속성 마법으로 연다. 벽의 상성 고리가 단서. 몹 없음
         // 퍼즐 방 "방어막 다리"(ShieldBridge)는 방어막 마법과 함께 빠졌다 (2026-11-16 사람 결정)
     }
 
@@ -73,7 +74,10 @@ namespace IBlameYou.Systems
         ThornBush,      // 가시 덤불: X ~ X + Width - 1 칸, Y = 서는 칸. 닿으면 피해만
         VineFloor,      // 바닥 덩굴: X ~ X + Width - 1 칸, Y = 서는 칸. 밟으면 느려짐, 불로 태움
         FallingLog,     // 떨어지는 통나무: (X, Y)는 매달린 칸 (나뭇가지). 아래로 오면 떨어진다 (종유석과 같은 동작)
-        VineWall        // 세로 덩굴 벽: X 열을 바닥(Y)부터 막는 불 전용 봉인문 (ElementGate와 같은 열 규칙). 보물 앞에만
+        VineWall,       // 세로 덩굴 벽: X 열을 바닥(Y)부터 막는 불 전용 봉인문 (ElementGate와 같은 열 규칙). 보물 앞에만
+        CounterGate,    // 상성 금고 봉인문 (2026-12-06): X 열, Y = 문이 선 칸(선반 위), 위 지붕까지 막는다. ElementIndex → SecondElementIndex = 문에 보이는 속성
+                        // (Element 순서: 0 불, 1 물, 2 바람, 3 땅, 4 무). 여는 속성은 그 속성을 이기는 것 (CounterPuzzleRules.Counter). 검증에서는 무시
+        CounterMural    // 상성 고리 벽화: (X, Y)는 벽화 가운데 아래 서는 칸 (벽 장식, 몸 없음)
     }
 
     public enum StageEnemy
