@@ -69,6 +69,7 @@ namespace IBlameYou.Core
             Report(AchievementStat.SpellsLearned, SpellsLearned(dev), dev);
             Report(AchievementStat.TowerLevels, TowerLevels(dev), dev);
             Report(AchievementStat.GearFound, GearCodex.Count(SaveData.GearCodexMask(dev)), dev);
+            Report(AchievementStat.MonstersFound, MonsterCodexLog.FoundCount(dev), dev);
         }
 
         public static int RelicsFound(bool dev)
@@ -101,6 +102,8 @@ namespace IBlameYou.Core
             EnemyController.Killed += OnKilled;
             StageEvents.Cleared -= OnStageCleared;
             StageEvents.Cleared += OnStageCleared;
+            NetSnare.Escaped -= OnNetEscaped;
+            NetSnare.Escaped += OnNetEscaped;
         }
 
         private static void OnKilled(EnemyController enemy, float experience)
@@ -113,6 +116,13 @@ namespace IBlameYou.Core
                 case EnemyRank.Elite: Report(AchievementStat.EliteKills, 1); break;
                 case EnemyRank.MidBoss: Report(AchievementStat.MidBossKills, 1); break;
             }
+        }
+
+        // 코볼트 그물에서 빠져나왔다 (쓰러져 풀린 것은 오지 않는다)
+        private static void OnNetEscaped(float seconds)
+        {
+            Report(AchievementStat.NetEscapes, 1);
+            if (AchievementRule.IsQuickNetEscape(seconds)) Report(AchievementStat.QuickNetEscapes, 1);
         }
 
         // 출구를 밟아 스테이지를 끝냈다 (StageExit). 기능 테스트 F11은 Counting이 거른다.

@@ -21,7 +21,7 @@ namespace IBlameYou.Tests
             }
 
             foreach (EquipSlot slot in Enum.GetValues(typeof(EquipSlot)))
-                Assert.AreEqual(8, EquipmentBook.OfSlot(slot).Count, slot.ToString()); // 2026-12-05·12-06 부위마다 2종씩 늘림
+                Assert.AreEqual(10, EquipmentBook.OfSlot(slot).Count, slot.ToString()); // 2026-12-05·12-06 부위마다 2종씩 세 번 늘림
         }
 
         [Test]

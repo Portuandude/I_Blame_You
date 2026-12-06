@@ -125,9 +125,9 @@ namespace IBlameYou.Systems
             arrived = true;
             var callback = onArrive;
             onArrive = null;
+            Destroy(gameObject); // 먼저 예약: 받는 쪽이 예외를 내도 동전이 화면에 남아 돌지 않게 (지연 파괴라 아래는 그대로 돈다, 버그 점검 2026-12-06)
             callback?.Invoke();
             if (target != null) VfxPlayer.AimGlint(transform.position);
-            Destroy(gameObject);
         }
     }
 }

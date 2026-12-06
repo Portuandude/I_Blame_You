@@ -1,4 +1,4 @@
 # 인수인계
 
-없음 (2026-12-06 05:22 UTC 실행이 PR #176으로 끝남 — 장비 도감·아루·벨 한마디 말풍선·스테이지 2·4 업적).
-다음 실행 메모: 조작 재설계 PR #163·추적 AI PR #161이 열려 있는 동안 그 파일들(README·ChunkStreamer.cs·SkillHUD.cs·PlaytestBootstrap 포함)은 건드리지 않는다. 남은 백로그는 아트·사람 확인 대기. #163/#161 파일 점검이 다음 후보 (퍼즐 업적은 PR #176에서 해결).
+없음 (2026-12-06 10:22 UTC 실행이 PR #177로 끝남 — 몬스터 도감·한마디 더함·그물 업적·장비 셋째 묶음·작은 버그 3개).
+다음 실행 메모: 조작 재설계 PR #163·추적 AI PR #161이 열려 있는 동안 그 파일들(README·ChunkStreamer.cs·SkillHUD.cs·PlaytestBootstrap·RoomLayout·ChunkGenerator 포함)은 건드리지 않는다. 남은 백로그는 아트·사람 확인 대기. 정해진·그림 없는 일은 거의 다 했다.

@@ -93,5 +93,18 @@ namespace IBlameYou.Tests
                 StringAssert.DoesNotContain("Revival", name);
             }
         }
+
+        [Test]
+        public void NetEscapesAreCumulativeAndQuickNeedsMashing()
+        {
+            Assert.IsTrue(AchievementRule.IsCumulative(AchievementStat.NetEscapes));
+            Assert.IsTrue(AchievementRule.IsCumulative(AchievementStat.QuickNetEscapes));
+            Assert.IsTrue(AchievementRule.IsQuickNetEscape(1.9f));
+            Assert.IsFalse(AchievementRule.IsQuickNetEscape(2.5f));
+            Assert.IsFalse(AchievementRule.IsQuickNetEscape(NetSnareRules.Duration), "가만히 기다리면 번개 발버둥이 아니다");
+            // 2초 안에 풀리려면 연타가 필요하다 (가만히는 5초)
+            Assert.IsFalse(NetSnareRules.Free(AchievementRule.QuickNetSeconds, 0));
+            Assert.IsTrue(NetSnareRules.Free(AchievementRule.QuickNetSeconds, 6));
+        }
     }
 }
