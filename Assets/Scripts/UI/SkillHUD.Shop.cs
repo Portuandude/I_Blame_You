@@ -88,7 +88,12 @@ namespace IBlameYou.UI
             }
 
             int cost = EquipmentShop.NetCost(item, current, rate);
-            if (!RunStats.TrySpendGold(cost, RunGold.InFlight)) return;
+            if (!RunStats.TrySpendGold(cost, RunGold.InFlight)) // 날아오는 동전 몫까지 빼면 모자란 때: 말없이 끝나지 않게 (버그 점검 2026-12-06)
+            {
+                villageMessage = "<color=#ff9a6b>골드가 모자라요</color>";
+                GameAudio.PlaySfx("Switch_Tick", 0.5f);
+                return;
+            }
             shop.Buy(index, current, gold, out _, rate);
             shopBuyReadyAt = Time.unscaledTime + ShopBuyGap;
             var old = equip.Equip(item); // 옛 장비는 값에서 이미 깎았다 (판매)

@@ -193,7 +193,12 @@ namespace IBlameYou.UI
             }
 
             int price = VillagePrice.Apply(food.Price, rate);
-            if (!RunStats.TrySpendGold(price, RunGold.InFlight)) return;
+            if (!RunStats.TrySpendGold(price, RunGold.InFlight)) // 날아오는 동전 몫까지 빼면 모자란 때: 말없이 끝나지 않게 (버그 점검 2026-12-06)
+            {
+                villageMessage = "<color=#ff9a6b>골드가 모자라요</color>";
+                GameAudio.PlaySfx("Switch_Tick", 0.5f);
+                return;
+            }
             restaurantVisit.TryBuy(food.Id, price, false, false, rate); // 위에서 이미 확인함: 기록만
             ApplyFood(food);
             for (int i = 0; i < VillageFood.Count; i++)
