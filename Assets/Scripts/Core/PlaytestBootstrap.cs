@@ -396,6 +396,7 @@ namespace IBlameYou.Core
                 BuildWorld(d);
             }, d =>
             {
+                prebuild = null; // 시작 화면으로 나가면 미리 만든 다음 스테이지는 버린다 (이어하기 때 다시 만든다)
                 RunSave.Save(d);
                 RestoreSettingsDevMode();
                 ShowMenu();

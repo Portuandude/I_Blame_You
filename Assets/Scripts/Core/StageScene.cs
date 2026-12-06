@@ -24,6 +24,7 @@ namespace IBlameYou.Core
         // 지난 판 씬이 아직 남아 있으면(정상 흐름에서는 Close가 먼저 내림) 그대로 두고 새 씬을 만든다 — 이름은 번호로 겹치지 않게.
         public static void Begin()
         {
+            if (Loaded) Debug.LogWarning($"[StageScene] 지난 스테이지 씬({stage.name})을 내리지 않은 채 새 판을 만든다"); // 지금 흐름에서는 Close가 늘 먼저
             previousActive = SceneManager.GetActiveScene();
             stage = SceneManager.CreateScene($"Stage {++count}");
             SceneManager.SetActiveScene(stage);
