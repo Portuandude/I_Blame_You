@@ -31,6 +31,9 @@ namespace IBlameYou.Tests
             Assert.AreEqual(RelicBook.All.Length, AchievementRule.Get(AchievementId.RelicCodex).Target);
             Assert.AreEqual(EndingRule.DistinctEndingCount, AchievementRule.Get(AchievementId.AllEndings).Target);
             Assert.AreEqual(CrystalTowerRule.TotalLevels, AchievementRule.Get(AchievementId.TowerRestored).Target);
+            Assert.AreEqual(EquipmentBook.All.Count, AchievementRule.GearTotal, "장비 수가 바뀌면 장비 도감 업적 목표도 바꾼다");
+            Assert.AreEqual(EquipmentBook.All.Count, AchievementRule.Get(AchievementId.GearCodexDone).Target);
+            Assert.IsFalse(AchievementRule.IsCumulative(AchievementStat.GearFound), "장비 도감 수는 최고 값 (끼울 때마다 다시 센 수를 알린다)");
         }
 
         [Test]
