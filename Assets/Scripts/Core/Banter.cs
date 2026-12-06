@@ -78,6 +78,8 @@ namespace IBlameYou.Core
             BombGoblinController.Defused += OnBombDefused;
             IBlameYou.Puzzles.CounterSeal.HintShown += OnCounterHint;
             IBlameYou.Puzzles.LanternPuzzle.Faded += OnLanternFaded;
+            KoboldShamanController.HealInterrupted += OnShamanDrumStopped;
+            IBlameYou.Puzzles.WispPuzzle.Snuffed += OnWispSnuffed;
         }
 
         private void OnDisable()
@@ -91,6 +93,8 @@ namespace IBlameYou.Core
             BombGoblinController.Defused -= OnBombDefused;
             IBlameYou.Puzzles.CounterSeal.HintShown -= OnCounterHint;
             IBlameYou.Puzzles.LanternPuzzle.Faded -= OnLanternFaded;
+            KoboldShamanController.HealInterrupted -= OnShamanDrumStopped;
+            IBlameYou.Puzzles.WispPuzzle.Snuffed -= OnWispSnuffed;
             if (streamer != null) streamer.RoomEntered -= OnRoomEntered;
         }
 
@@ -260,6 +264,19 @@ namespace IBlameYou.Core
         {
             if (streamer == null || !Allowed) return;
             Request(BanterMoment.BombDefused, 0.4f);
+        }
+
+        // 코볼트 주술사 북 끊기 / 떠도는 정령 모두 꺼짐 (2026-12-07)
+        private void OnShamanDrumStopped()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.ShamanDrumStopped, 0.4f);
+        }
+
+        private void OnWispSnuffed()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.WispSnuffed, 0.5f);
         }
 
         private void OnCounterHint()
