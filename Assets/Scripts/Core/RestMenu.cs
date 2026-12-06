@@ -239,7 +239,12 @@ namespace IBlameYou.Core
 
         private void DrinkSpring(float max)
         {
-            if (SpringLeft <= 0 || data.health >= max) return;
+            if (SpringLeft <= 0 || data.health >= max)
+            {
+                feedback = SpringLeft <= 0 ? "샘이 말랐다." : "체력이 이미 가득하다."; // 창 버튼·Enter도 걷는 쉼터처럼 알려 준다 (버그 점검 2026-12-06)
+                GameAudio.PlaySfx("Switch_Tick", 0.5f);
+                return;
+            }
             data.springDrunk++;
             data.health = RestRule.SpringHeal(data.health, max);
             feedback = "<color=#9fe8ff>샘물을 마셨다. 몸이 가볍다.</color>";
