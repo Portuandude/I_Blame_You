@@ -9,7 +9,7 @@ namespace IBlameYou.Puzzles
     // - 선반 위 금고 앞 봉인문(ElementGate.CreateCounter): 문양 둘(아래부터)은 "막는 속성". 그 속성을 이기는 B 마법으로만 한 단계씩 풀린다.
     //   보이는 속성과 같은 색 마법을 쏘면 튕겨 나간다 (색을 맞히는 보통 봉인문과 반대 — 추리 포인트).
     // - 벽화: 돌판 위 상성 고리 (물 → 불 → 무 → 바람 → 땅 → 물, 시계 방향, 작은 점 둘 = 화살). 문양 그림이 없는 땅·무는 색 원 (임시).
-    // - 한 단계에서 틀린 속성 마법을 CounterPuzzleRules.HintAfterWrong번 맞히면 벽화에서 답 속성 문양이 숨 쉬듯 깜빡인다 (안내 문구 없음).
+    // - 한 단계에서 틀린 속성 마법을 CounterPuzzleRules.HintAfterWrongFor(스테이지)번 맞히면 벽화에서 답 속성 문양이 숨 쉬듯 깜빡인다 (안내 문구 없음).
     // - 다 풀면 onOpened (ChunkStreamer가 금고 안 상자 자리에 유물 상자를 떨군다). 푼 단계는 ChunkStreamer가 기록해 다시 와도 이어진다.
     public class CounterSeal : MonoBehaviour
     {
@@ -33,13 +33,14 @@ namespace IBlameYou.Puzzles
         private int hintElement = -1;
         private Vector3 hintBaseScale;
         private bool solved;
+        private int hintAfterWrong = CounterPuzzleRules.HintAfterWrong; // 스테이지가 뒤일수록 늦게 (HintAfterWrongFor)
         private bool hinted; // 이 방에 들어와 있는 동안 힌트(벽화 깜빡임)를 봤는지
 
         public static event Action HintShown;    // 벽화 힌트가 깜빡이기 시작했다 (한마디)
         public static event Action<bool> Solved; // 상성 금고를 이 자리에서 다 열었다 (힌트를 봤는지, 업적)
 
         public static CounterSeal Create(Transform parent, Vector2 muralBottom, Vector2 gateBottom, float gateHeight, Element[] shownElements,
-            bool alreadySolved, int startStep, Action<int> onStep, Action onOpened)
+            bool alreadySolved, int startStep, Action<int> onStep, Action onOpened, int hintAfterWrong = CounterPuzzleRules.HintAfterWrong)
         {
             var go = new GameObject("CounterSeal");
             go.transform.SetParent(parent, false);
@@ -47,6 +48,7 @@ namespace IBlameYou.Puzzles
             seal.shown = shownElements;
             seal.step = startStep;
             seal.solved = alreadySolved;
+            seal.hintAfterWrong = Mathf.Max(1, hintAfterWrong);
             seal.BuildMural(go.transform, muralBottom);
 
             var required = new Element[shownElements.Length];
@@ -113,7 +115,7 @@ namespace IBlameYou.Puzzles
         {
             if (solved || atStep != step) return;
             wrong++;
-            if (wrong >= CounterPuzzleRules.HintAfterWrong && hintElement < 0 && step < shown.Length)
+            if (wrong >= hintAfterWrong && hintElement < 0 && step < shown.Length)
                 StartHint(CounterPuzzleRules.Counter((int)shown[step]));
         }
 
