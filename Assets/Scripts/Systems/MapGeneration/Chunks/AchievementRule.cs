@@ -22,7 +22,7 @@ namespace IBlameYou.Systems
         SoulStones,     // 쌓은 영혼석 (누적, 쓴 것과 상관없이)
         Choices,        // 끝까지 고른 A·B 선택지 (누적)
         SplitChoices,   // 그중 둘이 다르게 골라 룰렛이 정한 것 (누적)
-        GearFound,      // 장비 도감에 오른 장비 수 (2026-12-06, 지금 24종 기준)
+        GearFound,      // 장비 도감에 오른 장비 수 (2026-12-06, 지금 30종 기준)
         PuzzlesSolved,  // 푼 퍼즐 방 (누적, 등불 순서·거울 룬·바람 상자 — 2026-12-06)
         CursedChests,   // 이긴 저주 상자 (누적)
         Ambushes,       // 돌파한 매복 방 (누적)
@@ -74,7 +74,7 @@ namespace IBlameYou.Systems
     {
         public const int RelicTotal = 26;   // RelicBook.All.Length (2026-11-24 유물 26종, 테스트가 같은지 본다)
         public const int AcademyTotal = 8;  // SpellBook.Academy.Length (아카데미 8개 마법)
-        public const int GearTotal = 24;    // EquipmentBook.All.Count (부위마다 8종, 테스트가 같은지 본다)
+        public const int GearTotal = 30;    // EquipmentBook.All.Count (부위마다 10종, 테스트가 같은지 본다)
         public static int MonsterTotal => MonsterCodexRule.Total; // 몬스터 도감 종류 수 (같은 어셈블리라 바로 읽는다)
 
         // 화면 순서 = 이 배열 순서. 번호(enum)는 저장 키가 이름이라 순서를 바꿔도 된다.
