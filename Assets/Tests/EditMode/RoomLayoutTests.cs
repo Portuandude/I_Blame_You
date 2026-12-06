@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using IBlameYou.Systems;
 using NUnit.Framework;
@@ -403,9 +404,7 @@ namespace IBlameYou.Tests
                     if (room.Kind == RoomKind.Puzzle)
                     {
                         Assert.IsFalse(room.IsVertical, $"seed {seed}");
-                        if (room.Chunk == ChunkKind.SwitchBridge)
-                            Assert.AreEqual(DoorDir.Left | DoorDir.Right, room.Doors, $"seed {seed}: 이중 스위치 방은 양쪽 문");
-                        else if (room.DoorCount == 1) puzzle1 = true;
+                        if (room.DoorCount == 1) puzzle1 = true;
                     }
                     if ((room.Kind == RoomKind.Treasure || room.Kind == RoomKind.Spring) && room.DoorCount >= 2) reward2 = true;
                 }
@@ -456,8 +455,16 @@ namespace IBlameYou.Tests
                     var puzzles = layout.Rooms.FindAll(r => r.Kind == RoomKind.Puzzle);
                     Assert.GreaterOrEqual(puzzles.Count, RoomLayout.MinPuzzleRooms, at);
                     foreach (var p in puzzles) Assert.IsFalse(p.IsVertical, at);
-                    Assert.AreEqual(1, layout.Rooms.FindAll(r => r.Chunk == ChunkKind.SwitchBridge).Count, at);
+                    Assert.AreEqual(0, layout.Rooms.FindAll(r => r.Chunk == ChunkKind.SwitchBridge).Count, $"{at}: 이중 스위치는 퍼즐 방이 아님 (2026-12-06)");
                     Assert.GreaterOrEqual(layout.Rooms.FindAll(r => r.Chunk == RoomLayout.DeductionPuzzle(seed)).Count, 1, $"{at}: 추리 퍼즐 방");
+                    Assert.GreaterOrEqual(layout.Rooms.FindAll(r => r.Chunk == RoomLayout.FirstPuzzle(seed)).Count, 1, $"{at}: 첫 추리 퍼즐 방");
+                    foreach (var p in puzzles) CollectionAssert.Contains(RoomLayout.SecondPuzzles, p.Chunk, $"{at}: 퍼즐 방은 모두 추리 퍼즐");
+                    Assert.AreEqual(puzzles.Count, puzzles.Select(p => p.Chunk).Distinct().Count(), $"{at}: 퍼즐 방 종류가 서로 다름");
+                    var switchRooms = layout.Rooms.FindAll(r => r.Leads.Contains(ChunkKind.SwitchBridge));
+                    Assert.AreEqual(1, switchRooms.Count, $"{at}: 이중 스위치 앞 구간은 판마다 하나");
+                    Assert.AreEqual(RoomKind.Combat, switchRooms[0].Kind, $"{at}: 일반 전투 방 앞 구간");
+                    Assert.AreEqual(ChunkKind.SwitchBridge, switchRooms[0].Leads[0], $"{at}: 들어오는 문 쪽 앞 구간");
+                    Assert.AreEqual(1, switchRooms[0].Leads.Count(k => k == ChunkKind.SwitchBridge || k == ChunkKind.MovingBridge || k == ChunkKind.ElementGate), $"{at}: 퍼즐 지형은 방마다 하나");
                     Assert.AreEqual(0, layout.Rooms.FindAll(r => r.Kind == RoomKind.Travel || r.Kind == RoomKind.Rest).Count, $"{at}: 이동·휴식 방 없음");
                     Assert.That(layout.Rooms.FindAll(r => r.Kind == RoomKind.Treasure || r.Kind == RoomKind.Spring).Count, Is.InRange(1, 2), $"{at}: 보물·샘 방");
                     Assert.AreEqual(1, layout.Rooms.FindAll(r => r.Kind == RoomKind.Start).Count, at);

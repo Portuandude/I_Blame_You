@@ -404,9 +404,14 @@ namespace IBlameYou.Tests
                 Assert.AreEqual(2, bridges[0].Features.FindAll(f => f.Kind == FeatureKind.MovingPlatform && f.SwitchDriven).Count, $"seed {seed}: 스위치 발판 둘");
                 Assert.AreEqual(2, bridges[0].Features.FindAll(f => f.Kind == FeatureKind.BlinkWard).Count, $"seed {seed}: 안개 둘");
 
-                var rooms = RoomLayout.Generate(seed, TargetSeconds).Rooms.FindAll(r => r.Chunk == ChunkKind.SwitchBridge);
+                // 방 격자 (2026-12-06): 이중 스위치는 일반 전투 방의 들어오는 문 쪽 앞 구간 하나. 방을 지어도 룬 둘·스위치 발판 둘이 남는다.
+                var layout = RoomLayout.Generate(seed, TargetSeconds);
+                var rooms = layout.Rooms.FindAll(r => r.Leads.Contains(ChunkKind.SwitchBridge));
                 Assert.AreEqual(1, rooms.Count, $"seed {seed}: 방 격자 이중 스위치 수");
-                Assert.AreEqual(RoomKind.Puzzle, rooms[0].Kind, $"seed {seed}");
+                Assert.AreEqual(RoomKind.Combat, rooms[0].Kind, $"seed {seed}");
+                var built = RoomShaper.Build(layout.Seed, rooms[0]);
+                Assert.IsTrue(built.Valid, $"seed {seed}: {built.Reason}");
+                Assert.GreaterOrEqual(built.Chunk.Features.FindAll(f => f.Kind == FeatureKind.PlatformSwitch).Count, 2, $"seed {seed}: 방 안 룬");
             }
         }
 

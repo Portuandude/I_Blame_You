@@ -30,7 +30,7 @@ namespace IBlameYou.Systems
     {
         Start,
         Travel,    // 이동 방 (지형·함정·쫄몹). 2026-11-14 사람 결정으로 방 격자에서는 더 나오지 않는다 (기능 테스트·옛 외길 스테이지용)
-        Puzzle,    // 퍼즐 방: 몹이 나오지 않는다 (2026-11-14). 이중 스위치 발판 하나 + 퍼즐 하나 (등불 순서·거울 룬·바람 상자) (Docs/PuzzleRoomDesign.md)
+        Puzzle,    // 퍼즐 방: 몹이 나오지 않는다 (2026-11-14). 서로 다른 추리 퍼즐 둘 (등불 순서·거울 룬·바람 상자, 2026-12-06부터 이중 스위치는 전투 방 앞 구간) (Docs/PuzzleRoomDesign.md)
         Combat,    // 들어가면 문이 잠기는 전투 방. 좌우 방은 앞 구간에 기믹 지형, 세로 방(탑·굴)은 바닥 전체가 전투 구역
         Elite,     // 정예 전투 방 (유물 상자)
         Rest,      // 숨 고르기 방 (전투 사이 완충. 체크포인트는 2026-11-10 제거)
@@ -257,6 +257,7 @@ namespace IBlameYou.Systems
             if (!AssignKinds(layout, boss, rng)) return null;
             Reindex(layout);
             AssignLeads(layout);
+            PlaceSwitchBridgeLead(layout);
             float estimate = EstimatedSeconds(layout);
             if (estimate < MinSeconds || estimate > MaxSeconds) return null; // 15~30분을 벗어나는 배치는 버린다
             layout.MinX = 0;
@@ -417,26 +418,28 @@ namespace IBlameYou.Systems
             village.Chunk = ChunkKind.Rest;
             open.Remove(village);
 
-            // 퍼즐 방 2개 (몹 없음): 첫째 = 이중 스위치 발판 (왼쪽·오른쪽 문이 다 있는 방, 깊이 0.5에 가까운 곳),
-            // 둘째 = 등불 순서/거울 룬/바람 상자 (좌우 방, 깊이 0.3에 가까운 곳). 시작 방 바로 옆은 되도록 피한다.
-            RoomData bridge = null, deduction = null;
+            // 퍼즐 방 2개 (몹 없음, 좌우 방): 둘 다 추리 퍼즐(등불 순서·거울 룬·바람 상자)이고 종류가 서로 다르다.
+            // 첫째는 깊이 0.5, 둘째는 깊이 0.3에 가까운 곳. 시작 방 바로 옆은 되도록 피한다.
+            // 이중 스위치 발판은 2026-12-06부터 퍼즐 방이 아니라 일반 전투 방 앞 구간으로 옮겼다 (PuzzleRoomDesign 6절 3번 기본안,
+            // 추리 퍼즐이 2종 이상 생기면 옮긴다는 2026-11-12 결정). 판마다 하나 보장은 그대로 (PlaceSwitchBridgeLead).
+            RoomData first = null, deduction = null;
             foreach (var r in open)
             {
-                if (r.Doors != (DoorDir.Left | DoorDir.Right)) continue;
-                if (bridge == null || PuzzleScore(r, StagePlanner.SwitchBridgeDepth) < PuzzleScore(bridge, StagePlanner.SwitchBridgeDepth)) bridge = r;
+                if (r.IsVertical) continue;
+                if (first == null || PuzzleScore(r, FirstPuzzleDepth) < PuzzleScore(first, FirstPuzzleDepth)) first = r;
             }
-            if (bridge == null) return false;
+            if (first == null) return false;
             foreach (var r in open)
             {
-                if (r == bridge || r.IsVertical) continue;
+                if (r == first || r.IsVertical) continue;
                 if (deduction == null || PuzzleScore(r, SecondPuzzleDepth) < PuzzleScore(deduction, SecondPuzzleDepth)) deduction = r;
             }
             if (deduction == null) return false;
-            bridge.Kind = RoomKind.Puzzle;
-            bridge.Chunk = ChunkKind.SwitchBridge;
+            first.Kind = RoomKind.Puzzle;
+            first.Chunk = FirstPuzzle(layout.Seed);
             deduction.Kind = RoomKind.Puzzle;
             deduction.Chunk = DeductionPuzzle(layout.Seed); // 둘째 퍼즐은 추리 퍼즐 (2026-11-14, Docs/PuzzleRoomDesign.md)
-            open.Remove(bridge);
+            open.Remove(first);
             open.Remove(deduction);
 
             // 정예 전투 하나는 먼저 잡아 둔다 (2026-12-02 사람 결정 D5 "스테이지마다 정예 전투 1~2회"): 가장 깊은 좌우 방.
@@ -524,6 +527,7 @@ namespace IBlameYou.Systems
         }
 
         public const float SecondPuzzleDepth = 0.3f;
+        public const float FirstPuzzleDepth = StagePlanner.SwitchBridgeDepth; // 0.5 (예전 이중 스위치 방 자리)
 
         // 중간보스 고르기: 시드로 후보 중 하나 (배치 난수열을 쓰지 않아 다른 방은 그대로).
         public static readonly MidBossKind[] MidBossPool = { MidBossKind.SlimeKnights, MidBossKind.PrismJelly };
@@ -532,7 +536,43 @@ namespace IBlameYou.Systems
         // 둘째 퍼즐 방 종류: 시드를 3으로 나눈 나머지로 등불 순서 · 거울 룬 · 바람 상자 (배치 난수열을 쓰지 않아 다른 방은 그대로).
         // 바람 상자는 2026-11-22에 더했다 (예전 %2 순환이라 시드마다 고르는 퍼즐은 바뀐다).
         public static readonly ChunkKind[] SecondPuzzles = { ChunkKind.LanternPuzzle, ChunkKind.MirrorPuzzle, ChunkKind.WindBoxPuzzle };
-        public static ChunkKind DeductionPuzzle(int seed) => SecondPuzzles[((seed % SecondPuzzles.Length) + SecondPuzzles.Length) % SecondPuzzles.Length];
+        public static ChunkKind DeductionPuzzle(int seed) => SecondPuzzles[DeductionIndex(seed)];
+        private static int DeductionIndex(int seed) => ((seed % SecondPuzzles.Length) + SecondPuzzles.Length) % SecondPuzzles.Length;
+
+        // 첫 퍼즐 방 종류 (2026-12-06): 둘째와 다른 추리 퍼즐 중 하나. 시드를 섞어 고른다 (배치 난수열을 쓰지 않음).
+        public static ChunkKind FirstPuzzle(int seed)
+        {
+            int n = SecondPuzzles.Length;
+            int skip = 1 + (int)(unchecked((uint)seed * 2246822519u) >> 16) % (n - 1);
+            return SecondPuzzles[(DeductionIndex(seed) + skip) % n];
+        }
+
+        // 이중 스위치 발판 앞 구간 (2026-12-06): 일반 전투 방(좌우 방) 하나의 들어오는 문 쪽 앞 구간(0번)을 이중 스위치 발판으로 바꾼다.
+        // 깊이 0.5에 가까운 방, 왼쪽 문으로 들어오는 방(발판이 오른쪽으로 오가고 첫 룬을 출발 쪽 절벽에서 쏘는 방향)을 먼저 고른다.
+        // 그 방의 다른 앞 구간이 봉인문·움직이는 발판이면 언덕/평지로 바꾼다 (방마다 퍼즐 지형 하나).
+        private static void PlaceSwitchBridgeLead(RoomLayoutData layout)
+        {
+            RoomData best = null;
+            double bestScore = double.MaxValue;
+            foreach (var room in layout.Rooms)
+            {
+                if (room.Kind != RoomKind.Combat || room.IsVertical || room.Leads.Count == 0) continue;
+                double score = Math.Abs(room.Difficulty - StagePlanner.SwitchBridgeDepth) + (RoomShaper.MainOnRight(room) ? 0.0 : 10.0);
+                if (best == null || score < bestScore) { best = room; bestScore = score; }
+            }
+            if (best == null) return;
+            const int entryLead = 0; // 앞 구간 0번이 주 구간에서 가장 먼 쪽 = 들어오는 문 쪽 (RoomShaper.BuildWide)
+            for (int i = 0; i < best.Leads.Count; i++)
+            {
+                if (i == entryLead) continue;
+                if (IsPuzzleChunk(best.Leads[i]) || best.Leads[i] == ChunkKind.SwitchBridge)
+                {
+                    var before = i > 0 ? best.Leads[i - 1] : ChunkKind.Plains;
+                    best.Leads[i] = before == ChunkKind.Hills ? ChunkKind.Plains : ChunkKind.Hills;
+                }
+            }
+            best.Leads[entryLead] = ChunkKind.SwitchBridge;
+        }
 
         private static double PuzzleScore(RoomData r, float want) =>
             Math.Abs(r.Difficulty - want) + (r.Distance <= 1 ? 1.0 : 0.0);
