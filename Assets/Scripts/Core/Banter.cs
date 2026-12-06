@@ -82,6 +82,7 @@ namespace IBlameYou.Core
             BurrowKoboldController.Flushed += OnBurrowFlushed;
             EliteAffixMark.Frenzy += OnEliteFrenzy;
             ForestBatController.ShotDownAloft += OnBatShotDown;
+            AruMelee.ComboStruck += OnComboStruck;
             IBlameYou.Puzzles.WispPuzzle.Snuffed += OnWispSnuffed;
         }
 
@@ -100,6 +101,7 @@ namespace IBlameYou.Core
             BurrowKoboldController.Flushed -= OnBurrowFlushed;
             EliteAffixMark.Frenzy -= OnEliteFrenzy;
             ForestBatController.ShotDownAloft -= OnBatShotDown;
+            AruMelee.ComboStruck -= OnComboStruck;
             IBlameYou.Puzzles.WispPuzzle.Snuffed -= OnWispSnuffed;
             if (streamer != null) streamer.RoomEntered -= OnRoomEntered;
         }
@@ -283,6 +285,12 @@ namespace IBlameYou.Core
         {
             if (streamer == null || !Allowed) return;
             Request(BanterMoment.BurrowFlushed, 0.4f);
+        }
+
+        private void OnComboStruck(int count)
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.ComboStrike, 0.4f);
         }
 
         private void OnBatShotDown()
