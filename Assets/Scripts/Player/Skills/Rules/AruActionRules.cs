@@ -18,6 +18,13 @@ namespace IBlameYou.Player
         // 맞힌 적 수와 상관없이 휘두르기 한 번에 한 번만 마나를 준다
         public static float ManaFor(int enemiesHit) => enemiesHit > 0 ? MeleeManaGain : 0f;
 
+        // ---- 연계 베기 (2026-12-07 자동 개발 가안) ----
+        // 벨의 마법(플레이어 마법 피해)이 맞은 지 ComboWindow초 안의 적을 아루가 베면 ComboMultiplier배 + "연계!" — 둘이 같은 적을 노리게 한다.
+        public const float ComboWindow = 1.2f;
+        public const float ComboMultiplier = 1.3f;
+
+        public static bool IsCombo(float now, float lastMagicHit) => lastMagicHit >= 0f && now - lastMagicHit <= ComboWindow && now >= lastMagicHit;
+
         // ---- 마우스 대시 ----
         // 던그리드처럼 마우스 쪽으로 대시하되, 위·아래로는 MaxDashAngle도까지만 기운다 (방·퍼즐의 높이 검증이 가로 대시 기준이라 벽 오르기 수단이 되지 않게).
         public const float MaxDashAngle = 30f;

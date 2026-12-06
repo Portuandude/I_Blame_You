@@ -267,7 +267,7 @@ namespace IBlameYou.Systems
                             VineFloor.Create(root, new Vector2(ox + f.X, oy + f.Y), f.Width, () => burnedVines.Add(vineKey));
                         break;
                     case FeatureKind.FallingLog:
-                        Stalactite.CreateLog(root, new Vector2(ox + f.X + 0.5f, oy + f.Y + 0.5f));
+                        Stalactite.CreateLog(root, new Vector2(ox + f.X + 0.5f, oy + f.Y + 0.5f), chunk.Stage); // 스테이지 3부터 굴러옴 (RollingLogRule, 가안)
                         break;
                     case FeatureKind.VineWall:
                         // 세로 덩굴 벽 = 불 한 번이면 열리는 봉인문 (덩굴 색). 연 기록은 봉인문과 같은 방 번호 기록 (한 방에 하나뿐)
@@ -320,8 +320,9 @@ namespace IBlameYou.Systems
                         // 바람 상자 (Puzzles/WindBox): 밀어 둔 자리를 기억해 다시 들어와도 그 자리에. Direction = 선반 왼쪽 열, Width = 선반 폭
                         int boxChunk = index;
                         int boxColumn = windBoxColumns.TryGetValue(index, out int keptColumn) ? keptColumn : f.X;
-                        IBlameYou.Puzzles.WindBox.Create(root, chunk, new Vector2(ox, oy), boxColumn, f.Y, f.Direction, f.Width,
+                        var windBox = IBlameYou.Puzzles.WindBox.Create(root, chunk, new Vector2(ox, oy), boxColumn, f.Y, f.Direction, f.Width,
                             column => windBoxColumns[boxChunk] = column);
+                        windBox.ConfigureDrift(f.X, WindBoxDriftRule.DriftSeconds(chunk.Stage)); // 스테이지 3부터 되밀림 (가안)
                         break;
                     case FeatureKind.CoinPile:
                         SpawnCoinPile(root, CoinPileKey(index, coinOrdinal++), new Vector2(ox + f.X + 0.5f, oy + f.Y), chunk.Difficulty);
@@ -411,6 +412,7 @@ namespace IBlameYou.Systems
 
             LoadLanternPuzzle(index, root, chunk, ox, oy);
             LoadCounterPuzzle(index, root, chunk, ox, oy);
+            LoadWispPuzzle(index, root, chunk, ox, oy);
             if (rooms != null) LoadRoomExtras(index, root, origin);
         }
 

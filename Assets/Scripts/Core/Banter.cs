@@ -78,6 +78,12 @@ namespace IBlameYou.Core
             BombGoblinController.Defused += OnBombDefused;
             IBlameYou.Puzzles.CounterSeal.HintShown += OnCounterHint;
             IBlameYou.Puzzles.LanternPuzzle.Faded += OnLanternFaded;
+            KoboldShamanController.HealInterrupted += OnShamanDrumStopped;
+            BurrowKoboldController.Flushed += OnBurrowFlushed;
+            EliteAffixMark.Frenzy += OnEliteFrenzy;
+            ForestBatController.ShotDownAloft += OnBatShotDown;
+            AruMelee.ComboStruck += OnComboStruck;
+            IBlameYou.Puzzles.WispPuzzle.Snuffed += OnWispSnuffed;
         }
 
         private void OnDisable()
@@ -91,6 +97,12 @@ namespace IBlameYou.Core
             BombGoblinController.Defused -= OnBombDefused;
             IBlameYou.Puzzles.CounterSeal.HintShown -= OnCounterHint;
             IBlameYou.Puzzles.LanternPuzzle.Faded -= OnLanternFaded;
+            KoboldShamanController.HealInterrupted -= OnShamanDrumStopped;
+            BurrowKoboldController.Flushed -= OnBurrowFlushed;
+            EliteAffixMark.Frenzy -= OnEliteFrenzy;
+            ForestBatController.ShotDownAloft -= OnBatShotDown;
+            AruMelee.ComboStruck -= OnComboStruck;
+            IBlameYou.Puzzles.WispPuzzle.Snuffed -= OnWispSnuffed;
             if (streamer != null) streamer.RoomEntered -= OnRoomEntered;
         }
 
@@ -260,6 +272,43 @@ namespace IBlameYou.Core
         {
             if (streamer == null || !Allowed) return;
             Request(BanterMoment.BombDefused, 0.4f);
+        }
+
+        // 코볼트 주술사 북 끊기 / 떠도는 정령 모두 꺼짐 (2026-12-07)
+        private void OnShamanDrumStopped()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.ShamanDrumStopped, 0.4f);
+        }
+
+        private void OnBurrowFlushed()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.BurrowFlushed, 0.4f);
+        }
+
+        private void OnComboStruck(int count)
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.ComboStrike, 0.4f);
+        }
+
+        private void OnBatShotDown()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.BatShotDown, 0.3f);
+        }
+
+        private void OnEliteFrenzy(EliteAffix affix)
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.EliteFrenzy, 0.5f);
+        }
+
+        private void OnWispSnuffed()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.WispSnuffed, 0.5f);
         }
 
         private void OnCounterHint()

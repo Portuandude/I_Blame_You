@@ -6,7 +6,7 @@ namespace IBlameYou.Systems
     // 방 지형·적 자리는 스테이지 1과 같은 생성기로 만들고, 스테이지 2+는 만들어진 적 종류만 이 규칙으로 바꿔 끼운다.
     // 그래서 스테이지 1 결과(같은 시드 = 같은 판)는 전혀 바뀌지 않고, 지형 난수도 건드리지 않는다.
     //  - 스테이지 2 숲: 슬라임 없음. 고블린 + 코볼트, 코볼트가 상위라 깊을수록(난이도↑) 코볼트가 많다.
-    //    그물 코볼트(원거리)는 궁수 자리에서 KoboldNetterMinDifficulty 이상일 때만. 정예 마더 슬라임 → 고블린 대전사.
+    //    그물 코볼트(원거리)는 궁수 자리에서 KoboldNetterMinDifficulty 이상일 때만. 정예 마더 슬라임 → 고블린 대전사 또는 코볼트 주술사(반반, 가안).
     //    보스 슬라임 킹 → 코볼트 족장 + 와르그 둘. 중간보스는 후보 미정이라 스테이지 1 것 그대로 (BLOCKED, 사람 결정).
     public static class StageRoster
     {
@@ -21,6 +21,10 @@ namespace IBlameYou.Systems
         public const float BombGoblinMinDifficulty = 0.35f; // 폭탄 고블린은 이 깊이부터 (2026-12-06 가안)
         public const float BombGoblinChance = 0.2f;         // 그 깊이 이상 고블린 자리가 폭탄 고블린일 확률
         public const int WargOffset = 6;             // 보스 방 와르그: 족장 자리에서 양옆 칸 수
+        public const int ExtraWargStage = 4;         // 이 스테이지부터 와르그 하나 더 (2026-12-07 가안 — 3~5 테마 전까지 뒤 스테이지 보스를 조금 다르게)
+        public const int ExtraWargOffset = 3;        // 셋째 와르그: 족장 한쪽(시드로) 가까이
+
+        public static int WargCount(int stage) => Clamp(stage) >= ExtraWargStage ? 3 : 2;
 
         public static int Clamp(int stage) => Math.Max(FirstStage, Math.Min(LastStage, stage));
 
@@ -54,14 +58,21 @@ namespace IBlameYou.Systems
                     if (roll < kobold) return StageEnemy.Kobold;
                     // 고블린 자리의 일부는 폭탄 고블린 (2026-12-06 가안): 남은 값을 0~1로 다시 펴서 쓴다 → 코볼트 비율은 그대로
                     double rest = (roll - kobold) / Math.Max(1e-6, 1.0 - kobold);
+                    if (kind == StageEnemy.Slime)
+                    {
+                        // 슬라임 자리의 일부는 덤불 박쥐 (2026-12-07 가안). 나머지는 다시 펴서 고블린 자리와 같은 규칙
+                        if (ForestBatRule.IsSlimeSlotBat(rest, difficulty)) return StageEnemy.ForestBat;
+                        if (difficulty >= ForestBatRule.MinDifficulty) rest = (rest - ForestBatRule.Chance) / (1.0 - ForestBatRule.Chance);
+                    }
                     return difficulty >= BombGoblinMinDifficulty && rest < BombGoblinChance ? StageEnemy.BombGoblin : StageEnemy.Goblin;
                 }
                 case StageEnemy.GoblinSoldier:
-                    return roll < KoboldChance(difficulty) ? StageEnemy.Kobold : StageEnemy.GoblinSoldier;
+                    return BurrowKoboldRule.ForestSoldier(roll, KoboldChance(difficulty), difficulty); // 깊은 곳 일부는 땅굴 코볼트 (2026-12-07 가안)
                 case StageEnemy.GoblinArcher:
                     return difficulty >= KoboldNetterMinDifficulty && roll < NetterChance ? StageEnemy.KoboldNetter : StageEnemy.GoblinArcher;
                 case StageEnemy.MotherSlime:
-                    return StageEnemy.GoblinWarrior;
+                case StageEnemy.GoblinWarrior:
+                    return KoboldShamanRule.ForestElite(roll); // 고블린 대전사 또는 코볼트 주술사 (2026-12-07 가안, 반반)
                 case StageEnemy.SlimeKing:
                     return StageEnemy.KoboldChief;
                 default:
@@ -106,6 +117,12 @@ namespace IBlameYou.Systems
             foreach (int side in new[] { -1, 1 })
             {
                 int x = Math.Max(arenaX0 + 1, Math.Min(arenaX1 - 1, chief.X + side * WargOffset));
+                chunk.AddEnemy(StageEnemy.Warg, x, chief.Y, true);
+            }
+            if (WargCount(chunk.Stage) > 2)
+            {
+                int side = (seed & 1) == 0 ? -1 : 1;
+                int x = Math.Max(arenaX0 + 1, Math.Min(arenaX1 - 1, chief.X + side * ExtraWargOffset));
                 chunk.AddEnemy(StageEnemy.Warg, x, chief.Y, true);
             }
         }

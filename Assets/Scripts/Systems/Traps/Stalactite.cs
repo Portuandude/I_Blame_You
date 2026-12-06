@@ -34,7 +34,7 @@ namespace IBlameYou.Systems
         private const float PebbleSize = 0.09f;
         private static readonly Color PebbleColor = new Color(0.62f, 0.57f, 0.68f);
 
-        private enum Phase { Hang, Shake, Fall, Gone, Regrow }
+        private enum Phase { Hang, Shake, Fall, Roll, Gone, Regrow }
 
         private Phase phase = Phase.Hang;
         private float timer;
@@ -61,10 +61,14 @@ namespace IBlameYou.Systems
         private static readonly Color LogColor = new Color(0.5f, 0.33f, 0.18f);
         private static readonly Color LeafColor = new Color(0.4f, 0.62f, 0.3f);
         private bool isLog;
+        private const float LogHalfHeight = 0.25f; // 통나무 몸 높이 0.5의 절반
+        private bool rolls;       // 굴러오는 통나무 (스테이지 3부터, RollingLogRule)
+        private int rollDirection;
 
-        public static Stalactite CreateLog(Transform parent, Vector2 position)
+        public static Stalactite CreateLog(Transform parent, Vector2 position, int stage = 1)
         {
             var trap = Create(parent, position, true);
+            trap.rolls = RollingLogRule.Rolls(stage);
             return trap;
         }
 
@@ -151,6 +155,9 @@ namespace IBlameYou.Systems
                 case Phase.Fall:
                     Fall();
                     break;
+                case Phase.Roll:
+                    Roll();
+                    break;
                 case Phase.Gone:
                     timer += Time.deltaTime;
                     if (timer >= RegrowDelay)
@@ -179,7 +186,7 @@ namespace IBlameYou.Systems
             phase = next;
             timer = 0f;
             speed = 0f;
-            hitBox.enabled = next == Phase.Fall;
+            hitBox.enabled = next == Phase.Fall || next == Phase.Roll;
             if (next == Phase.Shake) nextPebble = 0;
             if (next != Phase.Shake && next != Phase.Fall && shadow != null) shadow.enabled = false;
         }
@@ -259,6 +266,7 @@ namespace IBlameYou.Systems
             if (hit.collider != null)
             {
                 transform.position += Vector3.down * hit.distance;
+                if (isLog && rolls) { StartRoll(); return; }
                 Shatter();
                 return;
             }
@@ -273,9 +281,35 @@ namespace IBlameYou.Systems
             if (home.y - transform.position.y >= MaxFallDistance) Shatter();
         }
 
+        // 굴러오는 통나무: 땅에 닿으면 플레이어 쪽으로 구른다 (RollingLogRule)
+        private void StartRoll()
+        {
+            float dx = player != null ? player.position.x - transform.position.x : 0f;
+            rollDirection = RollingLogRule.Direction(dx);
+            if (shadow != null) shadow.enabled = false;
+            transform.position += Vector3.down * (TipOffset - LogHalfHeight); // 끝(0.45) 기준 착지라 떠 있던 것을 통나무 몸 바닥이 땅에 닿게 (리뷰)
+            Enter(Phase.Roll);
+            if (CameraNear()) GameAudio.PlaySfx("BoxSlide", 0.6f);
+        }
+
+        private void Roll()
+        {
+            timer += Time.deltaTime;
+            float step = RollingLogRule.Speed * Time.deltaTime;
+            Vector2 center = transform.position;
+            float half = hitBox != null ? hitBox.size.x / 2f : 0.75f;
+            int ground = 1 << TrapCommon.GroundLayer;
+            // 앞이 벽이거나(몸 가운데 높이) 앞 아래에 땅이 없으면 부서진다
+            bool wall = SolidCast.Raycast(center, new Vector2(rollDirection, 0f), half + step, ground).collider != null;
+            bool ledge = !Physics2D.Raycast(center + new Vector2(rollDirection * (half + step), 0f), Vector2.down, TipOffset + 0.4f, ground);
+            if (RollingLogRule.Done(timer, wall || ledge)) { Shatter(); return; }
+            transform.position += new Vector3(rollDirection * step, 0f, 0f);
+            body.transform.Rotate(0f, 0f, -rollDirection * RollingLogRule.SpinPerUnit * step);
+        }
+
         private void OnTriggerEnter2D(Collider2D other)
         {
-            if (phase != Phase.Fall) return;
+            if (phase != Phase.Fall && phase != Phase.Roll) return;
             var player = TrapCommon.PlayerFrom(other);
             if (player == null)
             {
@@ -327,6 +361,7 @@ namespace IBlameYou.Systems
 
             body.enabled = false;
             body.color = baseColor;
+            body.transform.localRotation = Quaternion.identity; // 굴러간 통나무가 다시 자랄 때 기울어 있지 않게
             Enter(Phase.Gone);
         }
 

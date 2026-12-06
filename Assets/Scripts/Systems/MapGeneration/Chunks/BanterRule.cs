@@ -37,6 +37,12 @@ namespace IBlameYou.Systems
         HalfwayStart,   // 스테이지 3·4 첫 방 (2026-12-06, StageStart 대신 — 테마 말고 "얼마나 왔나" 이야기만)
         FinalStageStart,// 마지막 스테이지(5) 첫 방
         LanternFaded,   // 꺼지는 등불: 시간이 다 돼 등불이 모두 꺼짐 (2026-12-06, Puzzles/LanternPuzzle.Faded) — "누구 탓" 거리
+        ShamanDrumStopped, // 불 마법으로 코볼트 주술사의 치유 북을 멎게 함 (2026-12-07, KoboldShamanController.HealInterrupted)
+        BurrowFlushed,  // 물 마법으로 땅굴 코볼트를 끌어냄 (2026-12-07, BurrowKoboldController.Flushed)
+        ComboStrike,    // 아루 연계 베기 (2026-12-07, AruMelee.ComboStruck) — 스테이지마다 한 번
+        BatShotDown,    // 맴도는 덤불 박쥐를 쓰러뜨림 (2026-12-07, ForestBatController.ShotDownAloft)
+        EliteFrenzy,    // 스테이지 3~5 성난 정예가 체력 반 아래에서 달아오름 (2026-12-07, EliteAffixMark.Frenzy)
+        WispSnuffed,    // 떠도는 정령: 틀린 속성으로 켜진 정령이 모두 꺼짐 (2026-12-07, Puzzles/WispPuzzle.Snuffed) — "누구 탓" 거리
     }
 
     public struct BanterLine
@@ -254,6 +260,48 @@ namespace IBlameYou.Systems
             new[] { "B:같은 색은 튕겨 나가네.", "A:벽에 그려진 고리… 화살표 쪽?" },
             new[] { "A:불 문양이면 불 아니야?", "B:불을 이기는 걸 쏘라는 거야." },
         };
+        private static readonly string[][] ShamanDrumLines =
+        {
+            new[] { "B:북 소리 멈췄다!", "A:불 붙은 북은 안 치는구나." },
+            new[] { "A:저 북 때문에 자꾸 살아나!", "B:그러니까 불로 북부터 태우자고." },
+        };
+        private static readonly string[][] BurrowFlushedLines =
+        {
+            new[] { "B:물 한 바가지면 나오잖아.", "A:콜록거리는 거 봐. 지금 때려!" },
+            new[] { "A:발밑에서 튀어나오는 거 싫어.", "B:흙더미 보이면 나한테 말해." },
+        };
+        private static readonly string[][] ComboStrikeLines =
+        {
+            new[] { "A:네가 맞힌 데 바로 벴어!", "B:…처음으로 손발이 맞았네." },
+            new[] { "B:내가 먼저 맞혔으니까 내 공이야.", "A:마무리는 나잖아!" },
+        };
+        private static readonly string[][] ComboStrikeGloomy =
+        {
+            new[] { "A:…호흡은 맞네.", "B:몸이 하나라서겠지." },
+        };
+        private static readonly string[][] BatShotDownLines =
+        {
+            new[] { "B:봤지? 공중에서 떨어뜨렸어.", "A:내가 높이 뛰어 줘서잖아." },
+            new[] { "A:박쥐는 위로 뛰면 닿아.", "B:뛰기 전에 말 좀 해 줘." },
+        };
+        private static readonly string[][] EliteFrenzyLines =
+        {
+            new[] { "A:저거 화났어! 빨개졌어!", "B:반 남았다는 뜻이야. 몰아붙여." },
+            new[] { "B:성나면 빨라져. 붙지 마.", "A:붙어야 때리지!" },
+        };
+        private static readonly string[][] EliteFrenzyGloomy =
+        {
+            new[] { "A:…화난 건 저쪽만이 아니야.", "B:알아. 끝내고 얘기해." },
+        };
+        private static readonly string[][] WispSnuffedLines =
+        {
+            new[] { "A:다 꺼졌잖아!", "B:그 정령이 원을 그리는 줄 알았어…" },
+            new[] { "B:벽화 다시 봐. 길 모양이랑 색.", "A:빙글빙글 도는 게 무슨 색이었지?" },
+        };
+        private static readonly string[][] WispSnuffedGloomy =
+        {
+            new[] { "A:…또 꺼졌네.", "B:내 탓이라고 하고 싶은 거지." },
+        };
         private static readonly string[][] LanternFadedLines =
         {
             new[] { "A:아, 꺼졌다!", "B:네가 발판에서 미끄러져서잖아." },
@@ -326,6 +374,12 @@ namespace IBlameYou.Systems
                 case BanterMoment.HalfwayStart: return gloomy ? HalfwayStartGloomy : HalfwayStartLines;
                 case BanterMoment.FinalStageStart: return gloomy ? FinalStageStartGloomy : FinalStageStartLines;
                 case BanterMoment.LanternFaded: return gloomy ? LanternFadedGloomy : LanternFadedLines;
+                case BanterMoment.ShamanDrumStopped: return gloomy ? null : ShamanDrumLines;
+                case BanterMoment.BurrowFlushed: return gloomy ? null : BurrowFlushedLines;
+                case BanterMoment.ComboStrike: return gloomy ? ComboStrikeGloomy : ComboStrikeLines;
+                case BanterMoment.BatShotDown: return gloomy ? null : BatShotDownLines;
+                case BanterMoment.EliteFrenzy: return gloomy ? EliteFrenzyGloomy : EliteFrenzyLines;
+                case BanterMoment.WispSnuffed: return gloomy ? WispSnuffedGloomy : WispSnuffedLines;
                 default: return null;
             }
         }

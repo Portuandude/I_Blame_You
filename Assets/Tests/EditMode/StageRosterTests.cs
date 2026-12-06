@@ -94,6 +94,32 @@ namespace IBlameYou.Tests
         }
 
         [Test]
+        public void LateStagesAddOneWarg()
+        {
+            Assert.AreEqual(2, StageRoster.WargCount(2));
+            Assert.AreEqual(2, StageRoster.WargCount(3));
+            Assert.AreEqual(3, StageRoster.WargCount(4));
+            Assert.AreEqual(3, StageRoster.WargCount(5));
+            for (int seed = 0; seed < 40; seed++)
+                foreach (int stage in new[] { 3, 4, 5 })
+                {
+                    var layout = RoomLayout.Generate(seed, TargetSeconds, stage);
+                    var chunk = RoomShaper.Build(seed, layout.Find(RoomKind.Boss)).Chunk;
+                    int wargs = 0;
+                    var ids = new HashSet<int>();
+                    foreach (var f in chunk.Features)
+                    {
+                        if (f.Kind != FeatureKind.Enemy) continue;
+                        Assert.IsTrue(ids.Add(f.Id), "적 번호는 겹치지 않는다");
+                        if (f.Enemy != StageEnemy.Warg) continue;
+                        wargs++;
+                        Assert.AreEqual(StageTile.Empty, chunk.Get(f.X, f.Y), $"{seed}/{stage}: 와르그는 빈 칸에 선다");
+                    }
+                    Assert.AreEqual(StageRoster.WargCount(stage), wargs, $"{seed}/{stage}");
+                }
+        }
+
+        [Test]
         public void KoboldShareRisesWithDepthAndNetterOnlyDeep()
         {
             Assert.Less(StageRoster.KoboldChance(0.1f), StageRoster.KoboldChance(0.9f));

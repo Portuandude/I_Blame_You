@@ -7,28 +7,6 @@
 
 > 사람 (2026-12-05 20:21 KST): "5시간 주기로 자동 개발, 온라인 개발은 천천히, 기능 구현과 개발 위주로". 온라인(Net/)은 빌드가 깨질 때만 고친다. 버그 점검만 하지 말고 정해진 기획에서 새 기능을 만든다 (아트는 자리 표시로, 정식 그림은 사람 확인 뒤).
 
-- DONE (claude/project-thread-pc85n5): 뒤 스테이지 퍼즐 조금 더 어렵게 (가안) — 상성 금고 힌트가 스테이지 3/4/5에서 틀린 마법 4/5/6번 뒤. 업적 "꺼지기 전에"(40개)와 한마디 "등불 꺼짐". 남은 것(사람): 힌트 횟수·글 확인
-- DONE (claude/project-thread-pc85n5): 도시 업적 창 "기록" 쪽 (`PlayRecordRule`, 쓰러뜨린 적·퍼즐·영혼석 등 누적 값, 글 가안). 쪽 칸 5개라 몬스터 칸 글을 "적 N/16"로 줄임. 남은 것(사람): 칸 글이 잘리지 않는지
-- DONE (claude/project-thread-pc85n5): 꺼지는 등불 가안 — 스테이지 3부터 등불 순서·거울 룬이 첫 등불 뒤 20/17/15초 안에 다 못 켜면 모두 꺼짐, 마지막 4초 똑딱 (`LanternFadeRule`). 남은 것(사람): 시간이 알맞은지 플레이 확인
-- DONE (claude/project-thread-pc85n5): 영혼석 경제 잣대 `MetaEconomyRule` + 테스트 (스테이지당 약 130~140, 한 판 약 700, 도시 전부 약 3.6판 — D1 약 10시간과 맞음, 동작 변화 없음)
-- DONE (claude/project-thread-pc85n5): 새 내용 업적 3개(불 끄는 마법사·누가 터뜨렸어?·상성 박사, 39개)와 아루·벨 한마디 3순간(불로 터뜨림·물로 끔·상성 금고 힌트). 글 가안
-- DONE (claude/project-thread-pc85n5): 숲 새 적 "폭탄 고블린" 가안 (`Enemies/Common/BombGoblin`, `Chunks/BombGoblinRule`) — 깊이 0.35부터 고블린 자리 20%, 가까이 오면 도화선 → 1.2초 뒤 폭발(주변 적도), 물 마법 = 끔, 불 마법 = 바로 폭발. 도감 16종. 남은 것: 사람 확인 — 넣을지·수치, 정식 그림(아트 BLOCKED)
-- DONE (claude/project-thread-pc85n5, PR #178): 퍼즐 방 둘 다 서로 다른 추리 퍼즐(`RoomLayout.FirstPuzzle`), 이중 스위치 발판은 깊이 50% 근처 일반 전투 방의 들어오는 문 쪽 앞 구간으로 (PuzzleRoomDesign 6절 3번 기본안, 판마다 하나 보장 유지). 남은 것: 사람 확인 — 되돌릴지
-- DONE (claude/project-thread-pc85n5, PR #178): 새 추리 퍼즐 "상성 금고" (`CounterPuzzle`, 보이는 속성을 이기는 마법으로 여는 금고 봉인문 + 상성 고리 벽화 + 틀린 마법 3번 뒤 힌트, 기능 테스트 구역 8). 퍼즐 순환 4종(시드 % 4). 남은 것: 땅·무 문양 그림(아트 BLOCKED, 지금 색 사각형), 플레이테스트 — 힌트가 너무 빠르거나 늦지 않은지
-- DONE (claude/project-thread-llhoig): 아루·벨 한마디 더함(숲 첫 방·숲 족장 방·처음 보는 적·그물·저주 상자), 코볼트 그물 업적 3개, 장비 셋째 묶음 6종(부위마다 10종). 남은 것: 글·수치 사람 확인, 새 장비 그림(아트 BLOCKED)
-- DONE (claude/project-thread-llhoig): 몬스터 도감 — 업적 창 넷째 쪽, 적 15종(쓰러뜨린 수·한 줄 설명 가안, 못 본 적 ???), 업적 2개(8종·전부). 남은 것: 설명 글 사람 확인, 적 그림 칸(아트 BLOCKED)
-- DONE (claude/project-thread-gzpcmb): 걸어 다니는 도시 광장 (D1·A2, `Core/CityPlaza`, `Chunks/CityPlazaRule`, CityDesign 6-1). 남은 것: 탑지기·선생님 NPC가 서 있는 장면·건물 정식 그림 (아트 BLOCKED)
-- DONE (claude/project-thread-gzpcmb): 장비 종류 늘리기 C6 — 부위마다 2종(별빛 로브·바위 비늘 로브·조약돌 지팡이·수정 지팡이·수도승 샌들·돌개바람 신발, 가안). 남은 것: 새 장비 그림 (아트 BLOCKED, 지금은 같은 부위 그림을 빌림), 수치 플레이테스트
-- DONE (claude/project-thread-gzpcmb): 인과율로 어두워지는 연출 K3 (`GloomRule`, 배경·음악·도시/쉼터 한마디). 남은 것: 세기 플레이테스트(사람), 아루·벨 대사(대사 자체가 생긴 뒤)
-- DONE (claude/project-thread-mrde5g, PR #172): 선악도가 바꾸는 NPC 반응 B0 4번 (`ReputationRule`·`Core/ReputationState`) — 선악도 합 호의 ≥80 · 경계 ≤40 · 등을 돌림 ≤0 (가안). 마을 식당·상점·쉼터 상인 사는 값 -10%/+15%/+30%, 등을 돌리면 마을 식당 거절, 마을 NPC·쉼터 상인·도시 탑지기·선생님 한마디. 남은 것: 부탁(요청)은 NPC 서사 뒤, 구간·배율 플레이테스트(사람)
-- DONE (claude/project-thread-iujkri): 장비 둘째 묶음 6종 (C6, 부위마다 8종 — 솜털 망토·바람결 로브·가시나무 지팡이·바닷바람 지팡이·모래 장화·불똥 신발, 가안, 그림은 빌림). 도시 광장 업적 비석. 선택지 업적 3개
-- DONE (claude/project-thread-4fe65u, PR #176): 장비 도감 (C6 수집 쪽, 가안) — 한 번이라도 낀 장비 기억(`GearCodex`, 모드별), 도시 업적 창 셋째 쪽 "장비 도감 N/24", 업적 "옷장 정리"·"장비 도감 완성", 진열에 NEW, 스테이지 2·4 돌파 업적 (업적 27개)
-- DONE (claude/project-thread-4fe65u, PR #176): 아루·벨 한마디 (K3 대사 쪽, 글 가안 `BanterRule`·`Core/Banter`) — 스테이지 첫 방·중간보스/보스/퍼즐/마을/마나 샘/선악도 방 첫 입장·체력 25% 아래·정예/중간보스 처치·클리어·룰렛 뒤·쉼터 도착·판 뒤 도시 광장에 머리 위 말풍선, 인과율 높으면 어두운 대화. 남은 것: 글·빈도 사람 확인, 악신 말풍선(스토리 S3 뒤), 온라인 친구 화면에도 보이게(온라인은 천천히)
-- DONE (claude/project-thread-4fe65u, PR #176): 퍼즐 풀기 업적 — 풀이 지점을 고치지 않고 방 이벤트 기록(EventTally)을 읽어 셈 (`Core/RoomEventAchievements`), 저주 상자·매복 업적도 함께
-- DONE (claude/project-thread-iujkri): 게임 안 업적 (I4·F3 "업적 + 클라우드 저장", 스팀 전 단계) — `AchievementRule` 23개 가안, `Core/Achievements` 세기(개발자 모드 따로, 기능 테스트 제외), 오른쪽 위 알림 `AchievementToast`, 도시 메뉴 "업적" 창. 남은 것: 목록·목표 수 사람 확인, 스팀 SetAchievement·클라우드 저장(스팀 등록 뒤)
-- DONE (claude/project-thread-luiovb, PR #175): 드랍 동작 D4·G2·G3 — 골드 동전 단위 1·5·10(50 뺌, 40개 상한), 적·보물 고블린 골드는 바닥에 떨어졌다 모임(`Systems/Effects/GoldCoinFx`), 영혼석은 적 머리 쪽에서 색 돌(흰1·파5·빨10·금50, `Chunks/SoulStoneRule`·`Core/SoulStoneDrops`)로 보임. 그림은 임시(동전 그림·반짝임 색만) — 정식 그림 아트 BLOCKED
-- DONE (claude/project-thread-luiovb, PR #175): 엔딩 목록 (E7) — 도시 업적 창 "엔딩 목록" 쪽 (←→·Tab), 못 본 결말은 ???
-- DONE (claude/project-thread-gzpcmb): 걸어 다니는 쉼터 장면 (C2, `Core/RestArea`, `Chunks/RestAreaRule`, 광장과 같은 몸통 `Core/HubRoom`). 남은 것: 쉼터 NPC 한 명(B0 NPC 서사 뒤), 정식 그림 (아트 BLOCKED)
 
 ## 최우선: 2026-12-02 사람 결정 — 두 플레이어 조작 (2026-12-05 절 다음, 아래 절들보다 앞선다)
 
@@ -66,6 +44,18 @@
 - BLOCKED (사람 확인 — E8 해석): 판 도중 인과율 100(마1~마3). 인과율은 100에서 멈추므로 "부활 1번 더" 뒤 다시 쓰러지면 늘 다시 넘은 것이라 마2(다름)는 끝없이 부활 1번 더가 된다. "부활 1번 더"를 판마다 1번인지, 슬롯 전체 1번인지 정해야 한다
 - BLOCKED (사람 확인): 모든 아트(새 마법 → 아루·벨 → 몬스터 순, pixelfx 시안 먼저), 숲 중간보스 후보, 가시 덤불(F3), 인과율 줄이는 방법(K5 — NPC 서사 뒤, [NPCNarrative.md](../NPCNarrative.md) 4장 후보), NPC 15명·핵심 NPC 서사(사람이 [NPCNarrative.md](../NPCNarrative.md) 빈칸을 채움 — 채우기 전에는 NPC 이벤트 글을 지어 넣지 않는다), 스테이지 3~5 테마
 - DONE (claude/project-thread-vbxctx, PR #168): Unity Relay 초대 코드 온라인 — 호스트 "초대 코드로 방 열기"·친구 "코드로 참가", 코드로 다시 붙기, 직접 IP는 그대로. **남은 것 (사람)**: Unity Cloud 프로젝트 연결 + Relay 켜기(`Docs/OnlinePlay.md`), 서로 다른 인터넷 두 대로 플레이테스트(지연·↑KB/s·다시 붙기)
+- DONE (claude/project-thread-mey1ne): 새 추리 퍼즐 "떠도는 정령" 가안 (`Puzzles/WispPuzzle`, 퍼즐 순환 5종, 기능 테스트 구역 9). 남은 것: 사람 플레이 확인 — 정령 맞히기가 너무 어렵거나 쉽지 않은지, 벽화 길 모양이 알아보이는지. 정식 그림(아트 BLOCKED)
+- DONE (claude/project-thread-mey1ne): 굴러오는 통나무 가안 (스테이지 3부터 떨어진 통나무가 플레이어 쪽으로 구름, `RollingLogRule`). 한마디 연계 베기. 남은 것: 플레이 확인
+- DONE (claude/project-thread-mey1ne): 연계 베기 가안 (벨 마법 1.2초 안 → 아루 베기 1.3배, 업적 "찰떡 호흡" 45개), 박쥐 격추 업적 "하늘을 봐"·한마디. 남은 것: 사람 확인 — 연계 배율·창이 알맞은지
+- DONE (claude/project-thread-mey1ne): 숲 새 나는 적 "덤불 박쥐" 가안 — 슬라임 자리 일부(깊이 0.25+), 머리 위 맴돌기 → 예고 → 내리꽂기 → 헐떡임, 도감 19종. 기능 테스트 F7 정예 변이 셋. 남은 것: 사람 확인 — 넣을지·수치, 정식 그림(아트 BLOCKED)
+- DONE (claude/project-thread-mey1ne): 스테이지 3~5 중간보스 박자 가안 (`MidBossTempoRule`, 기사 돌진·방패·젤리 패턴·색 바뀜 간격). 기록 쪽에 주술사 북·땅굴 코볼트·변이 정예 줄. 남은 것: 플레이 확인
+- DONE (claude/project-thread-mey1ne): 스테이지 4·5 보스 방 와르그 셋 가안 (`StageRoster.WargCount`). 남은 것: 플레이 확인 — 마지막 몸 광폭화가 너무 빨라지지 않는지
+- DONE (claude/project-thread-mey1ne): 되밀리는 바람 상자 가안 (스테이지 3부터 7/6/5초 동안 안 밀면 처음 자리 쪽으로 한 칸, `WindBoxDriftRule`). 남은 것: 플레이 확인 — 답답하지 않은지
+- DONE (claude/project-thread-mey1ne): 변이 정예 골드 1.5배·업적 "성질머리 고치기"(43개)
+- DONE (claude/project-thread-mey1ne): 스테이지 3~5 정예 변이 가안 (날쌘·단단한·성난, 3 = 50%·4 = 75%·5 = 모두, 성난 정예 한마디). 남은 것: 사람 확인 — 넣을지·수치(대전사 광폭화와 성난이 겹치면 너무 센지), 정식 표시 그림(아트 BLOCKED)
+- DONE (claude/project-thread-mey1ne): 업적 "굴 청소부"(42개)·한마디 땅굴 코볼트 끌어냄
+- DONE (claude/project-thread-mey1ne): 숲 새 일반 적 "땅굴 코볼트" 가안 — 고블린 병사 자리 일부(깊이 0.45+), 땅속 접근 → 예고 → 튀어나와 때림 → 멍, 물 마법으로 끌어냄, 도감 18종. 남은 것: 사람 확인 — 넣을지·수치, 정식 그림(아트 BLOCKED)
+- DONE (claude/project-thread-mey1ne): 숲 새 정예 "코볼트 주술사" 가안 — 숲 정예 자리 반반(대전사/주술사), 거리 지키기·순간이동·부하 코볼트·치유 북(불로 끊김)·가시 씨앗, 도감 17종, 업적 "북 치기 그만"(41개). 남은 것: 사람 확인 — 넣을지·수치, 정식 그림(아트 BLOCKED)
 - DONE (claude/project-thread-mey1ne): 씬 나누기 I5 1단계 — 처음 씬 = Boot, 판 하나 = 실행 중 만든 스테이지 씬(`Core/StageScene`, .unity 파일 없음), 쉼터·다시 시작·재도전 때 씬을 내리고 `Resources.UnloadUnusedAssets`, 쉼터 창이 열린 동안 다음 스테이지 방 배치·지형을 백그라운드 스레드로 미리 만듦(`Chunks/StagePrebuild`). 남은 것: 스테이지별 그림·소리 묶음(정식 그림 뒤), 사람 플레이 확인 — 쉼터 → 출발이 끊김 없이 되는지
 - 나중에: UI 정식 이전(스테이지 2 뒤), 스팀 업적·클라우드 저장(스팀 등록 뒤)
 

@@ -36,8 +36,19 @@ namespace IBlameYou.Puzzles
         private float nextPushTime;
         private float nextDeflectTime;
         private bool onStep;
+        private int home = -1;          // 처음 자리 (되밀리는 상자, 스테이지 3부터)
+        private float driftSeconds;     // 0 = 되밀리지 않음
+        private float lastPushTime;
 
         public int Column => column;
+
+        // 되밀리는 바람 상자 (2026-12-07 가안, Chunks/WindBoxDriftRule): 마지막으로 민 뒤 driftSeconds마다 처음 자리 쪽으로 한 칸.
+        public void ConfigureDrift(int homeColumn, float seconds)
+        {
+            home = homeColumn;
+            driftSeconds = seconds;
+            lastPushTime = Time.time;
+        }
         public bool OnStep => onStep;
 
         // origin: 청크 (0, 0) 칸의 월드 자리. column·row: 지금 상자 칸 (다시 들어온 방이면 밀어 둔 자리).
@@ -120,6 +131,7 @@ namespace IBlameYou.Puzzles
                 return;
             }
 
+            lastPushTime = Time.time;
             slideBackColumn = column;
             column = next;
             slideFrom = body.position;
@@ -191,6 +203,33 @@ namespace IBlameYou.Puzzles
             ApplyLook();
         }
 
+        // 바람이 끊기면 처음 자리 쪽으로 한 칸 (디딤 자리면 그대로). 경고 동안 문양이 깜빡인다. 플레이어가 그 칸에 있으면 기다린다.
+        private void UpdateDrift()
+        {
+            if (driftSeconds <= 0f || home < 0 || sliding) return;
+            float idle = Time.time - lastPushTime;
+            if (sigil != null)
+                sigil.enabled = !WindBoxDriftRule.Warning(driftSeconds, column, home, onStep, idle) || Mathf.Repeat(Time.time * 8f, 1f) < 0.5f;
+            if (!WindBoxDriftRule.ShouldDrift(driftSeconds, column, home, onStep, idle)) return;
+            int next = WindBoxRules.Push(chunk, column, row, WindBoxDriftRule.DirectionHome(column, home));
+            // 막혔거나 플레이어가 그 칸·상자 위에 있으면 (위에 탄 채 벽으로 실려 가지 않게) 0.5초 뒤 다시 본다 (리뷰)
+            if (next == column || Occupied(next) || PlayerAt(body.position + new Vector2(0f, Size / 2f + 0.3f), new Vector2(Size, 0.5f)))
+            {
+                lastPushTime = Time.time - driftSeconds + 0.5f;
+                return;
+            }
+            lastPushTime = Time.time;
+            slideBackColumn = column;
+            column = next;
+            slideFrom = body.position;
+            slideTo = CellCenter(next);
+            slideStart = Time.time;
+            sliding = true;
+            if (sigil != null) sigil.enabled = true;
+            GameAudio.PlaySfx("BoxSlide", 0.45f);
+            moved?.Invoke(column);
+        }
+
         // 상자 위에 선 플레이어를 같이 옮긴다 (상자는 마찰 없는 재질이라 그냥 두면 플레이어만 제자리에 남아 미끄러져 떨어진다)
         private readonly Collider2D[] riders = new Collider2D[4];
 
@@ -236,6 +275,7 @@ namespace IBlameYou.Puzzles
 
         private void Update()
         {
+            UpdateDrift();
             if (sigil == null) return;
             // 문양이 천천히 숨 쉰다 (디딤 자리에서는 빠르게)
             float pulse = 1f + (onStep ? 0.08f : 0.05f) * Mathf.Sin(Time.time * (onStep ? 7f : 2.2f));

@@ -133,7 +133,8 @@ namespace IBlameYou.Core
             StageEvents.VillageRoom = -1;
             StageScene.Begin(); // 여기부터 EndBuild까지 만든 것(방·적·함정·플레이어)은 스테이지 씬에 담겨 판을 치울 때 통째로 내려간다 (I5)
             streamer = new GameObject("Stage").AddComponent<ChunkStreamer>();
-            System.Func<StageEnemy, Vector3, Transform, HealthSystem> spawner = (kind, position, parent) => SpawnEnemy(kind, position, parent, artConfig);
+            int affixSeed = runSeed; // 정예 변이 고정 값 (이 스테이지 맵 시드)
+            System.Func<StageEnemy, Vector3, Transform, HealthSystem> spawner = (kind, position, parent) => SpawnEnemy(kind, position, parent, artConfig, affixSeed);
             StageData featureStage = null;
             if (featureTest)
             {
@@ -436,7 +437,7 @@ namespace IBlameYou.Core
             if (stats != null && damage != 1f) stats.DamageMultiplier *= damage;
         }
 
-        private static HealthSystem SpawnEnemy(StageEnemy kind, Vector3 position, Transform parent, LevelArtConfig artConfig)
+        private static HealthSystem SpawnEnemy(StageEnemy kind, Vector3 position, Transform parent, LevelArtConfig artConfig, int affixSeed)
         {
             EnemyController enemy;
             switch (kind)
@@ -455,6 +456,9 @@ namespace IBlameYou.Core
                 case StageEnemy.KoboldNetter: enemy = KoboldNetterSpawner.Spawn(position, artConfig); break;
                 case StageEnemy.KoboldChief: enemy = KoboldChiefSpawner.Spawn(position, artConfig); break;
                 case StageEnemy.BombGoblin: enemy = BombGoblinSpawner.Spawn(position, artConfig); break;
+                case StageEnemy.KoboldShaman: enemy = KoboldShamanSpawner.Spawn(position, artConfig); break;
+                case StageEnemy.BurrowKobold: enemy = BurrowKoboldSpawner.Spawn(position, artConfig); break;
+                case StageEnemy.ForestBat: enemy = ForestBatSpawner.Spawn(position, artConfig); break;
                 case StageEnemy.Warg:
                     var warg = KoboldSpawner.SpawnWarg(position, artConfig);
                     KoboldChiefSpawner.JoinPack(warg); // 족장 무리 (보스 체력바·남은 몸 광폭화)
@@ -468,6 +472,18 @@ namespace IBlameYou.Core
             var enemyHealth = enemy.GetComponent<HealthSystem>();
             // 보물 고블린은 제한 시간 안에 잡는 이벤트 적이라 배율을 받지 않는다 (버그 점검 2026-11-24)
             if (kind != StageEnemy.TreasureGoblin) ScaleForStage(enemy, enemyHealth);
+            // 스테이지 3~5 중간보스 박자 (2026-12-07 가안, Chunks/MidBossTempoRule): 패턴 사이 간격을 줄인다
+            if (!GameSession.FeatureTest && RoomShaper.IsMidBossEnemy(kind))
+            {
+                var bossStats = enemy.GetComponent<CombatStats>();
+                if (bossStats != null) bossStats.AttackSpeedMultiplier *= MidBossTempoRule.AttackSpeed(GameSession.Stage);
+            }
+            // 스테이지 3~5 정예 변이 (2026-12-07 가안, Chunks/EliteAffixRule): 스테이지 배율 뒤에 붙인다 (단단한 = 늘어난 체력에서 다시 1.6배)
+            if (!GameSession.FeatureTest && EliteAffixRule.IsElite(kind))
+            {
+                double roll = EliteAffixRule.Roll(affixSeed, Mathf.RoundToInt(position.x), Mathf.RoundToInt(position.y));
+                EliteAffixMark.Attach(enemy, EliteAffixRule.For(kind, GameSession.Stage, roll));
+            }
             return enemyHealth;
         }
 

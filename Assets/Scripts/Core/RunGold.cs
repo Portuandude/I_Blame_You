@@ -43,6 +43,7 @@ namespace IBlameYou.Core
             var pack = enemy.GetComponent<KoboldPack>(); // 스테이지 2 보스 무리: 족장 = 보스, 와르그 = 정예
             if (pack != null) return pack.IsChief ? EnemyRank.Boss : EnemyRank.Elite;
             if (enemy.GetComponent<EnrageAbility>() != null || enemy.GetComponent<SplitOnDeath>() != null) return EnemyRank.Elite;
+            if (enemy is KoboldShamanController) return EnemyRank.Elite; // 숲 정예 코볼트 주술사 (부하는 BossSummon이라 골드 없음)
             return EnemyRank.Normal;
         }
 
@@ -68,6 +69,8 @@ namespace IBlameYou.Core
             else
                 for (int share = Shares(enemy); share > 0; share--) // 프리즘 젤리·코볼트 족장: 둘 몫을 한 번에
                     amount += GoldDropTable.ForStage(GameSession.Stage).Roll(rank, UnityEngine.Random.value, UnityEngine.Random.value);
+            var affixMark = enemy.GetComponent<EliteAffixMark>(); // 스테이지 3~5 변이 정예: 골드 1.5배 (EliteAffixRule.GoldFor)
+            if (affixMark != null) amount = EliteAffixRule.GoldFor(amount, affixMark.Affix);
             var relics = target != null ? target.GetComponent<PlayerRelics>() : null;
             if (relics != null && relics.Has(RelicId.LuckyPouch))
             {

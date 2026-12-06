@@ -114,6 +114,17 @@ namespace IBlameYou.Tests
         }
 
         [Test]
+        public void ShamanAndBurrowAchievementsAreCumulative()
+        {
+            Assert.IsTrue(AchievementRule.IsCumulative(AchievementStat.ShamanDrumsStopped));
+            Assert.IsTrue(AchievementRule.IsCumulative(AchievementStat.BurrowsFlushed));
+            Assert.AreEqual(AchievementStat.BurrowsFlushed, AchievementRule.Get(AchievementId.Plumber).Stat);
+            Assert.AreEqual(5, AchievementRule.Get(AchievementId.Plumber).Target);
+            Assert.IsTrue(AchievementRule.IsCumulative(AchievementStat.BatsShotDownAloft));
+            Assert.AreEqual(AchievementStat.BatsShotDownAloft, AchievementRule.Get(AchievementId.SkyWatcher).Stat);
+        }
+
+        [Test]
         public void NetEscapesAreCumulativeAndQuickNeedsMashing()
         {
             Assert.IsTrue(AchievementRule.IsCumulative(AchievementStat.NetEscapes));
