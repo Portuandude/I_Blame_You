@@ -106,6 +106,14 @@ namespace IBlameYou.Tests
         }
 
         [Test]
+        public void FadingLanternAchievementIsCumulative()
+        {
+            Assert.IsTrue(AchievementRule.IsCumulative(AchievementStat.FadingLanternsSolved));
+            Assert.AreEqual(AchievementStat.FadingLanternsSolved, AchievementRule.Get(AchievementId.BeforeItFades).Stat);
+            Assert.AreEqual(1, AchievementRule.Get(AchievementId.BeforeItFades).Target);
+        }
+
+        [Test]
         public void NetEscapesAreCumulativeAndQuickNeedsMashing()
         {
             Assert.IsTrue(AchievementRule.IsCumulative(AchievementStat.NetEscapes));
