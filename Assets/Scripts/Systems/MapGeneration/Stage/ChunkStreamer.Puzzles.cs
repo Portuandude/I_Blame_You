@@ -44,7 +44,7 @@ namespace IBlameYou.Systems
                 solvedPuzzles.Add(index);
                 IBlameYou.Core.RunStats.AddHeartDust(HeartDustRule.Puzzle); // 퍼즐을 풀면 영혼석
                 if (root != null) SpawnRelicChest(root, index, chestAt, true);
-            }, mirror);
+            }, mirror, LanternFadeRule.FadeSeconds(chunk.Stage)); // 스테이지 3부터 꺼지는 등불 (가안)
             if (solved) SpawnRelicChest(root, index, chestAt, false);
         }
 
