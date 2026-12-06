@@ -198,7 +198,7 @@ namespace IBlameYou.UI
             GUI.matrix = fitMatrix;
         }
 
-        public const string NewGearTag = "  <b><color=#7dff7a>NEW</color></b>";
+        public const string NewGearTag = " <b><color=#7dff7a>NEW</color></b>";
 
         // 아이콘 + 이름 + 능력치 한 줄
         // markNew: 장비 도감에 없는(껴 본 적 없는) 진열 장비 이름 뒤에 NEW (2026-12-06, 유물 카드 NEW와 같은 색)
