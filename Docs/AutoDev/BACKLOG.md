@@ -12,6 +12,8 @@
 - DONE (claude/project-thread-gzpcmb): 인과율로 어두워지는 연출 K3 (`GloomRule`, 배경·음악·도시/쉼터 한마디). 남은 것: 세기 플레이테스트(사람), 아루·벨 대사(대사 자체가 생긴 뒤)
 - DONE (claude/project-thread-mrde5g, PR #172): 선악도가 바꾸는 NPC 반응 B0 4번 (`ReputationRule`·`Core/ReputationState`) — 선악도 합 호의 ≥80 · 경계 ≤40 · 등을 돌림 ≤0 (가안). 마을 식당·상점·쉼터 상인 사는 값 -10%/+15%/+30%, 등을 돌리면 마을 식당 거절, 마을 NPC·쉼터 상인·도시 탑지기·선생님 한마디. 남은 것: 부탁(요청)은 NPC 서사 뒤, 구간·배율 플레이테스트(사람)
 - DONE (claude/project-thread-iujkri): 장비 둘째 묶음 6종 (C6, 부위마다 8종 — 솜털 망토·바람결 로브·가시나무 지팡이·바닷바람 지팡이·모래 장화·불똥 신발, 가안, 그림은 빌림). 도시 광장 업적 비석. 선택지 업적 3개
+- DONE (claude/project-thread-4fe65u, PR #176): 장비 도감 (C6 수집 쪽, 가안) — 한 번이라도 낀 장비 기억(`GearCodex`, 모드별), 도시 업적 창 셋째 쪽 "장비 도감 N/24", 업적 "옷장 정리"·"장비 도감 완성", 스테이지 2·4 돌파 업적 (업적 27개)
+- DONE (claude/project-thread-4fe65u, PR #176): 아루·벨 한마디 (K3 대사 쪽, 글 가안 `BanterRule`·`Core/Banter`) — 스테이지 첫 방·중간보스/보스/퍼즐/마을/마나 샘/선악도 방 첫 입장·체력 25% 아래·정예/중간보스 처치·클리어·쉼터 도착에 머리 위 말풍선, 인과율 높으면 어두운 대화. 남은 것: 글·빈도 사람 확인, 악신 말풍선(스토리 S3 뒤), 온라인 친구 화면에도 보이게(온라인은 천천히)
 - TODO (#161 머지 뒤): 퍼즐 풀기 업적 — 풀이 보상 지점이 `ChunkStreamer.cs`(#161이 건드림)에 있어 미룸
 - DONE (claude/project-thread-iujkri): 게임 안 업적 (I4·F3 "업적 + 클라우드 저장", 스팀 전 단계) — `AchievementRule` 23개 가안, `Core/Achievements` 세기(개발자 모드 따로, 기능 테스트 제외), 오른쪽 위 알림 `AchievementToast`, 도시 메뉴 "업적" 창. 남은 것: 목록·목표 수 사람 확인, 스팀 SetAchievement·클라우드 저장(스팀 등록 뒤)
 - DONE (claude/project-thread-luiovb, PR #175): 드랍 동작 D4·G2·G3 — 골드 동전 단위 1·5·10(50 뺌, 40개 상한), 적·보물 고블린 골드는 바닥에 떨어졌다 모임(`Systems/Effects/GoldCoinFx`), 영혼석은 적 머리 쪽에서 색 돌(흰1·파5·빨10·금50, `Chunks/SoulStoneRule`·`Core/SoulStoneDrops`)로 보임. 그림은 임시(동전 그림·반짝임 색만) — 정식 그림 아트 BLOCKED
