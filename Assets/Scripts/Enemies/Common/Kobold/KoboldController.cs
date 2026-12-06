@@ -99,11 +99,9 @@ namespace IBlameYou.Enemies
 
             if (chasing)
             {
-                float dx = target.position.x - transform.position.x;
-                moveDirection = Mathf.Abs(dx) > ArrivalTolerance ? Mathf.Sign(dx) : 0f;
+                // 위·아래 발판으로 간 플레이어도 따라간다 (EnemyController.ChaseStep). 같은 층에서는 돌격 거리에서 멈춘다.
+                moveDirection = ChaseStep(target, chargeMin * 0.6f, obstacleLayer);
                 if (moveDirection != 0f) SetFacing(moveDirection);
-                if (Mathf.Abs(dx) < chargeMin * 0.6f) moveDirection = 0f;
-                if (moveDirection != 0f && WallAhead(moveDirection)) moveDirection = 0f;
                 return;
             }
 

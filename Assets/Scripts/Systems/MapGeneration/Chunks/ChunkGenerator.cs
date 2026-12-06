@@ -48,8 +48,8 @@ namespace IBlameYou.Systems
                 case ChunkKind.ElementGate: BuildElementGate(chunk, heights, rng); break;
                 case ChunkKind.MovingBridge: BuildMovingBridge(chunk, heights, rng); break;
                 case ChunkKind.SwitchBridge: BuildDoubleMovingBridge(chunk, heights, rng, true); break;
-                case ChunkKind.Arena: BuildArena(chunk, heights, rng, false); break;
-                case ChunkKind.EliteArena: BuildArena(chunk, heights, rng, true); break;
+                case ChunkKind.Arena: BuildArena(chunk, heights, rng, false, stageSeed); break;
+                case ChunkKind.EliteArena: BuildArena(chunk, heights, rng, true, stageSeed); break;
                 case ChunkKind.Rest: BuildRest(chunk, heights); break;
                 case ChunkKind.LanternPuzzle: BuildLanternPuzzle(chunk, heights, rng); break;
                 case ChunkKind.MirrorPuzzle: BuildMirrorPuzzle(chunk, heights, rng); break;
@@ -685,30 +685,52 @@ namespace IBlameYou.Systems
 
         public const float BlinkBridgeMinDifficulty = 0.4f;
 
-        // 평평한 전투 구역. 들어가면 양쪽이 막히고 적이 나온다. 발판 두 개로 위아래 동선을 만든다.
-        private static void BuildArena(ChunkData chunk, int[] heights, Random rng, bool elite)
+        // 평평한 전투 구역. 들어가면 양쪽이 막히고 적이 웨이브로 나온다. 발판 배치는 깊이에 따라 5가지 (ArenaPlanRule, 2026-12-02).
+        // 모양은 지형 난수열을 쓰지 않는 키 해시로 고른다. 궁수는 2층 이상 발판이 있으면 가장 높은 발판 위에 선다.
+        private static void BuildArena(ChunkData chunk, int[] heights, Random rng, bool elite, int stageSeed)
         {
             int ground = chunk.EntryHeight;
             Flat(heights, ground);
             ApplyHeights(chunk, heights);
-            chunk.SetRow(7, 11, ground + 1, StageTile.Platform);
-            chunk.SetRow(20, 24, ground + 1, StageTile.Platform);
+            var shape = ArenaPlanRule.PickShape(Hash(stageSeed, chunk.Index, 977), chunk.Difficulty);
+            foreach (var p in ArenaPlanRule.Platforms(shape))
+                chunk.SetRow(p.X0, p.X1, ground + p.Rise, StageTile.Platform);
             chunk.AddFeature(FeatureKind.Arena, 2, ground, W - 4);
 
+            Func<StageEnemy> Pick = () => PickEnemy(rng, chunk.Difficulty);
             if (elite)
             {
                 var boss = chunk.Index % 2 == 0 ? StageEnemy.MotherSlime : StageEnemy.GoblinWarrior;
-                chunk.AddEnemy(boss, 22, ground, true);
-                chunk.AddEnemy(PickEnemy(rng, chunk.Difficulty), 14, ground, true);
-                chunk.AddEnemy(PickEnemy(rng, chunk.Difficulty), 26, ground, true);
+                var plan = ArenaPlanRule.PlanElite(boss, Pick);
+                chunk.AddEnemy(plan[0].Enemy, 22, ground, true, plan[0].Wave);
+                chunk.AddEnemy(plan[1].Enemy, 14, ground, true, plan[1].Wave);
+                chunk.AddEnemy(plan[2].Enemy, 9, ground, true, plan[2].Wave);
+                chunk.AddEnemy(plan[3].Enemy, 26, ground, true, plan[3].Wave);
                 return;
             }
 
-            int count = 3 + (int)Math.Round(3 * chunk.Difficulty);
-            for (int i = 0; i < count; i++)
+            var waves = ArenaPlanRule.PlanWaves(chunk.Difficulty, Pick);
+            var high = ArenaPlanRule.Highest(shape);
+            int highUsed = 0;
+            for (int i = 0; i < waves.Count; i++)
             {
-                int x = 8 + (int)Math.Round(i * (18.0 / Math.Max(1, count - 1)));
-                chunk.AddEnemy(PickEnemy(rng, chunk.Difficulty), x, ground, true);
+                var e = waves[i];
+                int n = 0, k = 0;
+                for (int j = 0; j < waves.Count; j++)
+                {
+                    if (waves[j].Wave != e.Wave) continue;
+                    if (j < i) k++;
+                    n++;
+                }
+                // 궁수: 2층 이상 발판 위 (한 발판에 둘까지, 양 끝 한 칸 안쪽)
+                if (e.Enemy == StageEnemy.GoblinArcher && high.Rise >= 3 && highUsed < 2)
+                {
+                    int x = highUsed == 0 ? high.X0 + 1 : high.X1 - 1;
+                    highUsed++;
+                    chunk.AddEnemy(e.Enemy, x, ground + high.Rise + 1, true, e.Wave);
+                    continue;
+                }
+                chunk.AddEnemy(e.Enemy, ArenaPlanRule.SpreadX(k, n, e.Wave), ground, true, e.Wave);
             }
         }
 

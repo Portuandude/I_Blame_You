@@ -439,6 +439,16 @@ namespace IBlameYou.Systems
             open.Remove(bridge);
             open.Remove(deduction);
 
+            // 정예 전투 하나는 먼저 잡아 둔다 (2026-12-02 사람 결정 D5 "스테이지마다 정예 전투 1~2회"): 가장 깊은 좌우 방.
+            // 보상·샘·선악도 방보다 먼저 두어야 일반 전투 방 최소 수 때문에 정예가 빠지는 판이 없다. 난수를 쓰지 않는다.
+            RoomData sureElite = null;
+            foreach (var r in open)
+                if (!r.IsVertical && (sureElite == null || r.Difficulty > sureElite.Difficulty)) sureElite = r;
+            if (sureElite == null) return false;
+            sureElite.Kind = RoomKind.Elite;
+            sureElite.Chunk = ChunkKind.EliteArena;
+            open.Remove(sureElite);
+
             // 보상 방 1~2개 (보물 → 샘): 세로 방부터(세로 방은 퍼즐·마을이 될 수 없다), 그다음 먼 곳부터.
             // 일반 전투 방 MinCombatRooms개는 남긴다.
             int rewards = Math.Min(MaxRewardRooms, open.Count - MinCombatRooms);
@@ -494,17 +504,17 @@ namespace IBlameYou.Systems
                 }
             }
 
-            // 나머지는 모두 전투 방. 좌우 방 일부(깊이 0.3+, 1/3, 최대 2개)는 정예. 일반 전투 방이 MinCombatRooms개에 못 미치면 정예를 덜 둔다.
+            // 나머지는 모두 전투 방. 좌우 방 일부(깊이 0.3+, 1/3, 앞의 확정 정예까지 최대 2개)는 정예. 일반 전투 방이 MinCombatRooms개에 못 미치면 정예를 덜 둔다.
             // 좌우 일반 전투 방이 MinSideCombatRooms개 아래로 내려가게 하는 정예도 두지 않는다. 좌우 자리가 모자라면 다시 뽑는다.
             int spare = open.Count - MinCombatRooms;
             if (spare < 0) return false;
             int sideSpare = -MinSideCombatRooms;
             foreach (var r in open) if (!r.IsVertical) sideSpare++;
             if (sideSpare < 0) return false;
-            int elites = 0;
+            int elites = 0; // 먼저 잡아 둔 정예(sureElite) 말고 더 두는 정예
             foreach (var r in open)
             {
-                bool elite = !r.IsVertical && elites < Math.Min(MaxElites, Math.Min(spare, sideSpare)) && r.Difficulty >= 0.3f && rng.Next(3) == 0;
+                bool elite = !r.IsVertical && elites < Math.Min(MaxElites - 1, Math.Min(spare, sideSpare)) && r.Difficulty >= 0.3f && rng.Next(3) == 0;
                 r.Kind = elite ? RoomKind.Elite : RoomKind.Combat;
                 r.Chunk = elite ? ChunkKind.EliteArena : ChunkKind.Arena;
                 if (elite) elites++;

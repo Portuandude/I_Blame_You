@@ -14,6 +14,7 @@ namespace IBlameYou.Systems
         {
             public StageEnemy Kind;
             public Vector3 Position;
+            public int Wave; // 몇 차 웨이브 (ChunkFeature.Wave, ArenaPlanRule). 매복·보스 구역은 한 번에
         }
 
         private const float GateHeight = 9f;
@@ -157,6 +158,8 @@ namespace IBlameYou.Systems
             pendingSpawns = spawns.Count;
             Current = this;
             bossFight = spawns.Exists(IsBoss);
+            bool waved = !Ambush && !bossFight && spawns.Exists(s => s.Wave > 0);
+            if (waved) SortByWave(spawns);
             if (bossFight) GameAudio.PlayMusic(fightMusic = spawns.Exists(IsKing) ? BossMusic : MidBossMusic);
             CreateGate(area.xMin + 0.5f);
             CreateGate(area.xMax - 0.5f);
@@ -186,7 +189,7 @@ namespace IBlameYou.Systems
 
             // 소환 자리 예고 (적 등장 연출, 2026-11-13): 문이 닫히면 보스가 아닌 적이 나올 바닥마다 붉은 타원이 깜빡이다가, 그 적이 나오면 사라진다.
             var marks = new List<SpriteRenderer>(spawns.Count);
-            foreach (var spawn in spawns) marks.Add(IsBoss(spawn) ? null : CreateSpawnMark(spawn.Position));
+            foreach (var spawn in spawns) marks.Add(IsBoss(spawn) || (waved && spawn.Wave > 0) ? null : CreateSpawnMark(spawn.Position)); // 다음 웨이브 자리는 그 웨이브가 올 때
             StartCoroutine(PulseSpawnMarks(marks));
 
             // 매복: 떨어질 자리 위 천장에서 먼지가 부슬부슬 떨어지며 잠깐 기다린다
@@ -209,9 +212,21 @@ namespace IBlameYou.Systems
                 yield return new WaitForSeconds(AmbushWarnTime);
             }
 
+            int wave = 0;
             for (int i = 0; i < spawns.Count; i++)
             {
                 var spawn = spawns[i];
+                if (waved && spawn.Wave > wave)
+                {
+                    // 다음 웨이브 (ArenaPlanRule): 앞 웨이브가 거의 다 쓰러지면 예고 타원을 띄우고 잠깐 뒤 나온다
+                    while (!ArenaPlanRule.ReadyForNextWave(alive.Count)) yield return null;
+                    wave = spawn.Wave;
+                    for (int j = i; j < spawns.Count && spawns[j].Wave == wave; j++) marks[j] = CreateSpawnMark(spawns[j].Position);
+                    StartCoroutine(PulseSpawnMarks(marks));
+                    StageEvents.PostNotice($"{wave + 1}차 웨이브!");
+                    GameAudio.PlaySfx("ArenaLock", 0.5f);
+                    yield return new WaitForSeconds(NextWaveWarnTime);
+                }
                 bool falls = drops[i] > 0f; // 매복: 표시 타원은 남겨 두고 떨어지는 적이 땅에 닿을 때까지 보이게 (WatchLanding이 지운다)
                 if (marks[i] != null && !falls) Destroy(marks[i].gameObject);
                 bool dropsIn = IsBoss(spawn); // 보스·중간보스는 위에서 떨어진다 (BossEntrance)
@@ -245,6 +260,20 @@ namespace IBlameYou.Systems
 
             spawning = false;
             CheckCleared();
+        }
+
+        private const float NextWaveWarnTime = 0.8f;
+
+        // 웨이브 순서로 (같은 웨이브 안에서는 원래 순서 그대로)
+        private static void SortByWave(List<Spawn> list)
+        {
+            for (int i = 1; i < list.Count; i++)
+            {
+                var item = list[i];
+                int j = i - 1;
+                while (j >= 0 && list[j].Wave > item.Wave) { list[j + 1] = list[j]; j--; }
+                list[j + 1] = item;
+            }
         }
 
         private void CheckCleared()
