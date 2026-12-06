@@ -50,5 +50,17 @@ namespace IBlameYou.Tests
             Assert.AreEqual(-1, LanternFadeRule.WarnTick(s, 0, false, s - 1f));
             Assert.AreEqual(-1, LanternFadeRule.WarnTick(0f, 1, false, 1f));
         }
+
+        // 상성 금고 힌트도 스테이지 3부터 늦게 (CounterPuzzleRules.HintAfterWrongFor, 가안).
+        [Test]
+        public void CounterHintComesLaterInLaterStages()
+        {
+            Assert.AreEqual(CounterPuzzleRules.HintAfterWrong, CounterPuzzleRules.HintAfterWrongFor(1));
+            Assert.AreEqual(CounterPuzzleRules.HintAfterWrong, CounterPuzzleRules.HintAfterWrongFor(2));
+            Assert.AreEqual(4, CounterPuzzleRules.HintAfterWrongFor(3));
+            Assert.AreEqual(5, CounterPuzzleRules.HintAfterWrongFor(4));
+            Assert.AreEqual(6, CounterPuzzleRules.HintAfterWrongFor(5));
+            Assert.AreEqual(6, CounterPuzzleRules.HintAfterWrongFor(9), "상한");
+        }
     }
 }
