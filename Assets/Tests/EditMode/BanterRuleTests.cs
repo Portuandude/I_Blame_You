@@ -68,6 +68,7 @@ namespace IBlameYou.Tests
             Assert.IsFalse(BanterRule.ShouldSpeak(BanterMoment.PuzzleRoom, 1000f, false, 1000f, true), "말하는 중이면 끼어들지 않음");
             Assert.IsTrue(BanterRule.ShouldSpeak(BanterMoment.BossDoor, 1f, false, 1000f, true), "보스 방은 간격 무시·끊고 말함");
             Assert.IsFalse(BanterRule.ShouldSpeak(BanterMoment.BossDoor, 1f, true, 1000f, false));
+            Assert.IsTrue(BanterRule.ShouldSpeak(BanterMoment.RestArrive, 3f, false, 1000f, false), "쉼터 도착은 클리어 한마디 바로 뒤에도");
             Assert.IsTrue(BanterRule.ShouldSpeak(BanterMoment.LowHealth, 1000f, true, 1000f, false), "체력 낮음은 스테이지 기록 대신 쿨다운");
             Assert.IsFalse(BanterRule.ShouldSpeak(BanterMoment.LowHealth, 1000f, false, 30f, false));
         }
