@@ -18,6 +18,9 @@ namespace IBlameYou.Systems
         EliteDown,    // 정예를 쓰러뜨림
         MidBossDown,  // 중간보스를 모두 쓰러뜨림
         StageClear,   // 출구를 밟음 (스테이지 5는 엔딩 판정이 먼저라 말하지 않는다)
+        RestArrive,   // 스테이지 사이 쉼터에 도착
+        ManaSpring,   // 마나 샘 방에 처음 들어감
+        AlignmentRoom,// 선악도 방에 처음 들어감 (선악도 숫자·힌트는 말하지 않는다)
     }
 
     public struct BanterLine
@@ -120,6 +123,27 @@ namespace IBlameYou.Systems
             new[] { "B:…살았다.", "A:이번엔." },
         };
 
+        private static readonly string[][] RestArriveLines =
+        {
+            new[] { "A:모닥불이다! 좀 앉자.", "B:샘물부터 마셔. 상처 보이잖아." },
+            new[] { "B:다음 스테이지 준비부터 하자.", "A:준비는 걸으면서 해도 돼." },
+            new[] { "A:방금 거, 내가 잘했지?", "B:절반은 내 마법이었어." },
+        };
+        private static readonly string[][] RestArriveGloomy =
+        {
+            new[] { "B:…불이 좀 약하네.", "A:우리 탓은 아니겠지." },
+            new[] { "A:여기까지는 왔어.", "B:…응. 여기까지는." },
+        };
+        private static readonly string[][] ManaSpringLines =
+        {
+            new[] { "B:마나 샘이야. 머리가 맑아져.", "A:그럼 이제 막 써도 되지?" },
+        };
+        private static readonly string[][] AlignmentRoomLines =
+        {
+            new[] { "A:여긴 뭔가 고르는 곳 같은데.", "B:이번엔 같은 걸 고르자. 제발." },
+            new[] { "B:어느 쪽이 맞는 걸까.", "A:생각은 나중에!" },
+        };
+
         public static int MomentCount => Enum.GetValues(typeof(BanterMoment)).Length;
 
         // 어두운 대화가 없는 순간은 null (늘 보통 대화)
@@ -136,6 +160,9 @@ namespace IBlameYou.Systems
                 case BanterMoment.EliteDown: return gloomy ? EliteDownGloomy : EliteDownLines;
                 case BanterMoment.MidBossDown: return gloomy ? null : MidBossDownLines;
                 case BanterMoment.StageClear: return gloomy ? StageClearGloomy : StageClearLines;
+                case BanterMoment.RestArrive: return gloomy ? RestArriveGloomy : RestArriveLines;
+                case BanterMoment.ManaSpring: return gloomy ? null : ManaSpringLines;
+                case BanterMoment.AlignmentRoom: return gloomy ? null : AlignmentRoomLines;
                 default: return null;
             }
         }
@@ -187,6 +214,8 @@ namespace IBlameYou.Systems
                 case RoomKind.Boss: return BanterMoment.BossDoor;
                 case RoomKind.Puzzle: return BanterMoment.PuzzleRoom;
                 case RoomKind.Village: return BanterMoment.Village;
+                case RoomKind.ManaSpring: return BanterMoment.ManaSpring;
+                case RoomKind.Alignment: return BanterMoment.AlignmentRoom;
                 default: return null;
             }
         }
