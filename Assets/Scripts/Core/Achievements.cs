@@ -104,6 +104,14 @@ namespace IBlameYou.Core
             StageEvents.Cleared += OnStageCleared;
             NetSnare.Escaped -= OnNetEscaped;
             NetSnare.Escaped += OnNetEscaped;
+            BombGoblinController.Defused -= OnBombDefused;
+            BombGoblinController.Defused += OnBombDefused;
+            BombGoblinController.BlastKilled -= OnBombBlastKilled;
+            BombGoblinController.BlastKilled += OnBombBlastKilled;
+            IBlameYou.Puzzles.CounterSeal.Solved -= OnCounterSolved;
+            IBlameYou.Puzzles.CounterSeal.Solved += OnCounterSolved;
+            IBlameYou.Puzzles.LanternPuzzle.SolvedBeforeFade -= OnLanternSolvedBeforeFade;
+            IBlameYou.Puzzles.LanternPuzzle.SolvedBeforeFade += OnLanternSolvedBeforeFade;
         }
 
         private static void OnKilled(EnemyController enemy, float experience)
@@ -124,6 +132,17 @@ namespace IBlameYou.Core
             Report(AchievementStat.NetEscapes, 1);
             if (AchievementRule.IsQuickNetEscape(seconds)) Report(AchievementStat.QuickNetEscapes, 1);
         }
+
+        private static void OnBombDefused() => Report(AchievementStat.BombsDefused, 1);
+
+        private static void OnBombBlastKilled(int count) => Report(AchievementStat.BombBlastKills, count);
+
+        private static void OnCounterSolved(bool hinted)
+        {
+            if (!hinted) Report(AchievementStat.CounterNoHint, 1);
+        }
+
+        private static void OnLanternSolvedBeforeFade() => Report(AchievementStat.FadingLanternsSolved, 1);
 
         // 출구를 밟아 스테이지를 끝냈다 (StageExit). 기능 테스트 F11은 Counting이 거른다.
         private static void OnStageCleared() => Report(AchievementStat.StageCleared, GameSession.Stage);

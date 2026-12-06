@@ -452,6 +452,7 @@ namespace IBlameYou.Core
                 case StageEnemy.Kobold: enemy = KoboldSpawner.SpawnKobold(position, artConfig); break;
                 case StageEnemy.KoboldNetter: enemy = KoboldNetterSpawner.Spawn(position, artConfig); break;
                 case StageEnemy.KoboldChief: enemy = KoboldChiefSpawner.Spawn(position, artConfig); break;
+                case StageEnemy.BombGoblin: enemy = BombGoblinSpawner.Spawn(position, artConfig); break;
                 case StageEnemy.Warg:
                     var warg = KoboldSpawner.SpawnWarg(position, artConfig);
                     KoboldChiefSpawner.JoinPack(warg); // 족장 무리 (보스 체력바·남은 몸 광폭화)

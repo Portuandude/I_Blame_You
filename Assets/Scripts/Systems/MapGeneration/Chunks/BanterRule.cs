@@ -31,6 +31,12 @@ namespace IBlameYou.Systems
         ForestBossDoor, // 스테이지 2 보스(코볼트 족장) 방에 처음 들어감 (BossDoor 대신)
         NetSnared,      // 코볼트 그물에 처음 걸림 (Systems/StatusEffects/NetSnare.Caught)
         CursedChest,    // 저주받은 상자를 깨움 (Stage/CursedChest.Awakened)
+        BombFired,      // 불 마법으로 폭탄 고블린을 터뜨림 (2026-12-06, BombGoblinController.FireDetonated) — "누구 탓" 거리
+        BombDefused,    // 물 마법으로 폭탄 고블린 도화선을 끔 (BombGoblinController.Defused)
+        CounterHint,    // 상성 금고에서 틀려서 벽화 힌트가 깜빡이기 시작 (Puzzles/CounterSeal.HintShown)
+        HalfwayStart,   // 스테이지 3·4 첫 방 (2026-12-06, StageStart 대신 — 테마 말고 "얼마나 왔나" 이야기만)
+        FinalStageStart,// 마지막 스테이지(5) 첫 방
+        LanternFaded,   // 꺼지는 등불: 시간이 다 돼 등불이 모두 꺼짐 (2026-12-06, Puzzles/LanternPuzzle.Faded) — "누구 탓" 거리
     }
 
     public struct BanterLine
@@ -228,6 +234,54 @@ namespace IBlameYou.Systems
             new[] { "B:그러니까 함부로 만지지 말랬지!", "A:보물 상자처럼 생겼단 말이야!" },
             new[] { "A:상자가 움직였어!", "B:저주야. 이기면 풀려." },
         };
+        private static readonly string[][] BombFiredLines =
+        {
+            new[] { "A:벨! 방금 불 쏜 거 너지!", "B:어차피 터질 거였어. 저쪽에서." },
+            new[] { "B:봤어? 적까지 같이 날아갔어.", "A:내 앞머리도 같이 날아갔거든?" },
+            new[] { "A:터뜨리기 전에 말 좀 해!", "B:펑. 이제 말했어." },
+        };
+        private static readonly string[][] BombFiredGloomy =
+        {
+            new[] { "A:…일부러 내 쪽에서 터뜨렸지.", "B:아니야. …아마도." },
+        };
+        private static readonly string[][] BombDefusedLines =
+        {
+            new[] { "B:치익. 불 껐어.", "A:살았다! 물 마법 최고!" },
+            new[] { "A:불 붙은 거 봤어?", "B:응, 그래서 물 끼얹었잖아." },
+        };
+        private static readonly string[][] CounterHintLines =
+        {
+            new[] { "B:같은 색은 튕겨 나가네.", "A:벽에 그려진 고리… 화살표 쪽?" },
+            new[] { "A:불 문양이면 불 아니야?", "B:불을 이기는 걸 쏘라는 거야." },
+        };
+        private static readonly string[][] LanternFadedLines =
+        {
+            new[] { "A:아, 꺼졌다!", "B:네가 발판에서 미끄러져서잖아." },
+            new[] { "B:너무 느렸어.", "A:내가 데려다주는 속도는 최선이었거든?" },
+        };
+        private static readonly string[][] LanternFadedGloomy =
+        {
+            new[] { "B:…또 꺼졌네.", "A:다시 하자. 이번엔 빨리." },
+        };
+        private static readonly string[][] HalfwayStartLines =
+        {
+            new[] { "A:벌써 반 넘게 왔다!", "B:반 넘게 남았다고도 할 수 있지." },
+            new[] { "B:적들이 점점 단단해져.", "A:우리도 단단해졌거든." },
+            new[] { "A:길이 점점 꼬이네.", "B:끝은 있어. 우리가 느릴 뿐." },
+        };
+        private static readonly string[][] HalfwayStartGloomy =
+        {
+            new[] { "B:…여기까지 오는 데 몇 번이었지?", "A:세지 말자며." },
+        };
+        private static readonly string[][] FinalStageStartLines =
+        {
+            new[] { "A:마지막이다. 이번엔 진짜로.", "B:끝나면 누구 탓인지 따지자." },
+            new[] { "B:여기만 넘으면 돼.", "A:넘으면… 그다음은?" },
+        };
+        private static readonly string[][] FinalStageStartGloomy =
+        {
+            new[] { "A:…끝까지 같이 가는 거지?", "B:몸이 하나잖아. 당연하지." },
+        };
         private static readonly string[][] CursedChestGloomy =
         {
             new[] { "B:…또 네 손이 먼저 나갔어.", "A:알아. 미안." },
@@ -266,6 +320,12 @@ namespace IBlameYou.Systems
                 case BanterMoment.ForestBossDoor: return gloomy ? BossDoorGloomy : ForestBossDoorLines;
                 case BanterMoment.NetSnared: return gloomy ? null : NetSnaredLines;
                 case BanterMoment.CursedChest: return gloomy ? CursedChestGloomy : CursedChestLines;
+                case BanterMoment.BombFired: return gloomy ? BombFiredGloomy : BombFiredLines;
+                case BanterMoment.BombDefused: return gloomy ? null : BombDefusedLines;
+                case BanterMoment.CounterHint: return gloomy ? null : CounterHintLines;
+                case BanterMoment.HalfwayStart: return gloomy ? HalfwayStartGloomy : HalfwayStartLines;
+                case BanterMoment.FinalStageStart: return gloomy ? FinalStageStartGloomy : FinalStageStartLines;
+                case BanterMoment.LanternFaded: return gloomy ? LanternFadedGloomy : LanternFadedLines;
                 default: return null;
             }
         }
@@ -312,7 +372,14 @@ namespace IBlameYou.Systems
         }
 
         // 스테이지 첫 방 순간: 스테이지 2(숲)는 숲 이야기, 나머지는 보통 시작
-        public static BanterMoment StartMoment(int stage) => stage == StageRoster.ForestStage ? BanterMoment.ForestStart : BanterMoment.StageStart;
+        // 스테이지 첫 방: 1 = 보통, 2 = 숲, 3·4 = 반 넘게 옴, 마지막(5) = 마지막 (3~5 테마는 미정이라 테마 이야기는 하지 않는다)
+        public static BanterMoment StartMoment(int stage)
+        {
+            if (stage == StageRoster.ForestStage) return BanterMoment.ForestStart;
+            if (stage >= StageRoster.LastStage) return BanterMoment.FinalStageStart;
+            if (stage > StageRoster.ForestStage) return BanterMoment.HalfwayStart;
+            return BanterMoment.StageStart;
+        }
 
         // 방 종류·스테이지 → 처음 들어갔을 때 말할 순간. 스테이지 2 보스 방은 숲 족장 이야기
         public static BanterMoment? ForRoom(RoomKind kind, int stage)

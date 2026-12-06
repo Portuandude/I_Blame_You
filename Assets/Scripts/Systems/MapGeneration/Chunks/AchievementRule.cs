@@ -29,6 +29,10 @@ namespace IBlameYou.Systems
         MonstersFound,  // 몬스터 도감에 오른 종류 수 (2026-12-06, MonsterCodexRule.Total 기준)
         NetEscapes,     // 코볼트 그물에서 빠져나온 횟수 (누적, 2026-12-06)
         QuickNetEscapes,// 그중 QuickNetSeconds 안에 빠져나온 횟수 (누적)
+        BombsDefused,   // 물 마법으로 끈 폭탄 고블린 도화선 (누적, 2026-12-06)
+        BombBlastKills, // 폭탄 고블린 폭발로 쓰러진 다른 적 (누적, 2026-12-06)
+        CounterNoHint,  // 힌트(벽화 깜빡임) 없이 푼 상성 금고 (누적, 2026-12-06)
+        FadingLanternsSolved, // 꺼지는 등불(스테이지 3부터, LanternFadeRule)을 시간 안에 다 켠 퍼즐 (누적, 2026-12-06)
     }
 
     public enum AchievementId
@@ -48,6 +52,8 @@ namespace IBlameYou.Systems
         GearCollector, GearCodexDone,
         MonsterWatcher, MonsterCodexDone, // 2026-12-06 몬스터 도감
         NetEscape, NetMaster, QuickNet,   // 2026-12-06 코볼트 그물
+        Firefighter, BlastBuddy, AffinityScholar, // 2026-12-06 폭탄 고블린·상성 금고
+        BeforeItFades, // 2026-12-06 꺼지는 등불
     }
 
     public struct AchievementDefinition
@@ -107,6 +113,10 @@ namespace IBlameYou.Systems
             new AchievementDefinition(AchievementId.NetEscape, "그물 따위", "코볼트 그물에서 처음 빠져나온다", AchievementStat.NetEscapes, 1, "IBY_NET_1"),
             new AchievementDefinition(AchievementId.NetMaster, "탈출 전문가", "코볼트 그물에서 20번 빠져나온다", AchievementStat.NetEscapes, 20, "IBY_NET_20"),
             new AchievementDefinition(AchievementId.QuickNet, "번개 발버둥", "코볼트 그물에서 2초 안에 빠져나온다", AchievementStat.QuickNetEscapes, 1, "IBY_NET_QUICK"),
+            new AchievementDefinition(AchievementId.Firefighter, "불 끄는 마법사", "폭탄 고블린의 도화선을 물 마법으로 5번 끈다", AchievementStat.BombsDefused, 5, "IBY_BOMB_DEFUSE_5"),
+            new AchievementDefinition(AchievementId.BlastBuddy, "누가 터뜨렸어?", "폭탄 고블린의 폭발로 다른 적을 쓰러뜨린다", AchievementStat.BombBlastKills, 1, "IBY_BOMB_BLAST"),
+            new AchievementDefinition(AchievementId.AffinityScholar, "상성 박사", "상성 금고를 벽화 힌트 없이 푼다", AchievementStat.CounterNoHint, 1, "IBY_COUNTER_NOHINT"),
+            new AchievementDefinition(AchievementId.BeforeItFades, "꺼지기 전에", "스테이지 3부터 나오는 꺼지는 등불 퍼즐을 시간 안에 푼다", AchievementStat.FadingLanternsSolved, 1, "IBY_LANTERN_FADE"),
             new AchievementDefinition(AchievementId.RichRun, "부자 마법사", "한 판에 골드 500을 모은다", AchievementStat.RunGold, 500, "IBY_GOLD_500"),
             new AchievementDefinition(AchievementId.Level10, "한창 크는 중", "한 판에 레벨 10에 오른다", AchievementStat.Level, 10, "IBY_LEVEL_10"),
             new AchievementDefinition(AchievementId.Scholar, "아카데미 우등생", $"아카데미 마법 {AcademyTotal}개를 모두 배운다", AchievementStat.SpellsLearned, AcademyTotal, "IBY_ACADEMY_ALL"),
@@ -132,7 +142,9 @@ namespace IBlameYou.Systems
             || stat == AchievementStat.TreasureGoblins || stat == AchievementStat.SoulStones
             || stat == AchievementStat.Choices || stat == AchievementStat.SplitChoices
             || stat == AchievementStat.PuzzlesSolved || stat == AchievementStat.CursedChests || stat == AchievementStat.Ambushes
-            || stat == AchievementStat.NetEscapes || stat == AchievementStat.QuickNetEscapes;
+            || stat == AchievementStat.NetEscapes || stat == AchievementStat.QuickNetEscapes
+            || stat == AchievementStat.BombsDefused || stat == AchievementStat.BombBlastKills || stat == AchievementStat.CounterNoHint
+            || stat == AchievementStat.FadingLanternsSolved;
 
         public const float QuickNetSeconds = 2f; // "번개 발버둥": 그물 5초 중 A가 연타해 이 안에 빠져나옴
 

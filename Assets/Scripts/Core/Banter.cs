@@ -74,6 +74,10 @@ namespace IBlameYou.Core
             MonsterCodexLog.NewEntry += OnNewMonster;
             NetSnare.Caught += OnNetSnared;
             CursedChest.Awakened += OnCursedChest;
+            BombGoblinController.FireDetonated += OnBombFired;
+            BombGoblinController.Defused += OnBombDefused;
+            IBlameYou.Puzzles.CounterSeal.HintShown += OnCounterHint;
+            IBlameYou.Puzzles.LanternPuzzle.Faded += OnLanternFaded;
         }
 
         private void OnDisable()
@@ -83,6 +87,10 @@ namespace IBlameYou.Core
             MonsterCodexLog.NewEntry -= OnNewMonster;
             NetSnare.Caught -= OnNetSnared;
             CursedChest.Awakened -= OnCursedChest;
+            BombGoblinController.FireDetonated -= OnBombFired;
+            BombGoblinController.Defused -= OnBombDefused;
+            IBlameYou.Puzzles.CounterSeal.HintShown -= OnCounterHint;
+            IBlameYou.Puzzles.LanternPuzzle.Faded -= OnLanternFaded;
             if (streamer != null) streamer.RoomEntered -= OnRoomEntered;
         }
 
@@ -239,6 +247,31 @@ namespace IBlameYou.Core
         {
             if (streamer == null || !Allowed) return;
             Request(BanterMoment.CursedChest, 1f);
+        }
+
+        // 폭탄 고블린을 불로 터뜨림 / 물로 끔, 상성 금고 힌트 (2026-12-06, 스테이지마다 한 번씩, 간격 지킴)
+        private void OnBombFired()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.BombFired, 0.6f);
+        }
+
+        private void OnBombDefused()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.BombDefused, 0.4f);
+        }
+
+        private void OnCounterHint()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.CounterHint, 0.3f);
+        }
+
+        private void OnLanternFaded()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.LanternFaded, 0.6f);
         }
 
         private void OnCleared()

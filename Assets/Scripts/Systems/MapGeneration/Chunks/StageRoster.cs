@@ -18,6 +18,8 @@ namespace IBlameYou.Systems
         public const float KoboldChanceMax = 0.65f;  // 난이도 1에서
         public const float KoboldNetterMinDifficulty = 0.3f;
         public const float NetterChance = 0.5f;      // 그 깊이 이상 궁수 자리가 그물 코볼트일 확률
+        public const float BombGoblinMinDifficulty = 0.35f; // 폭탄 고블린은 이 깊이부터 (2026-12-06 가안)
+        public const float BombGoblinChance = 0.2f;         // 그 깊이 이상 고블린 자리가 폭탄 고블린일 확률
         public const int WargOffset = 6;             // 보스 방 와르그: 족장 자리에서 양옆 칸 수
 
         public static int Clamp(int stage) => Math.Max(FirstStage, Math.Min(LastStage, stage));
@@ -47,7 +49,13 @@ namespace IBlameYou.Systems
             {
                 case StageEnemy.Slime:
                 case StageEnemy.Goblin:
-                    return roll < KoboldChance(difficulty) ? StageEnemy.Kobold : StageEnemy.Goblin;
+                {
+                    float kobold = KoboldChance(difficulty);
+                    if (roll < kobold) return StageEnemy.Kobold;
+                    // 고블린 자리의 일부는 폭탄 고블린 (2026-12-06 가안): 남은 값을 0~1로 다시 펴서 쓴다 → 코볼트 비율은 그대로
+                    double rest = (roll - kobold) / Math.Max(1e-6, 1.0 - kobold);
+                    return difficulty >= BombGoblinMinDifficulty && rest < BombGoblinChance ? StageEnemy.BombGoblin : StageEnemy.Goblin;
+                }
                 case StageEnemy.GoblinSoldier:
                     return roll < KoboldChance(difficulty) ? StageEnemy.Kobold : StageEnemy.GoblinSoldier;
                 case StageEnemy.GoblinArcher:

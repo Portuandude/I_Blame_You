@@ -12,24 +12,28 @@ namespace IBlameYou.Core
     // 본 결말은 번호·한 줄 요약, 못 본 결말은 ??? (번호도 숨김 — 숨은 값 힌트 없음).
     // 2026-12-06: 셋째 쪽 "장비 도감" (GearCodex) — 부위마다 머리줄 "로브 3/8", 낀 적 있는 장비는 이름·능력치, 없으면 ???.
     // 2026-12-06: 넷째 쪽 "몬스터 도감" (MonsterCodexRule·MonsterCodexLog) — 스테이지마다 머리줄 "초원 7/11", 쓰러뜨린 적은 이름·등급·수·한 줄 설명, 아니면 ???.
+    // 2026-12-06: 다섯째 쪽 "기록" (PlayRecordRule) — 업적이 세는 누적 값을 묶음별로 (숨은 능력치는 보이지 않음).
     public partial class CityMenu
     {
         private const float AchievementRowHeight = 52f;
         private const float EndingRowHeight = 30f;
         private const float GearRowHeight = 26f;
         private const float MonsterRowHeight = 22f;
-        private const int AchievementTabCount = 4; // 0 업적 · 1 엔딩 목록 · 2 장비 도감 · 3 몬스터 도감
+        private const float RecordRowHeight = 24f;
+        private const int AchievementTabCount = 5; // 0 업적 · 1 엔딩 목록 · 2 장비 도감 · 3 몬스터 도감 · 4 기록
         private bool achievementsOpen;
         private int achievementTab; // 업적 창의 쪽
         private int pendingAchievementTab = -1; // 바꿀 쪽. 그리기가 끝난 뒤 바꾼다 (같은 이벤트 안에서 줄 수가 바뀌면 IMGUI 레이아웃이 어긋남)
         private bool EndingsTab => achievementTab == 1;
         private bool GearTab => achievementTab == 2;
         private bool MonsterTab => achievementTab == 3;
+        private bool RecordTab => achievementTab == 4;
         private Vector2 achievementScroll;
         private readonly DerivedStyle achievementName = new DerivedStyle();
         private readonly DerivedStyle achievementNote = new DerivedStyle();
         private readonly DerivedStyle achievementProgress = new DerivedStyle();
-        private readonly DerivedStyle achievementTabButton = new DerivedStyle(); // 쪽 칸 4개가 한 줄에 들어가게 글자를 조금 작게
+        private readonly DerivedStyle achievementTabButton = new DerivedStyle(); // 쪽 칸 5개가 한 줄에 들어가게 글자를 조금 작게
+        private readonly DerivedStyle recordValue = new DerivedStyle();
 
         private void OpenAchievements()
         {
@@ -43,11 +47,12 @@ namespace IBlameYou.Core
             Achievements.SyncSaved();
         }
 
-        private string AchievementTabTitle => EndingsTab ? "엔딩 목록" : GearTab ? "장비 도감" : MonsterTab ? "몬스터 도감" : "업적";
+        private string AchievementTabTitle => EndingsTab ? "엔딩 목록" : GearTab ? "장비 도감" : MonsterTab ? "몬스터 도감" : RecordTab ? "기록" : "업적";
 
         private string AchievementTabSubtitle => EndingsTab ? "둘이 지나온 끝들. 세계는 처음으로 돌아가도 기억은 남는다."
             : GearTab ? "한 번이라도 껴 본 장비. 판이 끝나면 사라져도 기억은 남는다."
             : MonsterTab ? "둘이 쓰러뜨린 것들. 원망은 받아도 기록은 남긴다."
+            : RecordTab ? "둘이 함께 쌓아 온 숫자들. 누가 더 했는지는 적혀 있지 않다."
             : "둘이 함께 해낸 일들. 누구 덕인지는 묻지 말자.";
 
         // 쪽 바꾸기 (←→·Tab·위 칸 누르기). 여기서는 적어 두기만 하고 OnGUI 끝의 ApplyPendingAchievementTab이 바꾼다.
@@ -84,27 +89,29 @@ namespace IBlameYou.Core
         private float AchievementListHeight => EndingsTab ? EndingRule.DistinctEndingCount * EndingRowHeight
             : GearTab ? GearRowCount * GearRowHeight
             : MonsterTab ? MonsterRowCount * MonsterRowHeight
+            : RecordTab ? PlayRecordRule.LineCount * RecordRowHeight
             : AchievementRule.Count * AchievementRowHeight;
-        private float AchievementScrollStep => EndingsTab ? EndingRowHeight * 2f : GearTab ? GearRowHeight * 2f : MonsterTab ? MonsterRowHeight * 2f : AchievementRowHeight;
+        private float AchievementScrollStep => EndingsTab ? EndingRowHeight * 2f : GearTab ? GearRowHeight * 2f : MonsterTab ? MonsterRowHeight * 2f : RecordTab ? RecordRowHeight * 2f : AchievementRowHeight;
 
         private void DrawAchievementTabs(bool dev)
         {
             int seen = EndingRule.SeenCount(SaveData.EndingsMask(dev));
             long gear = SaveData.GearCodexMask(dev);
             GUILayout.BeginHorizontal();
-            // 칸 글은 짧게 (창 폭 560에 4칸). 쪽 이름 전체는 창 제목에 나온다.
+            // 칸 글은 짧게 (창 폭 560에 5칸). 쪽 이름 전체는 창 제목에 나온다.
             string[] labels =
             {
                 "업적",
                 $"엔딩 {seen}/{EndingRule.DistinctEndingCount}",
                 $"장비 {GearCodex.Count(gear)}/{GearCodex.Total}",
-                $"몬스터 {MonsterCodexLog.FoundCount(dev)}/{MonsterCodexRule.Total}",
+                $"적 {MonsterCodexLog.FoundCount(dev)}/{MonsterCodexRule.Total}",
+                "기록",
             };
-            var tabStyle = achievementTabButton.Get(button, s => s.fontSize = 16);
+            var tabStyle = achievementTabButton.Get(button, s => s.fontSize = 15);
             for (int i = 0; i < AchievementTabCount; i++)
             {
                 if (i > 0) GUILayout.Space(6f);
-                string label = achievementTab == i ? $"<b><color=#ffd24d>{labels[i]}</color></b>" : labels[i]; // 고른 쪽은 금색 굵게 (▶는 4칸에 넘쳐 뺌)
+                string label = achievementTab == i ? $"<b><color=#ffd24d>{labels[i]}</color></b>" : labels[i]; // 고른 쪽은 금색 굵게 (▶는 칸에 넘쳐 뺌, 5칸)
                 if (CuteButton.LayoutButton(label, tabStyle, GUILayout.Height(34f))) SelectAchievementTab(i);
             }
             GUILayout.EndHorizontal();
@@ -149,6 +156,26 @@ namespace IBlameYou.Core
             }
         }
 
+        private void DrawRecordRows(bool dev)
+        {
+            var nameStyle = achievementName.Get(body, s => { s.alignment = TextAnchor.MiddleLeft; s.wordWrap = false; });
+            var line = achievementNote.Get(small, s => { s.alignment = TextAnchor.UpperLeft; s.wordWrap = false; });
+            var valueStyle = recordValue.Get(small, s => { s.alignment = TextAnchor.MiddleRight; s.wordWrap = false; });
+            foreach (var l in PlayRecordRule.Lines(stat => Achievements.Stat(stat, dev)))
+            {
+                if (l.Header)
+                {
+                    GUILayout.Label($"<color=#ffd98a><b>{l.Label}</b></color>", nameStyle, GUILayout.Height(RecordRowHeight));
+                    continue;
+                }
+                GUILayout.BeginHorizontal(GUILayout.Height(RecordRowHeight));
+                GUILayout.Label($"<color=#b9b0cc>   · {l.Label}</color>", line, GUILayout.Height(RecordRowHeight));
+                GUILayout.Label($"<color=#fff3c4>{l.Value}</color>", valueStyle, GUILayout.Width(140f), GUILayout.Height(RecordRowHeight));
+                GUILayout.Space(12f);
+                GUILayout.EndHorizontal();
+            }
+        }
+
         private void DrawEndingRows(bool dev)
         {
             var nameStyle = achievementName.Get(body, s => { s.alignment = TextAnchor.MiddleLeft; s.wordWrap = false; });
@@ -169,7 +196,12 @@ namespace IBlameYou.Core
             var note = achievementNote.Get(small, s => { s.alignment = TextAnchor.UpperLeft; s.wordWrap = false; }); // 한 줄 (줄 높이가 고정이라 넘쳐 겹치지 않게)
             var progress = achievementProgress.Get(small, s => s.alignment = TextAnchor.MiddleRight);
             int unlocked = Achievements.UnlockedCount(dev);
-            if (MonsterTab)
+            if (RecordTab)
+            {
+                GUILayout.Label($"<color=#ffd98a><b>둘의 기록</b></color>  <size=12>({(dev ? "개발자 모드" : "일반 모드")} 기록)</size>", body);
+                GUILayout.Label("업적과 같은 값이다. 판이 끝나도, 새 게임을 해도 남는다.", small);
+            }
+            else if (MonsterTab)
             {
                 GUILayout.Label($"<color=#ffd98a><b>도감에 오른 적 {MonsterCodexLog.FoundCount(dev)}/{MonsterCodexRule.Total}</b></color>  <size=12>({(dev ? "개발자 모드" : "일반 모드")} 기록)</size>", body);
                 GUILayout.Label(MonsterCodexRule.TopLine(kind => MonsterCodexLog.Kills(kind, dev)), small);
@@ -201,6 +233,7 @@ namespace IBlameYou.Core
             if (EndingsTab) DrawEndingRows(dev);
             else if (GearTab) DrawGearRows(dev);
             else if (MonsterTab) DrawMonsterRows(dev);
+            else if (RecordTab) DrawRecordRows(dev);
             else
             foreach (var def in AchievementRule.All)
             {

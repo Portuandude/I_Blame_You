@@ -29,6 +29,10 @@ namespace IBlameYou.Puzzles
         private bool opened;
         private float height;
         private float nextDeflectTime;
+        private Element[] shown;           // 상성 금고 문 (2026-12-06): 문에 보이는 속성. null이면 보이는 속성 = 여는 속성
+        private Action<int, Element> onWrong; // 상성 금고 문: 틀린 속성 마법(평타 제외)을 튕겨낼 때 (단계, 맞은 속성)
+
+        private Color ShownColor(int s) => ElementInfo.Color(shown != null ? shown[s] : sequence[s]);
 
         public Element Required => sequence[Mathf.Min(step, sequence.Length - 1)]; // 다 맞힌 프레임(Destroy 전)에도 범위 안
 
@@ -101,6 +105,42 @@ namespace IBlameYou.Puzzles
             return gate;
         }
 
+        // 상성 금고 봉인문 (2026-12-06, ChunkGenerator.AddCounterPuzzle): 문에는 shownElements(막는 속성)가 보이고,
+        // 그 속성을 이기는 마법(requiredElements, CounterPuzzleRules.Counter)으로만 열린다. 벽·문양 색은 보이는 속성.
+        // 문양 그림이 없는 속성(땅·무)은 그 색 사각형으로 대신한다 (임시, 아트 규칙).
+        public static ElementGate CreateCounter(Transform parent, Vector2 bottom, float height, Element[] shownElements, Element[] requiredElements,
+            bool alreadyOpen, Action onOpened, int startStep, Action<int> onStep, Action<int, Element> onWrong)
+        {
+            var gate = Create(parent, bottom, height, requiredElements, alreadyOpen, onOpened, startStep, onStep);
+            if (gate == null) return null;
+            gate.name = "CounterGate";
+            gate.shown = shownElements;
+            gate.onWrong = onWrong;
+            var color = gate.ShownColor(gate.step);
+            if (gate.barrier != null) gate.barrier.color = new Color(color.r, color.g, color.b, gate.barrier.color.a);
+            for (int i = 0; i < gate.sigils.Length; i++)
+            {
+                var sigil = gate.sigils[i];
+                if (sigil == null) continue;
+                var sprite = TrapCommon.Frame($"RuneSigil_{shownElements[i]}");
+                var c = ElementInfo.Color(shownElements[i]);
+                if (sprite != null)
+                {
+                    sigil.sprite = sprite;
+                    sigil.transform.localScale = Vector3.one;
+                    sigil.color = Color.white;
+                }
+                else
+                {
+                    sigil.sprite = SolidSpriteFactory.CreateSquare();
+                    sigil.transform.localScale = new Vector3(0.7f, 0.7f, 1f);
+                    sigil.color = c;
+                }
+                if (i < gate.step) Dim(sigil);
+            }
+            return gate;
+        }
+
         // 숲 세로 덩굴 벽 (스테이지 2): 같은 불 봉인문을 덩굴 색으로 (임시 그림, 아트 규칙). 문양(불)은 그대로 둬서 "불로 태운다"가 보인다
         private static readonly Color VineColor = new Color(0.3f, 0.55f, 0.22f, 0.95f);
 
@@ -126,7 +166,7 @@ namespace IBlameYou.Puzzles
             var required = sequence[step];
             if (element != required)
             {
-                Deflect();
+                if (Deflect() && element != Element.Neutral) onWrong?.Invoke(step, element);
                 return;
             }
 
@@ -149,7 +189,7 @@ namespace IBlameYou.Puzzles
                 onStep?.Invoke(step);
                 if (barrier != null)
                 {
-                    var next = ElementInfo.Color(sequence[step]);
+                    var next = ShownColor(step);
                     barrier.color = new Color(next.r, next.g, next.b, barrier.color.a);
                 }
                 return;
@@ -157,19 +197,20 @@ namespace IBlameYou.Puzzles
 
             opened = true;
             GameAudio.PlaySfx("GateOpen", 0.85f, 0f);
-            ElementGateFx.Shatter(transform.position, height, ElementInfo.Color(required)); // 연출: 벽 조각·빛 기둥·차르르
+            ElementGateFx.Shatter(transform.position, height, ShownColor(step - 1)); // 연출: 벽 조각·빛 기둥·차르르
             StageEvents.PostNotice("봉인이 풀렸다!");
             onOpened?.Invoke();
             Destroy(gameObject);
         }
 
         // 틀린 속성·평타: 문구 대신 벽이 잠깐 하얗게 번쩍여 튕겨냈음을 보여 준다.
-        private void Deflect()
+        private bool Deflect()
         {
-            if (barrier == null || Time.time < nextDeflectTime) return;
+            if (barrier == null || Time.time < nextDeflectTime) return false;
             nextDeflectTime = Time.time + DeflectCooldown;
             StartCoroutine(FlashBarrier());
             ElementGateFx.Deflected(transform.position + Vector3.up * Mathf.Min(SigilHeight, height * 0.5f)); // 연출: "팅" + 흰 불꽃
+            return true;
         }
 
         private System.Collections.IEnumerator FlashBarrier()
@@ -177,7 +218,7 @@ namespace IBlameYou.Puzzles
             barrier.color = new Color(1f, 1f, 1f, barrier.color.a);
             yield return new WaitForSecondsRealtime(DeflectFlash);
             if (opened || barrier == null) yield break;
-            var color = vines ? VineColor : ElementInfo.Color(sequence[step]); // 그사이 한 단계 풀렸으면 다음 속성 색
+            var color = vines ? VineColor : ShownColor(step); // 그사이 한 단계 풀렸으면 다음 속성 색
             barrier.color = new Color(color.r, color.g, color.b, barrier.color.a);
         }
     }

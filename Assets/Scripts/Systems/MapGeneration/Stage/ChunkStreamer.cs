@@ -410,6 +410,7 @@ namespace IBlameYou.Systems
             }
 
             LoadLanternPuzzle(index, root, chunk, ox, oy);
+            LoadCounterPuzzle(index, root, chunk, ox, oy);
             if (rooms != null) LoadRoomExtras(index, root, origin);
         }
 

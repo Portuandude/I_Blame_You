@@ -115,6 +115,64 @@ namespace IBlameYou.Systems
             chunk.AddFeature(FeatureKind.WindBox, boxX, ground, WindLedgeWidth, x0);
         }
 
+        // 퍼즐 방 "상성 금고" (2026-12-06, Docs/PuzzleRoomDesign.md 2절 5번). 한쪽(시드)에 선반 위 금고: 바닥 위로 뜬 단단한 바닥·뒷벽·지붕 안에
+        // 유물 상자 자리가 있고, 앞을 봉인문(CounterGate)이 막는다. 문의 두 문양은 "막는 속성"이고, 여는 것은 그 속성을 이기는 마법이다
+        // (물 > 불 > 무 > 바람 > 땅 > 물, CounterPuzzleRules). 반대쪽 벽에는 상성 고리 벽화(CounterMural)가 단서로 걸린다.
+        // A가 계단 발판으로 선반에 데려가야 문에 마법이 닿는 높이가 된다 (문은 선반 위에만 서 있음). 금고 밑은 걸어서 지나간다 (못 풀어도 지나감).
+        // 금고 둘레는 마력 안개라 순간이동으로 문을 건너뛰지 못한다.
+        public const int CounterStepX0 = 11, CounterStepX1 = 14; // 오른쪽 금고 기준. 계단 발판 (서는 칸 = 바닥 + 2)
+        public const int CounterShelfX0 = 16, CounterShelfX1 = 21; // 한쪽 발판 선반 (서는 칸 = 바닥 + CounterRise)
+        public const int CounterGateX = 22;   // 문 열 (금고 바닥 첫 열)
+        public const int CounterVaultX1 = 27; // 금고 바닥 끝 열
+        public const int CounterBackX = 28;   // 금고 뒷벽 열
+        public const int CounterChestX = 25;
+        public const int CounterMuralX = 5;
+        public const int CounterStepRise = 2;
+        public const int CounterRise = 4;     // 선반·금고 서는 칸 = 바닥 + 4 (발판 행 = 바닥 + 3)
+        public const int CounterInside = 3;   // 금고 안 높이 (문 높이)
+        public const int CounterWardMargin = 2;
+
+        // 오른쪽 금고 기준 열을 실제 열로 (왼쪽 금고면 좌우 거울).
+        public static int CounterX(bool right, int x) => right ? x : W - 1 - x;
+
+        private static void BuildCounterPuzzle(ChunkData chunk, int[] heights, Random rng)
+        {
+            int ground = chunk.EntryHeight;
+            Flat(heights, ground);
+            ApplyHeights(chunk, heights);
+            AddCounterPuzzle(chunk, ground, rng);
+        }
+
+        private static void AddCounterPuzzle(ChunkData chunk, int ground, Random rng)
+        {
+            bool right = rng.Next(2) == 0;
+            int floorRow = ground + CounterRise - 1;
+            int roofRow = ground + CounterRise + CounterInside;
+            CounterRow(chunk, right, CounterStepX0, CounterStepX1, ground + CounterStepRise - 1, StageTile.Platform);
+            CounterRow(chunk, right, CounterShelfX0, CounterShelfX1, floorRow, StageTile.Platform);
+            CounterRow(chunk, right, CounterGateX, CounterBackX, floorRow, StageTile.Solid);  // 금고 바닥 (아래에서 뚫고 오르지 못하게 단단히)
+            CounterRow(chunk, right, CounterGateX, CounterBackX, roofRow, StageTile.Solid);   // 지붕 (문 위로 넘지 못하게)
+            for (int row = floorRow; row <= roofRow; row++) CounterRow(chunk, right, CounterBackX, CounterBackX, row, StageTile.Solid); // 뒷벽
+
+            var shown = CounterPuzzleRules.PickShown(rng);
+            chunk.Features.Add(new ChunkFeature
+            {
+                Kind = FeatureKind.CounterGate, X = CounterX(right, CounterGateX), Y = ground + CounterRise, Width = 1,
+                ElementIndex = shown[0], HasSecondElement = true, SecondElementIndex = shown[1]
+            });
+            chunk.AddFeature(FeatureKind.PuzzleChest, CounterX(right, CounterChestX), ground + CounterRise);
+            chunk.AddFeature(FeatureKind.CounterMural, CounterX(right, CounterMuralX), ground);
+            int wardA = CounterX(right, CounterShelfX1 - CounterWardMargin), wardB = CounterX(right, CounterBackX + 1);
+            chunk.AddFeature(FeatureKind.BlinkWard, Math.Min(wardA, wardB), 0, Math.Abs(wardB - wardA) + 1);
+        }
+
+        // 오른쪽 금고 기준 열 a~b를 실제 열로 바꿔 한 행을 칠한다.
+        private static void CounterRow(ChunkData chunk, bool right, int a, int b, int row, StageTile tile)
+        {
+            int x0 = CounterX(right, a), x1 = CounterX(right, b);
+            chunk.SetRow(Math.Min(x0, x1), Math.Max(x0, x1), row, tile);
+        }
+
         // 0 ~ count-1을 섞은 배열 (Fisher-Yates).
         private static int[] Shuffled(Random rng, int count)
         {

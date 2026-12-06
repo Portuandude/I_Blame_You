@@ -7,6 +7,14 @@
 
 > 사람 (2026-12-05 20:21 KST): "5시간 주기로 자동 개발, 온라인 개발은 천천히, 기능 구현과 개발 위주로". 온라인(Net/)은 빌드가 깨질 때만 고친다. 버그 점검만 하지 말고 정해진 기획에서 새 기능을 만든다 (아트는 자리 표시로, 정식 그림은 사람 확인 뒤).
 
+- DONE (claude/project-thread-pc85n5): 뒤 스테이지 퍼즐 조금 더 어렵게 (가안) — 상성 금고 힌트가 스테이지 3/4/5에서 틀린 마법 4/5/6번 뒤. 업적 "꺼지기 전에"(40개)와 한마디 "등불 꺼짐". 남은 것(사람): 힌트 횟수·글 확인
+- DONE (claude/project-thread-pc85n5): 도시 업적 창 "기록" 쪽 (`PlayRecordRule`, 쓰러뜨린 적·퍼즐·영혼석 등 누적 값, 글 가안). 쪽 칸 5개라 몬스터 칸 글을 "적 N/16"로 줄임. 남은 것(사람): 칸 글이 잘리지 않는지
+- DONE (claude/project-thread-pc85n5): 꺼지는 등불 가안 — 스테이지 3부터 등불 순서·거울 룬이 첫 등불 뒤 20/17/15초 안에 다 못 켜면 모두 꺼짐, 마지막 4초 똑딱 (`LanternFadeRule`). 남은 것(사람): 시간이 알맞은지 플레이 확인
+- DONE (claude/project-thread-pc85n5): 영혼석 경제 잣대 `MetaEconomyRule` + 테스트 (스테이지당 약 130~140, 한 판 약 700, 도시 전부 약 3.6판 — D1 약 10시간과 맞음, 동작 변화 없음)
+- DONE (claude/project-thread-pc85n5): 새 내용 업적 3개(불 끄는 마법사·누가 터뜨렸어?·상성 박사, 39개)와 아루·벨 한마디 3순간(불로 터뜨림·물로 끔·상성 금고 힌트). 글 가안
+- DONE (claude/project-thread-pc85n5): 숲 새 적 "폭탄 고블린" 가안 (`Enemies/Common/BombGoblin`, `Chunks/BombGoblinRule`) — 깊이 0.35부터 고블린 자리 20%, 가까이 오면 도화선 → 1.2초 뒤 폭발(주변 적도), 물 마법 = 끔, 불 마법 = 바로 폭발. 도감 16종. 남은 것: 사람 확인 — 넣을지·수치, 정식 그림(아트 BLOCKED)
+- DONE (claude/project-thread-pc85n5, PR #178): 퍼즐 방 둘 다 서로 다른 추리 퍼즐(`RoomLayout.FirstPuzzle`), 이중 스위치 발판은 깊이 50% 근처 일반 전투 방의 들어오는 문 쪽 앞 구간으로 (PuzzleRoomDesign 6절 3번 기본안, 판마다 하나 보장 유지). 남은 것: 사람 확인 — 되돌릴지
+- DONE (claude/project-thread-pc85n5, PR #178): 새 추리 퍼즐 "상성 금고" (`CounterPuzzle`, 보이는 속성을 이기는 마법으로 여는 금고 봉인문 + 상성 고리 벽화 + 틀린 마법 3번 뒤 힌트, 기능 테스트 구역 8). 퍼즐 순환 4종(시드 % 4). 남은 것: 땅·무 문양 그림(아트 BLOCKED, 지금 색 사각형), 플레이테스트 — 힌트가 너무 빠르거나 늦지 않은지
 - DONE (claude/project-thread-llhoig): 아루·벨 한마디 더함(숲 첫 방·숲 족장 방·처음 보는 적·그물·저주 상자), 코볼트 그물 업적 3개, 장비 셋째 묶음 6종(부위마다 10종). 남은 것: 글·수치 사람 확인, 새 장비 그림(아트 BLOCKED)
 - DONE (claude/project-thread-llhoig): 몬스터 도감 — 업적 창 넷째 쪽, 적 15종(쓰러뜨린 수·한 줄 설명 가안, 못 본 적 ???), 업적 2개(8종·전부). 남은 것: 설명 글 사람 확인, 적 그림 칸(아트 BLOCKED)
 - DONE (claude/project-thread-gzpcmb): 걸어 다니는 도시 광장 (D1·A2, `Core/CityPlaza`, `Chunks/CityPlazaRule`, CityDesign 6-1). 남은 것: 탑지기·선생님 NPC가 서 있는 장면·건물 정식 그림 (아트 BLOCKED)

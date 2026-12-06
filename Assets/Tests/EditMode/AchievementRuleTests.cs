@@ -95,6 +95,25 @@ namespace IBlameYou.Tests
         }
 
         [Test]
+        public void BombAndCounterAchievementsAreCumulative()
+        {
+            Assert.IsTrue(AchievementRule.IsCumulative(AchievementStat.BombsDefused));
+            Assert.IsTrue(AchievementRule.IsCumulative(AchievementStat.BombBlastKills));
+            Assert.IsTrue(AchievementRule.IsCumulative(AchievementStat.CounterNoHint));
+            Assert.AreEqual(AchievementStat.BombsDefused, AchievementRule.Get(AchievementId.Firefighter).Stat);
+            Assert.AreEqual(1, AchievementRule.Get(AchievementId.BlastBuddy).Target);
+            Assert.AreEqual(AchievementStat.CounterNoHint, AchievementRule.Get(AchievementId.AffinityScholar).Stat);
+        }
+
+        [Test]
+        public void FadingLanternAchievementIsCumulative()
+        {
+            Assert.IsTrue(AchievementRule.IsCumulative(AchievementStat.FadingLanternsSolved));
+            Assert.AreEqual(AchievementStat.FadingLanternsSolved, AchievementRule.Get(AchievementId.BeforeItFades).Stat);
+            Assert.AreEqual(1, AchievementRule.Get(AchievementId.BeforeItFades).Target);
+        }
+
+        [Test]
         public void NetEscapesAreCumulativeAndQuickNeedsMashing()
         {
             Assert.IsTrue(AchievementRule.IsCumulative(AchievementStat.NetEscapes));
