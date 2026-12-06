@@ -29,7 +29,7 @@ namespace IBlameYou.Puzzles
         private const int MuralDots = 10;
 
         private readonly List<WispSpirit> wisps = new List<WispSpirit>();
-        private readonly List<(Transform runner, WispPath path, Vector3 center)> muralRunners = new List<(Transform, WispPath, Vector3)>();
+        private readonly List<(Transform runner, WispPath path, Vector3 center, float offset)> muralRunners = new List<(Transform, WispPath, Vector3, float)>();
         private Action onSolved;
         private bool solved;
         private float period = WispPuzzleRules.Period;
@@ -84,17 +84,16 @@ namespace IBlameYou.Puzzles
                 }
                 var runner = TrapCommon.AddSprite(mural, $"Runner_{k}", null, center, new Vector2(0.17f, 0.17f), Color.white, -1);
                 runner.sprite = circle;
-                muralRunners.Add((runner.transform, spec.Path, center));
+                muralRunners.Add((runner.transform, spec.Path, center, WispSpirit.PhaseOffsetFor(specs.IndexOf(spec))));
             }
         }
 
         private void Update()
         {
-            float phase = Mathf.Repeat(Time.time / period, 1f);
-            foreach (var (runner, path, center) in muralRunners)
+            foreach (var (runner, path, center, offset) in muralRunners)
             {
                 if (runner == null) continue;
-                var (dx, dy) = WispPuzzleRules.Offset(path, phase);
+                var (dx, dy) = WispPuzzleRules.Offset(path, Mathf.Repeat(Time.time / period + offset, 1f)); // 정령과 같은 박자
                 runner.localPosition = center + new Vector3(dx * MuralScale, dy * MuralScale, 0f);
             }
         }
@@ -145,6 +144,8 @@ namespace IBlameYou.Puzzles
         private float flashUntil;
 
         public Element Element => spec.Element;
+
+        internal static float PhaseOffsetFor(int index) => Mathf.Max(0, index) * 0.37f;
         public bool Lit { get; private set; }
 
         internal static WispSpirit Create(Transform parent, WispPuzzle.WispSpec spec, WispPuzzle puzzle, int index)
@@ -162,7 +163,7 @@ namespace IBlameYou.Puzzles
             wisp.body = body;
             wisp.puzzle = puzzle;
             wisp.spec = spec;
-            wisp.phaseOffset = index * 0.37f; // 셋이 같은 박자로 움직이지 않게
+            wisp.phaseOffset = PhaseOffsetFor(index); // 셋이 같은 박자로 움직이지 않게
             var circle = SolidSpriteFactory.CreateCircle();
             wisp.glow = TrapCommon.AddSprite(go.transform, "Glow", null, Vector2.zero, new Vector2(0.9f, 0.9f), new Color(1f, 1f, 1f, 0.25f), 3);
             wisp.glow.sprite = circle;
