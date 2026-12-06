@@ -79,7 +79,7 @@ namespace IBlameYou.Systems
                     solvedPuzzles.Add(index);
                     IBlameYou.Core.RunStats.AddHeartDust(HeartDustRule.Puzzle); // 퍼즐을 풀면 영혼석
                     if (root != null) SpawnRelicChest(root, index, chestAt, true);
-                });
+                }, CounterPuzzleRules.HintAfterWrongFor(chunk.Stage)); // 스테이지 3부터 힌트가 늦게 (가안)
             if (solved) SpawnRelicChest(root, index, chestAt, false);
         }
     }
