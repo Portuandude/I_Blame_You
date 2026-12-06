@@ -22,6 +22,7 @@ namespace IBlameYou.Player
         private readonly HashSet<HealthSystem> struck = new HashSet<HealthSystem>();
 
         public event System.Action<int> Swung; // 맞힌 적 수 (조작 비율 측정 등)
+        public static event System.Action<int> ComboStruck; // 연계 베기로 맞힌 적 수 (업적)
 
         private void Awake()
         {
@@ -56,13 +57,21 @@ namespace IBlameYou.Player
             transform.localScale = new Vector3(facing, 1f, 1f); // 공격 동작(PlayerCombat)은 벨 평타 간격을 잡아 먹으므로 쓰지 않고 몸만 돌린다
 
             struck.Clear();
+            int combos = 0;
             OverlapQuery.Circle(center, AruActionRules.MeleeRadius, overlaps); // 프로젝트 공용 조회 (NonAlloc은 Unity 6에서 사라지는 중)
             for (int i = 0; i < overlaps.Count; i++)
             {
                 var target = overlaps[i].GetComponentInParent<HealthSystem>();
                 if (target == null || target == health || target.IsDead || !struck.Add(target)) continue;
                 if (target.GetComponent<EnemyController>() == null) { struck.Remove(target); continue; }
-                DamageCalculator.Strike(stats, target, DamageKind.Physical, Element.Neutral, AruActionRules.MeleeMultiplier);
+                bool combo = AruActionRules.IsCombo(Time.time, target.LastPlayerMagicTime); // 벨 마법이 막 맞은 적 (연계 베기, 가안)
+                DamageCalculator.Strike(stats, target, DamageKind.Physical, Element.Neutral,
+                    AruActionRules.MeleeMultiplier * (combo ? AruActionRules.ComboMultiplier : 1f));
+                if (combo)
+                {
+                    combos++;
+                    DamageNumbers.ShowText(target.transform.position + new Vector3(0f, 2.1f, 0f), "연계!", new Color(1f, 0.75f, 0.95f), 0.75f);
+                }
                 EffectLibrary.PlayHit(Element.Neutral, overlaps[i].bounds.ClosestPoint(center), 0.8f);
             }
 
@@ -71,6 +80,7 @@ namespace IBlameYou.Player
             float gain = AruActionRules.ManaFor(struck.Count);
             if (gain > 0f && mana != null) mana.Restore(gain);
             Swung?.Invoke(struck.Count);
+            if (combos > 0) ComboStruck?.Invoke(combos);
         }
     }
 }
