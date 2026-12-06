@@ -195,6 +195,8 @@ namespace IBlameYou.Core
         {
             if (streamer == null || streamer.Rooms == null || index < 0 || index >= streamer.Rooms.Rooms.Count) return;
             var moment = BanterRule.ForRoom(streamer.Rooms.Rooms[index].Kind);
+            // 보물 고블린이 있는 방이면 그쪽이 먼저 (방 종류와 상관없이 판에 한 마리)
+            if (streamer.HasTreasureGoblin(index) || streamer.HasWaitingTreasureGoblin(index)) moment = BanterMoment.TreasureGoblin;
             if (moment.HasValue) Request(moment.Value, BanterRule.FirstDelay);
         }
 
