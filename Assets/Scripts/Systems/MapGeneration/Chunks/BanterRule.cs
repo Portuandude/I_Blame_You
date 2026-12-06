@@ -225,11 +225,12 @@ namespace IBlameYou.Systems
             return t < 1.8f ? 1.8f : t > 4f ? 4f : t;
         }
 
-        // 중요한 순간: 간격을 무시하고, 말하던 대화도 끊고 말한다
+        // 중요한 순간: 간격을 무시하고, 말하던 대화도 끊고 말한다.
+        // 쉼터·광장 도착은 클리어 한마디 바로 뒤라 간격에 걸려 사라지지 않게 (리뷰 HIGH), 룰렛은 둘이 막 다툰 순간이라 바로.
         public static bool Important(BanterMoment moment) =>
             moment == BanterMoment.BossDoor || moment == BanterMoment.StageClear || moment == BanterMoment.MidBossDown
             || moment == BanterMoment.RestArrive || moment == BanterMoment.CityAfterRun
-            || moment == BanterMoment.RouletteAru || moment == BanterMoment.RouletteBel; // 룰렛은 둘이 막 다툰 순간이라 바로 // 쉼터는 클리어 한마디 바로 뒤라 간격에 걸려 사라지지 않게 (리뷰 HIGH)
+            || moment == BanterMoment.RouletteAru || moment == BanterMoment.RouletteBel;
 
         // 지금 말해도 되는가. sinceLast = 지난 대화가 끝나고 흐른 초 (처음이면 아주 큰 값), saidThisStage = 이번 스테이지에 이 순간을 말했는지,
         // sinceLowHealth = 지난 "체력 낮음" 대화 뒤 흐른 초, talking = 지금 다른 대화가 떠 있는지.
