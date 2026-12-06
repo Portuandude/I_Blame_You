@@ -24,7 +24,7 @@
 | 방 격자 (순수 C#) | `Chunks/RoomLayout.cs`(5×4 방 배치·방 구성: 14~18방 = 전투 5+(좌우 2+)·퍼즐 2+·마을 1·중간보스 1(MidBossFor)·보물·샘 1~2, 이동 방 없음. 주 경로·곁방 개념 없음 — 보스 = 가장 먼 방, 중간보스 = 보스 길목 밖 그다음 먼 방, 특수 방은 문 모양만 봄), `Chunks/RoomShaper.cs`(방 지형·세로 방 모양·중간보스 방 기사) |
 | 스테이지를 씬에 만들기 | `Systems/MapGeneration/Stage/ChunkStreamer.cs`(로드·방 전환, partial: `.Queries` 미니맵·결과 창 질문 / `.Puzzles` 등불 퍼즐 / `.Rewards` 보상·런 기록 / `.RoomEvents` 보물 고블린·저주 상자), `ChunkBuilder.cs`(타일), `ArenaZone.cs`(전투 잠금), `Checkpoint`·`RelicChest`·`ArenaReward`·`StageExit`·`FallRecovery`(낙사 = 체력 1 남김·버티기 안 씀, 규칙 `Chunks/FallDamageRule`), 골드 드롭 `Core/RunGold`(표 `Chunks/GoldDrops` — 스테이지 배율 `StageGoldMultiplier`) |
 | 함정·발판 | `Systems/Traps/` (숲: `ThornBush`, `VineFloor`(불 투사체는 `Combat/IElementTouchReceiver`로 지나가며 태움), 통나무 = `Stalactite.CreateLog`, 덩굴 벽 = `ElementGate.DressAsVines`) |
-| 퍼즐 (봉인문·등불 순서/거울 룬·바람 상자·상성 금고) | `Puzzles/` — `ElementGate`(상성 금고 문 `CreateCounter`)·`CounterSeal`(규칙 `Chunks/CounterPuzzleRules`), `LanternPuzzle`·`LanternLight`, `WindBox`(규칙 `Chunks/WindBoxRules`, 투사체 방향 `Combat/IElementPushReceiver`). 지형은 `ChunkGenerator.Add*Puzzle`, 불러오기 `ChunkStreamer` |
+| 퍼즐 (봉인문·등불 순서/거울 룬·바람 상자·상성 금고) | `Puzzles/` — `ElementGate`(상성 금고 문 `CreateCounter`)·`CounterSeal`(규칙 `Chunks/CounterPuzzleRules`), 꺼지는 등불 `Chunks/LanternFadeRule`(스테이지 3부터), `LanternPuzzle`·`LanternLight`, `WindBox`(규칙 `Chunks/WindBoxRules`, 투사체 방향 `Combat/IElementPushReceiver`). 지형은 `ChunkGenerator.Add*Puzzle`, 불러오기 `ChunkStreamer` |
 | 적 공통 | `Enemies/EnemyController.cs`(체력·경직·접촉 피해), `EnemySpawner.cs`(조립 헬퍼) |
 | 스테이지별 구성 (숲 = 2) | 적 바꿔 끼우기 `Chunks/StageRoster`(스테이지 1은 그대로), 숲 함정 놓기 `Chunks/ForestDressing`, 스테이지 번호 `GameSession.Stage`·`RoomData.Stage`·`ChunkData.Stage` |
 | 적 종류 | 숲 `Enemies/Common/Kobold`(돌격 `KoboldController` — 와르그·족장도 씀), `Enemies/Common/KoboldNetter`(궁수 + `NetShot`), 폭탄 고블린 `Enemies/Common/BombGoblin`(규칙 `Chunks/BombGoblinRule`, 속성 반응은 `IDamageModifier`로 표시만 → 다음 프레임), 보스 `Enemies/Bosses/KoboldChief`(무리 `KoboldPack`, 그물 `KoboldChiefNet`), 그물 속박 `Systems/StatusEffects/NetSnare`. `Enemies/Common/{Slime,Goblin,GoblinArcher}`, `Enemies/Elite/{MotherSlime,GoblinWarrior}`, 보스 `Enemies/Bosses/SlimeKing`, 중간보스 `Enemies/Bosses/SlimeKnights`·`Enemies/Bosses/PrismJelly`(패턴 `JellyPatterns`, 위험물 `JellyHazards`, 규칙 `Stats/Formula/PrismJellyRules`) — 각 폴더의 `*Spawner`가 구성의 단일 출처 |
@@ -55,3 +55,4 @@
 
 300줄이 넘는 파일(`ChunkStreamer`(745줄), `ChunkGenerator`, `SlimeKingController`, `PlaytestBootstrap`, `README.md` 등)은 통째로 읽지 않는다.
 `grep -n "함수명\|키워드"`로 줄 번호를 찾고 `sed -n 'A,Bp'`로 그 부분만 읽는다.
+| 도시 업적 창 기록 쪽 | `Core/CityMenu.Achievements`(5쪽: 업적·엔딩·장비·몬스터·기록) + `Chunks/PlayRecordRule`, 영혼석 경제 잣대 `Chunks/MetaEconomyRule`(테스트만) |
