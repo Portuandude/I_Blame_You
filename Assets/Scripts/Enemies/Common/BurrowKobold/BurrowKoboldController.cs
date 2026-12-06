@@ -221,7 +221,7 @@ namespace IBlameYou.Enemies
 
         private void SetVisible(bool visible)
         {
-            if (renderers == null) return;
+            if (!visible || renderers == null) renderers = GetComponentsInChildren<SpriteRenderer>(true); // 나중에 붙은 자식(경직 별 등)도 숨긴다
             foreach (var r in renderers)
                 if (r != null && (mound == null || !r.transform.IsChildOf(mound))) r.enabled = visible;
         }
