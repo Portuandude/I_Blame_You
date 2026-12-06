@@ -70,6 +70,7 @@ namespace IBlameYou.Player
                 if (combo)
                 {
                     combos++;
+                    target.LastPlayerMagicTime = -1f; // 마법 한 번에 연계 한 번 (리뷰: 연달아 베어 업적을 쉽게 채우지 않게)
                     DamageNumbers.ShowText(target.transform.position + new Vector3(0f, 2.1f, 0f), "연계!", new Color(1f, 0.75f, 0.95f), 0.75f);
                 }
                 EffectLibrary.PlayHit(Element.Neutral, overlaps[i].bounds.ClosestPoint(center), 0.8f);
