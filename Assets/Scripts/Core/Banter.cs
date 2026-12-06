@@ -80,6 +80,7 @@ namespace IBlameYou.Core
             IBlameYou.Puzzles.LanternPuzzle.Faded += OnLanternFaded;
             KoboldShamanController.HealInterrupted += OnShamanDrumStopped;
             BurrowKoboldController.Flushed += OnBurrowFlushed;
+            EliteAffixMark.Frenzy += OnEliteFrenzy;
             IBlameYou.Puzzles.WispPuzzle.Snuffed += OnWispSnuffed;
         }
 
@@ -96,6 +97,7 @@ namespace IBlameYou.Core
             IBlameYou.Puzzles.LanternPuzzle.Faded -= OnLanternFaded;
             KoboldShamanController.HealInterrupted -= OnShamanDrumStopped;
             BurrowKoboldController.Flushed -= OnBurrowFlushed;
+            EliteAffixMark.Frenzy -= OnEliteFrenzy;
             IBlameYou.Puzzles.WispPuzzle.Snuffed -= OnWispSnuffed;
             if (streamer != null) streamer.RoomEntered -= OnRoomEntered;
         }
@@ -279,6 +281,12 @@ namespace IBlameYou.Core
         {
             if (streamer == null || !Allowed) return;
             Request(BanterMoment.BurrowFlushed, 0.4f);
+        }
+
+        private void OnEliteFrenzy(EliteAffix affix)
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.EliteFrenzy, 0.5f);
         }
 
         private void OnWispSnuffed()
