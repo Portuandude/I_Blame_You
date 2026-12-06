@@ -12,6 +12,7 @@ namespace IBlameYou.Enemies
     {
         private static readonly Color HealColor = new Color(0.45f, 1f, 0.55f);
         private const float WallMargin = 0.8f;
+        private const float MaxBlinkDrop = 1.5f; // 순간이동 자리 땅이 지금 발보다 이만큼 넘게 낮으면 하지 않는다
 
         private readonly List<Collider2D> overlaps = new List<Collider2D>();
         private readonly List<HealthSystem> minions = new List<HealthSystem>();
@@ -116,10 +117,12 @@ namespace IBlameYou.Enemies
             if (Mathf.Abs(x - origin.x) < 1f) return false;
 
             var down = Physics2D.Raycast(new Vector2(x, body.max.y), Vector2.down, body.size.y + 4f, ground);
-            if (down.collider == null) return false;
+            if (down.collider == null || down.point.y < body.min.y - MaxBlinkDrop) return false; // 구덩이 아래층으로 떨어지지 않게
 
             EffectLibrary.PlayOneShot(transform.position + Vector3.up * 0.5f, EffectLibrary.TeleportFrames, 18f, new Color(0.7f, 0.45f, 1f), 0.9f);
-            transform.position = new Vector3(x, down.point.y + (transform.position.y - body.min.y) + 0.02f, transform.position.z);
+            var landing = new Vector3(x, down.point.y + (transform.position.y - body.min.y) + 0.02f, transform.position.z);
+            transform.position = landing;
+            Rb.position = landing; // 보간 리지드바디가 한 프레임 번지지 않게
             Rb.linearVelocity = Vector2.zero;
             EffectLibrary.PlayOneShot(transform.position + Vector3.up * 0.5f, EffectLibrary.TeleportFrames, 18f, new Color(0.7f, 0.45f, 1f), 0.9f);
             GameAudio.PlaySfx("BlinkVanish", 0.6f, 0.1f);
