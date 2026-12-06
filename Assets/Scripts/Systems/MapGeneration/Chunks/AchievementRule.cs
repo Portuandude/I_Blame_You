@@ -37,6 +37,7 @@ namespace IBlameYou.Systems
         BurrowsFlushed,       // 물 마법으로 땅굴 코볼트를 끌어낸 횟수 (누적, 2026-12-07)
         AffixElitesKilled,    // 스테이지 3~5 변이 정예(날쌘·단단한·성난)를 쓰러뜨린 수 (누적, 2026-12-07)
         BatsShotDownAloft,    // 맴도는 덤불 박쥐를 쓰러뜨린 수 (누적, 2026-12-07)
+        ComboStrikes,         // 아루 연계 베기(벨 마법이 막 맞은 적을 벰) 횟수 (누적, 2026-12-07)
     }
 
     public enum AchievementId
@@ -62,6 +63,7 @@ namespace IBlameYou.Systems
         Plumber,     // 2026-12-07 땅굴 코볼트
         AffixHunter, // 2026-12-07 정예 변이
         SkyWatcher,  // 2026-12-07 덤불 박쥐
+        InSync,      // 2026-12-07 연계 베기
     }
 
     public struct AchievementDefinition
@@ -129,6 +131,7 @@ namespace IBlameYou.Systems
             new AchievementDefinition(AchievementId.Plumber, "굴 청소부", "땅속에 숨은 땅굴 코볼트를 물 마법으로 5번 끌어낸다", AchievementStat.BurrowsFlushed, 5, "IBY_BURROW_FLUSH"),
             new AchievementDefinition(AchievementId.AffixHunter, "성질머리 고치기", "날쌘·단단한·성난 정예를 모두 합쳐 10마리 쓰러뜨린다", AchievementStat.AffixElitesKilled, 10, "IBY_AFFIX_ELITE"),
             new AchievementDefinition(AchievementId.SkyWatcher, "하늘을 봐", "머리 위에서 맴도는 덤불 박쥐를 내리꽂기 전에 5마리 쓰러뜨린다", AchievementStat.BatsShotDownAloft, 5, "IBY_BAT_ALOFT"),
+            new AchievementDefinition(AchievementId.InSync, "찰떡 호흡", "벨의 마법이 막 맞은 적을 아루가 베는 연계를 50번 한다", AchievementStat.ComboStrikes, 50, "IBY_COMBO_50"),
             new AchievementDefinition(AchievementId.RichRun, "부자 마법사", "한 판에 골드 500을 모은다", AchievementStat.RunGold, 500, "IBY_GOLD_500"),
             new AchievementDefinition(AchievementId.Level10, "한창 크는 중", "한 판에 레벨 10에 오른다", AchievementStat.Level, 10, "IBY_LEVEL_10"),
             new AchievementDefinition(AchievementId.Scholar, "아카데미 우등생", $"아카데미 마법 {AcademyTotal}개를 모두 배운다", AchievementStat.SpellsLearned, AcademyTotal, "IBY_ACADEMY_ALL"),
@@ -158,7 +161,7 @@ namespace IBlameYou.Systems
             || stat == AchievementStat.BombsDefused || stat == AchievementStat.BombBlastKills || stat == AchievementStat.CounterNoHint
             || stat == AchievementStat.FadingLanternsSolved || stat == AchievementStat.ShamanDrumsStopped
             || stat == AchievementStat.BurrowsFlushed || stat == AchievementStat.AffixElitesKilled
-            || stat == AchievementStat.BatsShotDownAloft;
+            || stat == AchievementStat.BatsShotDownAloft || stat == AchievementStat.ComboStrikes;
 
         public const float QuickNetSeconds = 2f; // "번개 발버둥": 그물 5초 중 A가 연타해 이 안에 빠져나옴
 
