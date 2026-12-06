@@ -34,6 +34,7 @@ namespace IBlameYou.Systems
         BombFired,      // 불 마법으로 폭탄 고블린을 터뜨림 (2026-12-06, BombGoblinController.FireDetonated) — "누구 탓" 거리
         BombDefused,    // 물 마법으로 폭탄 고블린 도화선을 끔 (BombGoblinController.Defused)
         CounterHint,    // 상성 금고에서 틀려서 벽화 힌트가 깜빡이기 시작 (Puzzles/CounterSeal.HintShown)
+        LanternFaded,   // 꺼지는 등불: 시간이 다 돼 등불이 모두 꺼짐 (2026-12-06, Puzzles/LanternPuzzle.Faded) — "누구 탓" 거리
     }
 
     public struct BanterLine
@@ -251,6 +252,15 @@ namespace IBlameYou.Systems
             new[] { "B:같은 색은 튕겨 나가네.", "A:벽에 그려진 고리… 화살표 쪽?" },
             new[] { "A:불 문양이면 불 아니야?", "B:불을 이기는 걸 쏘라는 거야." },
         };
+        private static readonly string[][] LanternFadedLines =
+        {
+            new[] { "A:아, 꺼졌다!", "B:네가 발판에서 미끄러져서잖아." },
+            new[] { "B:너무 느렸어.", "A:내가 데려다주는 속도는 최선이었거든?" },
+        };
+        private static readonly string[][] LanternFadedGloomy =
+        {
+            new[] { "B:…또 꺼졌네.", "A:다시 하자. 이번엔 빨리." },
+        };
         private static readonly string[][] CursedChestGloomy =
         {
             new[] { "B:…또 네 손이 먼저 나갔어.", "A:알아. 미안." },
@@ -292,6 +302,7 @@ namespace IBlameYou.Systems
                 case BanterMoment.BombFired: return gloomy ? BombFiredGloomy : BombFiredLines;
                 case BanterMoment.BombDefused: return gloomy ? null : BombDefusedLines;
                 case BanterMoment.CounterHint: return gloomy ? null : CounterHintLines;
+                case BanterMoment.LanternFaded: return gloomy ? LanternFadedGloomy : LanternFadedLines;
                 default: return null;
             }
         }
