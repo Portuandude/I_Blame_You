@@ -272,16 +272,28 @@ namespace IBlameYou.Net
             if (token >= 0) HudRecorder.PatchGroup(token, GUILayoutUtility.GetLastRect());
         }
 
-        public static void Label(string text, params GUILayoutOption[] options) => Label(new GUIContent(text), GUI.skin.label, options);
-        public static void Label(string text, GUIStyle style, params GUILayoutOption[] options) => Label(new GUIContent(text), style, options);
+        // 글자 칸은 하나를 다시 쓴다 (레이아웃 HUD가 Layout·Repaint마다 new GUIContent 하던 것, NetGUI.Content와 같게).
+        // GetRect와 그리기 사이에서만 쓰이고 그 안에서 다른 레이아웃 글자를 부르지 않는다.
+        private static readonly GUIContent layoutText = new GUIContent();
+
+        private static GUIContent Text(string text)
+        {
+            layoutText.text = text;
+            layoutText.image = null;
+            layoutText.tooltip = null;
+            return layoutText;
+        }
+
+        public static void Label(string text, params GUILayoutOption[] options) => Label(Text(text), GUI.skin.label, options);
+        public static void Label(string text, GUIStyle style, params GUILayoutOption[] options) => Label(Text(text), style, options);
         public static void Label(Texture image, GUIStyle style, params GUILayoutOption[] options) => Label(new GUIContent(image), style, options);
         public static void Label(GUIContent content, params GUILayoutOption[] options) => Label(content, GUI.skin.label, options);
 
         public static void Label(GUIContent content, GUIStyle style, params GUILayoutOption[] options) =>
             NetGUI.Label(GUILayoutUtility.GetRect(content, style, options), content, style);
 
-        public static bool Button(string text, params GUILayoutOption[] options) => Button(new GUIContent(text), GUI.skin.button, options);
-        public static bool Button(string text, GUIStyle style, params GUILayoutOption[] options) => Button(new GUIContent(text), style, options);
+        public static bool Button(string text, params GUILayoutOption[] options) => Button(Text(text), GUI.skin.button, options);
+        public static bool Button(string text, GUIStyle style, params GUILayoutOption[] options) => Button(Text(text), style, options);
 
         public static bool Button(GUIContent content, GUIStyle style, params GUILayoutOption[] options) =>
             NetGUI.Button(GUILayoutUtility.GetRect(content, style, options), content, style);
@@ -290,7 +302,7 @@ namespace IBlameYou.Net
 
         public static bool Toggle(bool value, string text, GUIStyle style, params GUILayoutOption[] options)
         {
-            var content = new GUIContent(text);
+            var content = Text(text);
             return NetGUI.Toggle(GUILayoutUtility.GetRect(content, style, options), value, content, style);
         }
 

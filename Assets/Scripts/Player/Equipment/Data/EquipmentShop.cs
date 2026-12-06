@@ -31,7 +31,7 @@ namespace IBlameYou.Player
             stock.Add(new EquipmentItem(all[rng.Next(all.Count)].Id));
         }
 
-        // 사는 데 실제로 드는 골드: 장비 가격(할인 priceRate 반영, 단골 도장) − 그 부위에 낀 장비 판매가 (0 아래로는 안 내려감 = 웃돈은 안 줌).
+        // 사는 데 실제로 드는 골드: 장비 가격(값 배율 priceRate 반영, NPC 평판) − 그 부위에 낀 장비 판매가 (0 아래로는 안 내려감 = 웃돈은 안 줌).
         // 판매가는 할인과 상관없이 그대로다.
         public static int NetCost(EquipmentItem item, EquipmentItem current, float priceRate = 1f) =>
             Math.Max(0, VillagePrice.Apply(item.Price, priceRate) - (current != null ? current.SellPrice : 0));

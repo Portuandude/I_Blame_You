@@ -49,6 +49,7 @@ namespace IBlameYou.Core
         private int tipIndex = -1;    // 오늘의 팁 (처음 그릴 때 무작위)
         private bool tipAdvancePending;
         private int pendingSlotDelta; // ◀▶로 누른 슬롯 이동 (다음 Layout에서 ChangeSlot)
+        private int pendingCharacterDelta; // 캐릭터 ◀▶·Q/E로 누른 캐릭터 이동 (다음 Layout에서 ChangeCharacter)
         private float tipMaxHeight = -1f; // 모든 팁 가운데 가장 높은 줄 (팁을 넘겨도 기록 줄 접힘이 바뀌지 않게)
         private float tipHeightWidth;
         private Texture2D glow;        // 반딧불 둥근 빛 (한 번 만든다)
@@ -98,6 +99,12 @@ namespace IBlameYou.Core
                 int delta = pendingSlotDelta;
                 pendingSlotDelta = 0;
                 ChangeSlot(delta);
+            }
+            if (Event.current.type == EventType.Layout && pendingCharacterDelta != 0)
+            {
+                int delta = pendingCharacterDelta;
+                pendingCharacterDelta = 0;
+                ChangeCharacter(delta);
             }
             // 개발자 모드 토글도 같은 이유로 다음 Layout에서 반영한다: 클릭(MouseUp) 이벤트 도중 바뀌면 바로 아래 "시작 스테이지" 버튼과
             // 도움말·기록 줄 높이가 Layout 때와 달라져 IMGUI 오류가 나고 그 이벤트의 나머지 창이 그려지지 않는다 (버그 점검 2026-11-25)
@@ -231,10 +238,29 @@ namespace IBlameYou.Core
                 activateKeyHeld = true;
         }
 
+        // 캐릭터 저장 슬롯 1~3 (CharacterSlotRule): ◀ 캐릭터 N ▶ · 코드 · 영혼석. Q/E 키로도 바꾼다. 캐릭터마다 도시 진행·세이브 슬롯 99개가 따로.
         // 저장 슬롯 1~99 (SaveSlotRule): ◀ 슬롯 NN ▶ · 그 슬롯 저장 요약. ←→ 키로도 바꾼다. 슬롯마다 이어하기·숨은 능력치가 따로.
         private void DrawSaveSlot()
         {
             GUILayout.Space(4f);
+            GUILayout.BeginHorizontal();
+            int characterDelta = 0;
+            bool canChangeCharacter = !CharacterLocked;
+            bool wasEnabled = GUI.enabled;
+            GUI.enabled = wasEnabled && canChangeCharacter;
+            if (IBlameYou.UI.CuteButton.LayoutButton("◀", recordSmall, GUILayout.Width(36f))) characterDelta = -1;
+            GUILayout.Label(CharacterSlotRule.Label(GameSession.Character), body, GUILayout.Width(80f));
+            if (IBlameYou.UI.CuteButton.LayoutButton("▶", recordSmall, GUILayout.Width(36f))) characterDelta = 1;
+            GUI.enabled = wasEnabled;
+            string code = SaveData.CharacterCode();
+            string characterLine = $"코드 {CharacterSlotRule.Format(code)} · 영혼석 {SaveData.HeartDust(devMode)}";
+            if (code.Length == 0) characterLine += " (코드는 처음 같이 접속할 때 정해져요)";
+            if (!canChangeCharacter) characterLine += " · 친구 접속 중";
+            GUILayout.Label(characterLine, recordSmall);
+            GUILayout.FlexibleSpace();
+            GUILayout.EndHorizontal();
+            if (characterDelta != 0) pendingCharacterDelta = characterDelta; // OnGUI 맨 앞 Layout에서 바꾼다
+
             GUILayout.BeginHorizontal();
             int delta = 0;
             if (IBlameYou.UI.CuteButton.LayoutButton("◀", recordSmall, GUILayout.Width(36f))) delta = -1;
@@ -245,6 +271,20 @@ namespace IBlameYou.Core
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
             if (delta != 0) pendingSlotDelta = delta; // OnGUI 맨 앞 Layout에서 바꾼다
+        }
+
+        // 친구가 들어와 있으면 캐릭터를 못 바꾼다 (접속할 때 두 사람 캐릭터 코드를 맞춰 받아 줬다, Net/NetSession)
+        private static bool CharacterLocked => IBlameYou.Net.NetSession.RemoteP2Active;
+
+        private void ChangeCharacter(int delta)
+        {
+            if (launching || CharacterLocked) return;
+            int oldStart = StartSlot;
+            SaveData.SelectCharacter(CharacterSlotRule.Step(GameSession.Character, delta));
+            saved = onContinue != null ? RunSave.Load() : null;
+            confirmNewRun = false;
+            keySelection = Mathf.Clamp(keySelection + StartSlot - oldStart, 0, MenuButtonCount - 1); // ChangeSlot과 같은 이유
+            GameAudio.PlaySfx("UiClick", 0.35f, 0.04f);
         }
 
         private void ChangeSlot(int delta)
@@ -284,6 +324,12 @@ namespace IBlameYou.Core
             if (e.keyCode == KeyCode.LeftArrow || e.keyCode == KeyCode.RightArrow) // 저장 슬롯 바꾸기
             {
                 pendingSlotDelta = e.keyCode == KeyCode.LeftArrow ? -1 : 1; // ◀▶ 클릭처럼 다음 Layout에서 바꾼다 (키 이벤트 도중 이어하기 버튼 수가 바뀌면 IMGUI 오류, 버그 점검 2026-11-24)
+                e.Use();
+                return;
+            }
+            if (e.keyCode == KeyCode.Q || e.keyCode == KeyCode.E) // 캐릭터 바꾸기
+            {
+                if (!CharacterLocked) pendingCharacterDelta = e.keyCode == KeyCode.Q ? -1 : 1;
                 e.Use();
                 return;
             }

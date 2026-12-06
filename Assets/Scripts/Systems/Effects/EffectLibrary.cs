@@ -86,14 +86,14 @@ namespace IBlameYou.Systems
 
         // 마법 투사체가 날아가는 동안 반복 재생할 프레임. Resources에 없으면 LevelArtConfig 것을 쓴다.
         public static Sprite[] FlightFrames(Element element) =>
-            LoadRuntimeFrames($"Effects/Px/Flight/{ElementFolder(element)}") ?? SpellFrames(element);
+            LoadRuntimeFrames(PathFor(FlightPaths, "Effects/Px/Flight/", element)) ?? SpellFrames(element);
 
         // 마법 전용 그림 (pixelfx, Resources/Effects/Px/Spell/<name>/). ground면 아래 가운데 피벗 (땅에 서는 그림). 없으면 null.
         public static Sprite[] SpellArt(string name, bool ground = false) =>
             string.IsNullOrEmpty(name) ? null : LoadRuntimeFrames($"Effects/Px/Spell/{name}", ground ? new Vector2(0.5f, 0f) : new Vector2(0.5f, 0.5f));
 
         // 마법이 적이나 벽에 맞았을 때 한 번 재생할 프레임.
-        public static Sprite[] HitFrames(Element element) => LoadRuntimeFrames($"Effects/Px/Hit/{ElementFolder(element)}");
+        public static Sprite[] HitFrames(Element element) => LoadRuntimeFrames(PathFor(HitPaths, "Effects/Px/Hit/", element));
 
         public static void PlayHit(Element element, Vector3 position, float scale = 1f)
         {
@@ -101,7 +101,7 @@ namespace IBlameYou.Systems
         }
 
         // 마법을 쏠 때 손 앞에 빛이 모였다 터지는 프레임 (Tools/ArtGen/generate_magic_fx.py).
-        public static Sprite[] CastFrames(Element element) => LoadRuntimeFrames($"Effects/Px/Cast/{ElementFolder(element)}");
+        public static Sprite[] CastFrames(Element element) => LoadRuntimeFrames(PathFor(CastPaths, "Effects/Px/Cast/", element));
 
         public static void PlayCast(Element element, Vector3 position, bool flipX = false, float scale = 0.8f)
         {
@@ -111,6 +111,21 @@ namespace IBlameYou.Systems
         }
 
         private static string ElementFolder(Element element) => element.ToString();
+
+        // 속성별 경로 문자열을 한 번만 만든다 (투사체 발사·적중마다 보간·Enum.ToString으로 새 문자열을 만들던 것)
+        private static readonly Dictionary<Element, string> FlightPaths = new Dictionary<Element, string>();
+        private static readonly Dictionary<Element, string> HitPaths = new Dictionary<Element, string>();
+        private static readonly Dictionary<Element, string> CastPaths = new Dictionary<Element, string>();
+
+        private static string PathFor(Dictionary<Element, string> cache, string prefix, Element element)
+        {
+            if (!cache.TryGetValue(element, out var path))
+            {
+                path = prefix + ElementFolder(element);
+                cache[element] = path;
+            }
+            return path;
+        }
 
         // Resources/<path>/ 의 PNG를 이름순으로 읽어 중심 피벗 스프라이트로 만든다 (100px = 1유닛).
         // 텍스처로 읽어 직접 스프라이트를 만들기 때문에 임포트 설정(Sprite/Default)에 상관없이 동작한다.

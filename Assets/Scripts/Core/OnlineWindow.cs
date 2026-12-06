@@ -13,7 +13,7 @@ namespace IBlameYou.Core
     // 시작 화면의 "온라인 2인" 창 (Docs/OnlinePlay.md). 호스트 방식:
     //   호스트 하기 = 내 컴퓨터가 게임을 돌리고 P1(이동)을 맡는다. 방을 연 뒤 평소처럼 시작한다. 친구는 언제 들어와도 된다.
     //   참가하기   = 친구의 방에 P2(공격)로 들어간다. 호스트 IP를 넣는다.
-    // 지금 연결은 직접 IP(TCP)라 같은 집 네트워크, 또는 Radmin VPN·ZeroTier 같은 가상 LAN, 또는 호스트 쪽 포트 열기가 필요하다.
+    // 연결 방법 두 가지: ① 초대 코드(중계 서버 Unity Relay, 포트 열기 없음 — 추천) ② 직접 IP(TCP: 같은 집 네트워크·가상 LAN·포트 열기).
     // 스팀 출시 때 스팀 친구 초대로 바꾼다.
     public class OnlineWindow
     {
@@ -26,7 +26,24 @@ namespace IBlameYou.Core
 
         private string address;
         private string portText;
+        private string codeText = "";
         private List<string> localAddresses;
+        private string addressText; // 주소 목록 글 (주소를 다시 찾을 때만 새로 만든다)
+
+        // 가상 어댑터(VirtualBox·Hyper-V·WSL·Docker)가 많은 PC에서 주소가 여러 줄이 되어 아래 방화벽 안내와 겹치던 것:
+        // 앞(우선순위 높은, AddressRanking) 3개만 보이고 나머지는 "외 N개"
+        private const int ShownAddresses = 3;
+
+        private static string AddressText(List<string> addresses)
+        {
+            if (addresses.Count == 0) return "(찾지 못함)";
+            var labels = new List<string>(ShownAddresses + 1);
+            for (int i = 0; i < addresses.Count && i < ShownAddresses; i++)
+                labels.Add(AddressRanking.IsVirtualLan(addresses[i]) ? addresses[i] + " (가상 LAN)" : addresses[i]);
+            if (addresses.Count > ShownAddresses) labels.Add($"외 {addresses.Count - ShownAddresses}개");
+            return string.Join("   ", labels);
+        }
+
         private int openedFrame = -1;
         private float copiedAt = -10f;
         private string addressError;
@@ -41,6 +58,13 @@ namespace IBlameYou.Core
             portText = PlayerPrefs.GetInt(PortKey, NetProtocol.DefaultPort).ToString();
             localAddresses = null;
             addressError = null;
+            // 친구가 메신저에서 초대 코드를 복사해 두고 창을 열면 코드 칸에 미리 넣는다 (코드 모양일 때만)
+            if (string.IsNullOrEmpty(codeText))
+            {
+                string pasted = "";
+                try { pasted = InviteCode.Normalize(GUIUtility.systemCopyBuffer); } catch (System.Exception) { }
+                if (pasted.Length == 6 && InviteCode.IsValid(pasted)) codeText = pasted; // 6자리(중계 서버 코드 길이)만: 다른 복사 글을 화면에 띄우지 않게
+            }
             GameAudio.PlaySfx("PauseOpen", 0.5f, 0.03f);
         }
 
@@ -59,7 +83,8 @@ namespace IBlameYou.Core
             switch (NetSession.CurrentMode)
             {
                 case NetSession.Mode.Hosting:
-                    return NetSession.RemoteP2Active ? $"온라인 2인 — {NetSession.PeerName} 접속 (P2)" : $"온라인 2인 — 친구 기다리는 중 (포트 {NetSession.Port})";
+                    if (NetSession.RelayPreparing) return "온라인 2인 — 초대 코드 받는 중...";
+                    return NetSession.RemoteP2Active ? $"온라인 2인 — {NetSession.PeerName} 접속 (P2)" : $"온라인 2인 — 친구 기다리는 중 ({NetSession.WaitingWhere})";
                 case NetSession.Mode.Joining:
                     return "온라인 2인 — 연결하는 중...";
                 default:
@@ -97,7 +122,7 @@ namespace IBlameYou.Core
         }
 
         private const float PanelWidth = 560f;
-        private const float PanelHeight = 420f;
+        private const float PanelHeight = 520f;
 
         private void DrawPanel(GUIStyle panel, GUIStyle body, GUIStyle button)
         {
@@ -118,14 +143,20 @@ namespace IBlameYou.Core
 
             if (mode == NetSession.Mode.Hosting)
             {
-                GUI.Label(new Rect(x, y, inner, 44f), $"<b>방을 열었어요.</b> 나는 <color=#73d9ff>P1</color> (키보드: 이동·순간이동). 친구는 <color=#ffa659>P2</color> (마우스: 공격).", note);
-                y += 48f;
+                GUI.Label(new Rect(x, y, inner, 58f), $"<b>방을 열었어요.</b> 나는 <color=#73d9ff>P1</color> (키보드: 이동·순간이동). 친구는 <color=#ffa659>P2</color> (마우스: 공격). {CharacterLine()}", note);
+                y += 62f;
+                if (NetSession.RelayPreparing || NetSession.HostInviteCode != null)
+                {
+                    DrawInviteCode(x, y, inner, note, head, button);
+                    if (CuteButton.Button(new Rect(x, rect.yMax - 64f, inner * 0.5f - 6f, 44f), "방 닫기", button)) NetSession.Stop();
+                    if (CuteButton.Button(new Rect(x + inner * 0.5f + 6f, rect.yMax - 64f, inner * 0.5f - 6f, 44f), "닫고 게임 시작하기", button)) Close();
+                    return;
+                }
                 GUI.Label(new Rect(x, y, inner, 22f), "친구에게 알려 줄 주소 (포트 " + NetSession.Port + "):", note);
                 y += 24f;
-                if (localAddresses == null) localAddresses = LocalAddresses();
-                var labels = new List<string>(localAddresses.Count);
-                foreach (var ip in localAddresses) labels.Add(AddressRanking.IsVirtualLan(ip) ? ip + " (가상 LAN)" : ip);
-                string list = localAddresses.Count > 0 ? string.Join("   ", labels) : "(찾지 못함)";
+                if (localAddresses == null) { localAddresses = LocalAddresses(); addressText = null; }
+                if (addressText == null) addressText = AddressText(localAddresses);
+                string list = addressText;
                 bool canCopy = localAddresses.Count > 0;
                 float labelWidth = canCopy ? inner - 150f : inner;
                 GUI.Label(new Rect(x, y, labelWidth, 44f), "<b>" + list + "</b>", note);
@@ -160,9 +191,33 @@ namespace IBlameYou.Core
             }
 
             // 꺼져 있음: 호스트 하기 / 참가하기
-            GUI.Label(new Rect(x, y, inner, 44f),
-                "한 사람이 방을 열고(호스트, <color=#73d9ff>P1</color> 이동), 다른 사람이 들어온다(<color=#ffa659>P2</color> 공격). 두 사람 모두 같은 빌드여야 해요.", note);
-            y += 52f;
+            GUI.Label(new Rect(x, y, inner, 58f),
+                "한 사람이 방을 열고(호스트, <color=#73d9ff>P1</color> 이동), 다른 사람이 들어온다(<color=#ffa659>P2</color> 공격). 두 사람 모두 같은 빌드, 같은 캐릭터 코드여야 해요. " + CharacterLine(), note);
+            y += 66f;
+
+            // ① 초대 코드 (추천): 포트 열기·가상 LAN 없이
+            if (CuteButton.Button(new Rect(x, y - 2f, inner, 40f), "초대 코드로 방 열기 (추천)", button))
+            {
+                NetSession.StartRelayHost();
+                copiedAt = -10f;
+            }
+            y += 48f;
+            GUI.Label(new Rect(x, y, 70f, 34f), "코드", body);
+            codeText = GUI.TextField(new Rect(x + 70f, y, 260f, 34f), codeText ?? "", 24, field);
+            if (CuteButton.Button(new Rect(x + 340f, y - 2f, inner - 340f, 40f), "코드로 참가", button))
+            {
+                string code = InviteCode.Normalize(codeText);
+                if (InviteCode.IsValid(code))
+                {
+                    codeText = code;
+                    NetSession.JoinWithCode(code);
+                    addressError = null;
+                }
+                else addressError = "초대 코드는 호스트 창에 보이는 영문·숫자 6자리예요 (예: K7Q2MX).";
+            }
+            y += 46f;
+            GUI.Label(new Rect(x, y, inner, 22f), "<color=#c8c8c8>또는 직접 주소로 (같은 집 네트워크·가상 LAN·포트 열기):</color>", note);
+            y += 26f;
 
             GUI.Label(new Rect(x, y, 70f, 34f), "포트", body);
             portText = GUI.TextField(new Rect(x + 70f, y, 120f, 34f), portText ?? "", 5, field);
@@ -198,6 +253,39 @@ namespace IBlameYou.Core
                 GUI.Label(new Rect(x, y, inner, 40f), "<color=#fff3a0>" + NetSession.Status + "</color>", note);
 
             if (CuteButton.Button(new Rect(x, rect.yMax - 64f, inner, 44f), "닫기 (Esc)", button)) Close();
+        }
+
+        // 호스트: 초대 코드를 크게 보이고 복사 버튼. 받는 중이면 안내만.
+        private void DrawInviteCode(float x, float y, float inner, GUIStyle note, GUIStyle head, GUIStyle button)
+        {
+            string code = NetSession.HostInviteCode;
+            if (code == null)
+            {
+                GUI.Label(new Rect(x, y, inner, 40f), "<color=#fff3a0>" + NetSession.Status + "</color>", note);
+                return;
+            }
+            GUI.Label(new Rect(x, y, inner, 22f), "친구에게 알려 줄 초대 코드:", note);
+            y += 26f;
+            GUI.Label(new Rect(x, y, inner - 150f, 40f), code, head);
+            bool justCopied = Time.unscaledTime - copiedAt < 1.5f;
+            if (CuteButton.Button(new Rect(x + inner - 140f, y, 140f, 36f), justCopied ? "복사했어요!" : "코드 복사", button))
+            {
+                GUIUtility.systemCopyBuffer = code;
+                copiedAt = Time.unscaledTime;
+                GameAudio.PlaySfx("PauseOpen", 0.4f, 0.05f);
+            }
+            y += 50f;
+            GUI.Label(new Rect(x, y, inner, 50f),
+                "친구는 \"온라인 2인\" 창의 코드 칸에 이 코드를 넣고 \"코드로 참가\"를 눌러요. 포트 열기·가상 LAN은 필요 없어요. 방을 닫으면 코드도 사라져요.", note);
+            y += 56f;
+            GUI.Label(new Rect(x, y, inner, 40f), "<color=#fff3a0>" + NetSession.Status + "</color>", note);
+        }
+
+        // "캐릭터 2 · 코드 ABC-DEF" (코드가 없으면 처음 같이 접속할 때 정해진다, CharacterSlotRule.Match)
+        private static string CharacterLine()
+        {
+            string code = SaveData.CharacterCode();
+            return $"<color=#fff3a0>{CharacterSlotRule.Label(GameSession.Character)} · 코드 {CharacterSlotRule.Format(code)}{(code.Length == 0 ? " (접속하면 맞춰져요)" : "")}</color>";
         }
 
         private static List<string> LocalAddresses()

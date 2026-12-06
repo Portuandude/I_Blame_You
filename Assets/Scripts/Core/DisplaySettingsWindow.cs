@@ -16,6 +16,7 @@ namespace IBlameYou.Core
     // - 적용하면 "적용됨!" 금색 띠가 잠깐 보이고 닫힌다 (바뀐 것이 없으면 바로 닫힘). 그동안은 입력을 받지 않는다.
     // - 프레임 제한 (2026-11-23): 기본(품질 설정 그대로)·수직 동기화·60/120/144 FPS·제한 없음 (DisplayRules.FrameLimitNames).
     // - 눈 편의 (2026-11-23): "화면 흔들림"·"번쩍임" 0~100% (25% 단위, ComfortSettings). 이것만 바꿨으면 해상도는 다시 적용하지 않는다.
+    // - 아루·벨 한마디 (2026-12-06): 판 안 말풍선 켬/끔 (ComfortSettings.BanterOn, Core/Banter).
     // 시간은 모두 Time.unscaledTime (일시정지 중 timeScale 0).
     public class DisplaySettingsWindow
     {
@@ -31,21 +32,23 @@ namespace IBlameYou.Core
         private const float BumpTime = 0.3f;      // 끝 값 흔들림
         private const float AppliedTime = 0.55f;  // "적용됨!" 띠가 보이는 시간 (그 뒤 닫힘)
 
-        // 키보드 줄: 해상도 · 창 모드 · 프레임 제한 · 화면 흔들림 · 번쩍임 · 적용 · 닫기
+        // 키보드 줄: 해상도 · 창 모드 · 프레임 제한 · 화면 흔들림 · 번쩍임 · 아루·벨 한마디 · 적용 · 닫기
         private const int RowResolution = 0;
         private const int RowMode = 1;
         private const int RowFrame = 2;
         private const int RowShake = 3;
         private const int RowFlash = 4;
-        private const int RowApply = 5;
-        private const int RowClose = 6;
-        private const int RowCount = 7;
+        private const int RowBanter = 5;
+        private const int RowApply = 6;
+        private const int RowClose = 7;
+        private const int RowCount = 8;
 
         private int resolution;
         private int mode;
         private int frameLimit; // DisplayRules.FrameLimitNames 번호
         private int shake;   // %
         private int flash;   // %
+        private int banter;  // 1 켬 · 0 끔
         private int bumpRow = RowResolution; // 끝 값 흔들림을 보일 줄
 
         private float openedAt = -10f;
@@ -69,6 +72,7 @@ namespace IBlameYou.Core
             frameLimit = DisplaySettings.FrameLimit;
             shake = ComfortSettings.ShakePercent;
             flash = ComfortSettings.FlashPercent;
+            banter = ComfortSettings.BanterOn ? 1 : 0;
             available = DisplayRules.Available(DisplaySettings.MonitorWidth, DisplaySettings.MonitorHeight);
             openedAt = Time.unscaledTime;
             openedFrame = Time.frameCount;
@@ -115,7 +119,7 @@ namespace IBlameYou.Core
             GUI.color = previous;
 
             const float width = 440f;
-            const float height = 324f + 3f * PercentRowStep; // 프레임 제한·눈 편의 세 줄
+            const float height = 324f + 4f * PercentRowStep; // 프레임 제한·눈 편의 두 줄·한마디
             // 낮은 창에서도 [적용]·[닫기]가 화면 밖으로 나가지 않게 아래도 맞춘다 (그래도 모자라면 위를 우선)
             var rect = new Rect((Screen.width - width) / 2f, Mathf.Max(10f, Mathf.Min((Screen.height - height) / 2f, Screen.height - height - 10f)), width, height);
             var previousMatrix = GUI.matrix;
@@ -175,6 +179,8 @@ namespace IBlameYou.Core
             shake = PercentRow(rect, y, RowShake, "화면 흔들림", shake, ComfortSettings.ShakePercent, body, button, center, now);
             y += PercentRowStep;
             flash = PercentRow(rect, y, RowFlash, "번쩍임", flash, ComfortSettings.FlashPercent, body, button, center, now);
+            y += PercentRowStep;
+            banter = StepRow(rect, y, RowBanter, "아루·벨 한마디", banter, ComfortSettings.BanterOn ? 1 : 0, 0, 1, 1, v => v == 0 ? "끔" : "켬", body, button, center, now);
             y += PercentRowStep;
 
             GUI.Label(new Rect(rect.x + 24f, y, rect.width - 48f, 40f),
@@ -316,6 +322,9 @@ namespace IBlameYou.Core
                     case RowFlash:
                         flash = StepPercent(flash, horizontal, RowFlash);
                         break;
+                    case RowBanter:
+                        banter = StepValue(banter, horizontal, RowBanter, 0, 1, 1);
+                        break;
                     default:
                         selection = selection == RowApply ? RowClose : RowApply;
                         GameAudio.PlaySfx("UiClick", 0.35f, 0.04f);
@@ -338,16 +347,18 @@ namespace IBlameYou.Core
         private void Apply()
         {
             if (Applying) return;
-            bool screenChanged = resolution != DisplaySettings.Resolution || mode != DisplaySettings.Mode;
+            bool screenChanged = resolution != DisplaySettings.Resolution || mode != DisplaySettings.Mode || DisplaySettings.NotApplied;
             bool comfortChanged = shake != ComfortSettings.ShakePercent || flash != ComfortSettings.FlashPercent;
             bool frameChanged = frameLimit != DisplaySettings.FrameLimit;
-            if (!screenChanged && !comfortChanged && !frameChanged)
+            bool banterChanged = (banter != 0) != ComfortSettings.BanterOn;
+            if (!screenChanged && !comfortChanged && !frameChanged && !banterChanged)
             {
                 Close();
                 return;
             }
             if (comfortChanged) ComfortSettings.Set(shake, flash);
             if (frameChanged) DisplaySettings.SetFrameLimit(frameLimit);
+            if (banterChanged) ComfortSettings.SetBanter(banter != 0);
             if (screenChanged) DisplaySettings.Set(resolution, mode); // 눈 편의만 바꿨으면 창을 다시 만들지 않는다
             appliedAt = Time.unscaledTime;
             GameAudio.PlaySfx("RelicSlot", 0.5f, 0.03f);

@@ -130,19 +130,32 @@ namespace IBlameYou.Systems
             return CoinPileMin + (int)Math.Round((CoinPileMax - CoinPileMin) * difficulty, MidpointRounding.AwayFromZero);
         }
 
-        // 골드 양을 동전 몇 개로 나눠 뿌릴지 (동전 하나 = 1·5·10·50 골드). 화면이 동전으로 덮이지 않게 큰 단위부터.
-        public static readonly int[] CoinValues = { 50, 10, 5, 1 };
+        // 골드 양을 동전 몇 개로 나눠 뿌릴지. 화면이 동전으로 덮이지 않게 큰 단위부터.
+        // 단위 = 1골드 동전 · 5골드 쌓은 동전 · 10골드 돈주머니 (D4·G3 사람 결정 2026-11-24: 50 단위는 두지 않는다).
+        public static readonly int[] CoinValues = { 10, 5, 1 };
+
+        // 한 번에 뿌리는 동전 수 상한 (화면이 동전으로 덮이지 않게). 동전 40개 안에 들어가는 양(약 350골드까지)은 단위가 그대로이고,
+        // 그보다 큰 양(코볼트 족장·후반 스테이지 보스)은 넘친 몫을 돈주머니들에 고르게 나눠 담는다 (그림이 나오면 큰 주머니로 보이게).
+        public const int MaxCoins = 40;
 
         public static int[] SplitCoins(int amount)
         {
             var list = new System.Collections.Generic.List<int>();
             foreach (int v in CoinValues)
-                while (amount >= v && list.Count < 24)
+                while (amount >= v && list.Count < MaxCoins)
                 {
                     list.Add(v);
                     amount -= v;
                 }
-            if (amount > 0 && list.Count > 0) list[list.Count - 1] += amount; // 24개를 넘는 나머지는 마지막 동전에 얹는다
+            if (amount > 0 && list.Count > 0)
+            {
+                // 넘친 몫: 큰 단위 동전(앞쪽)들에 고르게 (나머지는 앞에서부터 1씩)
+                int bags = 0;
+                while (bags < list.Count && list[bags] == CoinValues[0]) bags++;
+                if (bags == 0) bags = list.Count;
+                int each = amount / bags, extra = amount % bags;
+                for (int i = 0; i < bags; i++) list[i] += each + (i < extra ? 1 : 0);
+            }
             return list.ToArray();
         }
     }

@@ -18,6 +18,9 @@ namespace IBlameYou.Systems
 
         private Transform visual;
         private Action onAwaken;
+
+        // 저주받은 상자가 깨어났다 (아루·벨 한마디가 듣는다, 2026-12-06)
+        public static event Action Awakened;
         private bool awake;
         private float wispTimer;
         private float shakeLeft;
@@ -99,6 +102,7 @@ namespace IBlameYou.Systems
             StageEvents.PostNotice(swarm ? "저주받은 상자! 몰려든 무리를 모두 쓰러뜨려라!" : "저주받은 상자! 정예를 쓰러뜨려라!");
             EffectLibrary.PlayOneShot(transform.position + Vector3.up * VisualHeight, EffectLibrary.TeleportFrames, 20f, new Color(CurseColor.r, CurseColor.g, CurseColor.b, 0.8f), 1.4f);
             onAwaken?.Invoke();
+            Awakened?.Invoke();
             return true;
         }
 

@@ -359,6 +359,7 @@ namespace IBlameYou.Core
             finalRetryActive = false; // 스테이지 1~4를 깬 것이면 재도전 판이 아니다 (저장이 없어 새 판으로 열린 재도전 등)
             TeardownWorld();
             yield return null; // Destroy가 끝난 다음 프레임에
+            RunStats.CommitHeartDust(); // 런 도중 저장은 쉼터에서만 (2026-12-03): 지금까지 얻은 영혼석도 이때 캐릭터에 쌓는다
             RunSave.Save(data); // 쉼터에 들어오는 순간 저장 (앱이 꺼져도 남게)
             if (toMenu)
             {
@@ -413,6 +414,7 @@ namespace IBlameYou.Core
         private void OnApplicationQuit()
         {
             if (hud != null && !RunStats.Ended) RunSave.UpdateElapsed(hud.RunElapsed);
+            if (hud != null && !RunSave.Exists) RunStats.CommitHeartDust(); // 이어 할 쉼터 저장이 없는 판(스테이지 1 도중 등)은 꺼도 버려지는 판이니 영혼석은 남긴다
             if (settingsDevMode.HasValue)
             {
                 GameSession.DevMode = settingsDevMode.Value;
@@ -480,6 +482,10 @@ namespace IBlameYou.Core
 
             // 판이 끝났으면(포기·쓰러짐·클리어) 이어한 런의 모드도 끝난다: 도시·새 런은 설정의 모드로 (버그 점검 2026-11-24 — 개발자 모드 저장을 이어하고 끝나면 일반 설정인데 도시가 개발자 모드였던 것)
             if (backToMenu || !GameSession.FeatureTest) RestoreSettingsDevMode();
+
+            // 영혼석 (2026-12-03, 런 도중 저장은 쉼터에서만): 판이 끝났거나(쓰러짐·클리어 — 이미 쌓음) 포기했거나 이어 할 쉼터 저장이 없으면 쌓는다.
+            // 쉼터 저장이 남은 채 스테이지 도중 시작 화면으로 나가면 그 스테이지 몫은 버린다 (이어 하면 같은 스테이지를 처음부터 하므로 다시 캘 수 있었던 것)
+            if (!backToMenu || RunStats.Ended || !RunSave.Exists) RunStats.CommitHeartDust();
 
             if (backToMenu) ShowMenu();
             else if (!GameSession.FeatureTest)

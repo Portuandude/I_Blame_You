@@ -340,6 +340,33 @@ namespace IBlameYou.Tests
         }
 
         [Test]
+        public void HelloAndWelcome_CarryCharacterCode()
+        {
+            var hello = HelloMessage.Write("벨", "ABCDEF");
+            var r = new NetReader(hello, 1, hello.Length - 1);
+            HelloMessage.Read(r, out _, out string name, out string code);
+            Assert.AreEqual("벨", name);
+            Assert.AreEqual("ABCDEF", code);
+
+            var welcome = WelcomeMessage.Write(true, null, "XYZ234");
+            var r2 = new NetReader(welcome, 1, welcome.Length - 1);
+            WelcomeMessage.Read(r2, out _, out bool accepted, out _, out string shared);
+            Assert.IsTrue(accepted);
+            Assert.AreEqual("XYZ234", shared);
+
+            // 코드를 안 붙인 예전 모양의 인사도 읽히고 빈 코드
+            var w = new NetWriter(16);
+            w.WriteByte((byte)MsgType.Hello);
+            w.WriteUInt16(NetProtocol.Version);
+            w.WriteString("옛 친구");
+            var old = w.ToArray();
+            var r3 = new NetReader(old, 1, old.Length - 1);
+            HelloMessage.Read(r3, out _, out string oldName, out string oldCode);
+            Assert.AreEqual("옛 친구", oldName);
+            Assert.AreEqual("", oldCode);
+        }
+
+        [Test]
         public void Writer_PatchFloatOverwritesEarlierValue()
         {
             var w = new NetWriter(8);

@@ -45,6 +45,26 @@ namespace IBlameYou.Systems
             return lines[i];
         }
 
+        // 인과율로 어두워지는 한마디 (GloomRule, K3). 처음 방문은 늘 그대로 (상황 설명).
+        public static string Line(CityArrival arrival, int seed, int causality)
+        {
+            if (arrival == CityArrival.FirstVisit || !GloomRule.UseGloomyLine(causality, seed)) return Line(arrival, seed);
+            return GloomRule.Pick(arrival == CityArrival.AfterRun ? GloomRule.KeeperLines : GloomRule.TeacherLines, seed);
+        }
+
+        // 인과율 + 선악도 평판 (ReputationRule). 어두운 한마디가 먼저, 아니면 평판이 보통이 아닐 때 방문 둘에 한 번 평판 한마디.
+        public static string Line(CityArrival arrival, int seed, int causality, Reputation reputation)
+        {
+            if (arrival == CityArrival.FirstVisit) return Line(arrival, seed);
+            if (GloomRule.UseGloomyLine(causality, seed)) return Line(arrival, seed, causality);
+            if ((seed & 2) == 0)
+            {
+                string line = ReputationRule.CityLine(reputation, arrival == CityArrival.AfterRun, seed);
+                if (line != null) return line;
+            }
+            return Line(arrival, seed);
+        }
+
         // 수정 탑 금: 처음 CrystalTowerRule.TotalLevels(30)개, 탑 단계 하나마다 하나씩 메워진다 (모두 사면 금 없음).
         public static int Cracks(int totalTowerLevels) => System.Math.Max(0, CrystalTowerRule.TotalLevels - System.Math.Max(0, totalTowerLevels));
     }

@@ -4,7 +4,8 @@ using UnityEngine;
 
 namespace IBlameYou.Core
 {
-    // 개발자 모드 전용 치트 (기획서 2.9 개발 편의 기능). F1 무적, F2 마나 무한, F3 주변 적 처치, F4 체력 회복.
+    // 개발자 모드 전용 치트 (기획서 2.9 개발 편의 기능). F1 무적, F2 마나 무한, F3 주변 적 처치, F4 체력 회복,
+    // Shift+F4 NPC 평판 시험(보통 → 호의 → 경계 → 등을 돌림, ReputationState.DevOverride — 저장된 선악도는 안 바꿈).
     public class DevCheats : MonoBehaviour
     {
         private HealthSystem health;
@@ -34,7 +35,25 @@ namespace IBlameYou.Core
 
             if (Input.GetKeyDown(KeyCode.F2) && mana != null) mana.Infinite = !mana.Infinite;
             if (Input.GetKeyDown(KeyCode.F3)) KillNearbyEnemies();
-            if (Input.GetKeyDown(KeyCode.F4)) health.Heal(health.Max);
+            if (Input.GetKeyDown(KeyCode.F4))
+            {
+                if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) CycleReputation();
+                else health.Heal(health.Max);
+            }
+        }
+
+        // 평판 시험: 개발자·기능 테스트 모드에서만 쓰이는 덮어쓰기 값을 한 단계씩 돌린다
+        private static void CycleReputation()
+        {
+            var next = ReputationState.DevOverride switch
+            {
+                Reputation.Neutral => Reputation.Favored,
+                Reputation.Favored => Reputation.Wary,
+                Reputation.Wary => Reputation.Hostile,
+                _ => Reputation.Neutral
+            };
+            ReputationState.DevOverride = next;
+            StageEvents.PostNotice($"평판 시험: {ReputationState.DevName(next)}");
         }
 
         private void LateUpdate()

@@ -26,41 +26,51 @@ namespace IBlameYou.Net
         Compressed = 20, // 안에 다른 메시지 하나가 deflate로 줄어 들어 있다 (NetCompression)
     }
 
+    // 캐릭터 코드(2026-12-03)는 맨 끝에 붙인다: 코드를 안 보내는 예전 빌드의 인사도 읽히고 빈 코드로 본다
     public static class HelloMessage
     {
-        public static byte[] Write(string name)
+        public static byte[] Write(string name, string characterCode = "")
         {
             var w = new NetWriter(32);
             w.WriteByte((byte)MsgType.Hello);
             w.WriteUInt16(NetProtocol.Version);
             w.WriteString(name);
+            w.WriteString(characterCode ?? "");
             return w.ToArray();
         }
 
-        public static void Read(NetReader r, out ushort version, out string name)
+        public static void Read(NetReader r, out ushort version, out string name) => Read(r, out version, out name, out _);
+
+        public static void Read(NetReader r, out ushort version, out string name, out string characterCode)
         {
             version = r.ReadUInt16();
             name = r.ReadString();
+            characterCode = r.AtEnd ? "" : r.ReadString() ?? "";
         }
     }
 
+    // 받아 줄 때 두 사람이 쓸 캐릭터 코드를 맨 끝에 붙인다 (친구 캐릭터에 코드가 없으면 이 코드로 맞춘다)
     public static class WelcomeMessage
     {
-        public static byte[] Write(bool accepted, string reason)
+        public static byte[] Write(bool accepted, string reason, string characterCode = "")
         {
             var w = new NetWriter(32);
             w.WriteByte((byte)MsgType.Welcome);
             w.WriteUInt16(NetProtocol.Version);
             w.WriteBool(accepted);
             w.WriteString(reason);
+            w.WriteString(characterCode ?? "");
             return w.ToArray();
         }
 
-        public static void Read(NetReader r, out ushort version, out bool accepted, out string reason)
+        public static void Read(NetReader r, out ushort version, out bool accepted, out string reason) => Read(r, out version, out accepted, out reason, out _);
+
+        public static void Read(NetReader r, out ushort version, out bool accepted, out string reason, out string characterCode)
         {
             version = r.ReadUInt16();
             accepted = r.ReadBool();
             reason = r.ReadString();
+            characterCode = r.AtEnd ? "" : r.ReadString() ?? "";
         }
     }
 }

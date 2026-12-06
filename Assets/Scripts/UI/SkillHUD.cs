@@ -188,7 +188,7 @@ namespace IBlameYou.UI
             CloseChoice();
             CloseCodex();
             stageCleared = true;
-            RunStats.AddHeartDust(HeartDustRule.StageClear); // 스테이지 클리어 영혼석 (아래 RecordClearTime의 PlayerPrefs.Save로 함께 저장)
+            RunStats.AddHeartDust(HeartDustRule.StageClear); // 스테이지 클리어 영혼석 (스테이지 1~4는 쉼터에 들어갈 때, 스테이지 5는 아래에서 쌓는다)
             RunStats.Ended = true;
             clearTime = Time.time - runStartTime;
             stageTime = Time.time - stageStartTime;
@@ -196,12 +196,12 @@ namespace IBlameYou.UI
             if (health != null) health.GrantGrace(3600f);
             if (RestNext)
             {
-                // 스테이지 1~4: 판은 이어진다 → 기록·저장 지우기 없이 결과 창 "쉼터로". 쉼터 들어갈 때 저장한다 (PlaytestBootstrap.GoToRest).
-                PlayerPrefs.Save(); // 영혼석
+                // 스테이지 1~4: 판은 이어진다 → 기록·저장 지우기 없이 결과 창 "쉼터로". 쉼터 들어갈 때 영혼석과 함께 저장한다 (PlaytestBootstrap.GoToRest).
                 control.Locked = true;
                 return;
             }
             DecideEnding(true); // 스테이지 5 클리어: 엔딩 (SkillHUD.Ending.cs)
+            RunStats.CommitHeartDust(); // 판이 끝났다: 이번 판 영혼석을 캐릭터에 쌓는다 (이어 할 런이 없으니 다시 캘 수 없다)
             RunSave.Clear(); // 끝난 런은 이어 할 수 없다
             newBestTime = SaveData.RecordClearTime(clearTime);
             SaveData.RecordRecentClear(stageTime, StageEvents.TargetSeconds, StageEvents.RoomCount); // 시작 화면 최근 5판 평균 (스테이지 하나 몫 — 목표 시간 조정용)
@@ -244,6 +244,9 @@ namespace IBlameYou.UI
                 if (!stageCleared) DecideEnding(false); // 스테이지 5에서 쓰러짐: 엔딩 또는 라1 재도전 (SkillHUD.Ending.cs)
                 RunStats.Ended = true;
                 if (!FinalRetry) RunSave.Clear(); // 쓰러진 런은 이어 할 수 없다 (저장 시점으로 되돌려 무르기 방지). 라1은 쉼터 저장에서 다시 도전
+                // 쓰러지면 판이 끝나 도시로 돌아간다: 이번 판 영혼석을 이 순간 캐릭터에 쌓는다 (결과 창에서 앱을 꺼도 남게, 2026-12-03).
+                // 기능 테스트는 영혼석이 없다 (RunStats.AddHeartDust)
+                RunStats.CommitHeartDust();
                 control.Locked = true;
                 BeginDeathSequence(); // 슬로모션, 회색으로 바래기, 화면 어두워짐 (SkillHUD.Death.cs)
             }

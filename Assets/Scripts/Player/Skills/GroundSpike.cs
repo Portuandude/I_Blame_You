@@ -74,6 +74,7 @@ namespace IBlameYou.Player
                     var health = col.GetComponentInParent<HealthSystem>();
                     if (health == null || health.IsDead || health.GetComponent<IBlameYou.Enemies.EnemyController>() == null) continue;
                     if (!hit.Add(health)) continue;
+                    if (health.IsInvulnerable) continue; // 무적인 적은 피해 없이 디버프·적중 연출만 받던 것 (불꽃 벽과 같게, 버그 점검 2026-12-04)
                     DamageCalculator.Strike(owner, health, DamageKind.Magic, Element.Earth, multiplier);
                     onHit?.Invoke(health);
                 }

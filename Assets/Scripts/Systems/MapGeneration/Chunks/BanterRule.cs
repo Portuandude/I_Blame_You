@@ -1,0 +1,340 @@
+using System;
+
+namespace IBlameYou.Systems
+{
+    // 아루·벨 한마디 (2026-12-06 자동 개발, 글은 모두 가안 — 사람 확인 전).
+    // 사람 결정 K3 "인과율이 오르면 대사 + 배경 + 음악이 어두워진다"의 대사 쪽: 배경·음악은 GloomRule로 이미 어두워지는데
+    // 아루·벨 대사 자체가 없어 미뤄 두었다. 판 안 몇몇 순간에 플레이어 머리 위로 둘이 한 줄씩 주고받는다 (Story.md 1장 성격·입버릇).
+    // 인과율이 보통 이상이면 GloomRule.UseGloomyLine대로 어두운 대화를 고른다. 숫자·힌트는 없다.
+    // 플레이를 막지 않게 짧게, 드물게: 같은 순간은 스테이지마다 한 번(체력 낮음만 쿨다운), 대화 사이 최소 간격.
+    public enum BanterMoment
+    {
+        StageStart,   // 스테이지 첫 방
+        MidBossDoor,  // 중간보스 방에 처음 들어감
+        BossDoor,     // 보스 방에 처음 들어감
+        PuzzleRoom,   // 퍼즐 방에 처음 들어감
+        Village,      // 마을 방에 처음 들어감
+        LowHealth,    // 체력이 25% 아래로 떨어짐
+        EliteDown,    // 정예를 쓰러뜨림
+        MidBossDown,  // 중간보스를 모두 쓰러뜨림
+        StageClear,   // 출구를 밟음 (스테이지 5는 엔딩 판정이 먼저라 말하지 않는다)
+        RestArrive,   // 스테이지 사이 쉼터에 도착
+        ManaSpring,   // 마나 샘 방에 처음 들어감
+        AlignmentRoom,// 선악도 방에 처음 들어감 (선악도 숫자·힌트는 말하지 않는다)
+        CityAfterRun, // 판을 마치고 걸어 다니는 도시 광장에 옴 (탑지기 한마디 뒤)
+        RouletteAru,  // A·B 선택지가 갈려 룰렛이 아루 쪽을 골랐다 (벨이 투덜)
+        RouletteBel,  // 룰렛이 벨 쪽을 골랐다 (아루가 투덜)
+        TreasureGoblin, // 보물 고블린이 있는 방에 들어감
+        TreasureRoom,   // 보물 방에 처음 들어감
+        ForestStart,    // 스테이지 2 숲 첫 방 (2026-12-06, StageStart 대신. 3~5 테마는 미정이라 숲 이야기는 2에서만)
+        NewMonster,     // 처음 보는 적을 쓰러뜨려 몬스터 도감에 올랐다 (2026-12-06, Core/MonsterCodexLog.NewEntry)
+        ForestBossDoor, // 스테이지 2 보스(코볼트 족장) 방에 처음 들어감 (BossDoor 대신)
+        NetSnared,      // 코볼트 그물에 처음 걸림 (Systems/StatusEffects/NetSnare.Caught)
+        CursedChest,    // 저주받은 상자를 깨움 (Stage/CursedChest.Awakened)
+    }
+
+    public struct BanterLine
+    {
+        public bool Bel;     // false = 아루(A), true = 벨(B)
+        public string Text;
+
+        public BanterLine(bool bel, string text)
+        {
+            Bel = bel;
+            Text = text;
+        }
+
+        public string Speaker => Bel ? "벨" : "아루";
+    }
+
+    public static class BanterRule
+    {
+        public const float MinGap = 25f;          // 대화와 대화 사이 최소 (초)
+        public const float LowHealthCooldown = 120f;
+        public const float LowHealthRatio = 0.25f;
+        public const float FirstDelay = 1.2f;     // 방에 들어가고 말풍선이 뜨기까지 (방 전환 연출과 겹치지 않게)
+
+        // 줄마다 "A:" 아루 / "B:" 벨
+        private static readonly string[][] StageStartLines =
+        {
+            new[] { "A:좋아, 간다! 생각은 나중에!", "B:그 '나중에'가 온 적이 없잖아." },
+            new[] { "B:지도부터 보자. 방이 몇 개냐면…", "A:걸으면서 봐!" },
+            new[] { "A:오늘은 내가 앞장선다.", "B:몸은 하나거든?" },
+            new[] { "B:이번엔 마나 아껴. 순간이동 남발 금지.", "A:네네, 반장님." },
+        };
+        private static readonly string[][] StageStartGloomy =
+        {
+            new[] { "A:…또 여기네.", "B:세지 마. 세면 더 무거워져." },
+            new[] { "B:몸이 좀 무겁지 않아?", "A:…기분 탓이겠지." },
+            new[] { "A:이번엔 진짜 끝까지 가자.", "B:…저번에도 그렇게 말했어." },
+        };
+        private static readonly string[][] MidBossDoorLines =
+        {
+            new[] { "A:중간 점검이다!", "B:시험이라면 자신 있어." },
+            new[] { "B:안에서 큰 기척이 나.", "A:크면 맞히기 쉽겠네!" },
+        };
+        private static readonly string[][] MidBossDoorGloomy =
+        {
+            new[] { "A:…여기도 지나가야 해?", "B:돌아갈 길은 없어." },
+        };
+        private static readonly string[][] BossDoorLines =
+        {
+            new[] { "B:저 문 너머야. 느낌이 안 좋아.", "A:그럼 빨리 끝내면 되지!" },
+            new[] { "A:큰 녀석 냄새가 나.", "B:마나 다 찼을 때 들어가자. 제발." },
+            new[] { "B:계획: 피하고, 맞히고, 또 피한다.", "A:그거 계획 맞아?" },
+        };
+        private static readonly string[][] BossDoorGloomy =
+        {
+            new[] { "A:…저 안에서 또 쓰러지면.", "B:그 생각은 하지 마." },
+            new[] { "B:이번엔 네 탓 안 할게.", "A:…그게 더 무섭다." },
+        };
+        private static readonly string[][] PuzzleRoomLines =
+        {
+            new[] { "B:드디어 내 차례군.", "A:머리는 네가 써. 데려다주는 건 나." },
+            new[] { "A:…이건 뭘 하라는 거야?", "B:주위부터 봐. 단서가 있을 거야." },
+        };
+        private static readonly string[][] VillageLines =
+        {
+            new[] { "A:오, 모자 쓴 슬라임이다!", "B:골드부터 세 보자." },
+            new[] { "B:여기선 좀 쉬어 가자.", "A:배고파. 식당 어디야?" },
+        };
+        private static readonly string[][] LowHealthLines =
+        {
+            new[] { "B:체력! 체력 봐!", "A:보고 있어! 피하는 중이야!" },
+            new[] { "A:아야… 방금 누가 맞았어?", "B:우리. 우리 둘 다." },
+            new[] { "B:그러니까 내가 먼저 하자고 했잖아.", "A:지금 그 말 할 때야?!" },
+        };
+        private static readonly string[][] LowHealthGloomy =
+        {
+            new[] { "A:…또야?", "B:정신 차려. 아직이야." },
+            new[] { "B:몸이… 흐려지는 것 같아.", "A:버텨. 같이 버텨." },
+        };
+        private static readonly string[][] EliteDownLines =
+        {
+            new[] { "A:봤지? 내 발놀림!", "B:마법은 내가 쐈거든." },
+            new[] { "B:계산대로야.", "A:계산 안 했잖아, 방금." },
+        };
+        private static readonly string[][] EliteDownGloomy =
+        {
+            new[] { "A:…해냈다.", "B:응. 아직은." },
+        };
+        private static readonly string[][] MidBossDownLines =
+        {
+            new[] { "A:…쟤들은 안 싸우네.", "B:…그러게." },
+            new[] { "B:중간 점검 통과.", "A:점수는?" },
+        };
+        private static readonly string[][] StageClearLines =
+        {
+            new[] { "A:끝! 다음!", "B:잠깐, 숨 좀 쉬고." },
+            new[] { "B:생각보다 할 만했네.", "A:그치? 내 덕이지?" },
+        };
+        private static readonly string[][] StageClearGloomy =
+        {
+            new[] { "B:…살았다.", "A:이번엔." },
+        };
+
+        private static readonly string[][] RestArriveLines =
+        {
+            new[] { "A:모닥불이다! 좀 앉자.", "B:샘물부터 마셔. 상처 보이잖아." },
+            new[] { "B:다음 스테이지 준비부터 하자.", "A:준비는 걸으면서 해도 돼." },
+            new[] { "A:방금 거, 내가 잘했지?", "B:절반은 내 마법이었어." },
+        };
+        private static readonly string[][] RestArriveGloomy =
+        {
+            new[] { "B:…불이 좀 약하네.", "A:우리 탓은 아니겠지." },
+            new[] { "A:여기까지는 왔어.", "B:…응. 여기까지는." },
+        };
+        private static readonly string[][] ManaSpringLines =
+        {
+            new[] { "B:마나 샘이야. 머리가 맑아져.", "A:그럼 이제 막 써도 되지?" },
+        };
+        private static readonly string[][] AlignmentRoomLines =
+        {
+            new[] { "A:여긴 뭔가 고르는 곳 같은데.", "B:이번엔 같은 걸 고르자. 제발." },
+            new[] { "B:어느 쪽이 맞는 걸까.", "A:생각은 나중에!" },
+        };
+
+        private static readonly string[][] CityAfterRunLines =
+        {
+            new[] { "A:다시 도시다.", "B:한 판 더? 계획부터 세우고." },
+            new[] { "B:영혼석 생겼어. 탑부터 가.", "A:성문부터 가고 싶은데." },
+            new[] { "A:다음엔 진짜 끝까지 간다.", "B:그 말, 기억해 둘게." },
+        };
+        private static readonly string[][] CityAfterRunGloomy =
+        {
+            new[] { "B:…몇 번째지?", "A:세지 말자며." },
+            new[] { "A:몸이 점점 내 것 같지 않아.", "B:…나도." },
+        };
+
+        private static readonly string[][] RouletteAruLines =
+        {
+            new[] { "B:…내 걸 골랐어야 했는데.", "A:룰렛이 그렇대잖아!" },
+            new[] { "A:봤지? 룰렛도 내 편이야.", "B:나중에 탓하기 없기다." },
+            new[] { "B:이건 네 탓이다. 기억해 둘게.", "A:기억은 무슨!" },
+        };
+        private static readonly string[][] RouletteBelLines =
+        {
+            new[] { "A:에이, 내 쪽이 더 재밌었는데.", "B:재미로 고르는 거 아니거든." },
+            new[] { "B:당연한 결과야.", "A:룰렛한테 뇌물 줬지?" },
+            new[] { "A:잘못되면 네 탓이다?", "B:잘되면 내 덕이고." },
+        };
+
+        private static readonly string[][] TreasureGoblinLines =
+        {
+            new[] { "A:저 고블린, 금화 자루 멨어!", "B:쫓아! 아니, 순간이동!" },
+            new[] { "B:도둑이다. 놓치면 손해야.", "A:달리기라면 맡겨!" },
+        };
+        private static readonly string[][] TreasureRoomLines =
+        {
+            new[] { "B:상자다. 이번엔 함정 아니겠지?", "A:열어 보면 알지!" },
+            new[] { "A:보물 냄새!", "B:그건 그냥 먼지 냄새야." },
+        };
+
+        private static readonly string[][] ForestStartLines =
+        {
+            new[] { "A:우와, 나무다! 풀밭보다 숨을 데가 많겠다.", "B:적한테도 숨을 데가 많다는 뜻이야." },
+            new[] { "B:바닥 덩굴 조심해. 불로 태우면 길이 열려.", "A:태우는 건 자신 있지!" },
+            new[] { "A:여긴 고블린 말고 코볼트도 나온다며?", "B:고블린보다 한 수 위래. 방심 금지." },
+        };
+        private static readonly string[][] ForestStartGloomy =
+        {
+            new[] { "B:숲이 우리를 보는 것 같아.", "A:…기분 탓이겠지." },
+            new[] { "A:여기까지 오는 데 몇 번 쓰러졌더라.", "B:세지 마. 앞만 봐." },
+        };
+        private static readonly string[][] NewMonsterLines =
+        {
+            new[] { "A:방금 그거, 처음 보는 녀석이었지?", "B:응. 도감에 적어 둘게." },
+            new[] { "B:생김새랑 버릇, 기억해 둬.", "A:기억은 네 담당이잖아." },
+            new[] { "A:새 친구 사귀었다!", "B:방금 쓰러뜨린 걸 친구라고 하지 마." },
+        };
+        private static readonly string[][] NewMonsterGloomy =
+        {
+            new[] { "B:또 하나 늘었네. 우리가 쓰러뜨린 것.", "A:…적은 적이야." },
+        };
+
+        private static readonly string[][] ForestBossDoorLines =
+        {
+            new[] { "B:늑대 냄새. 족장이 둘을 데리고 있대.", "A:셋이면 한 번에 셋 다 맞히면 되지!" },
+            new[] { "A:족장님 계십니까~", "B:노크하지 마!" },
+        };
+        private static readonly string[][] NetSnaredLines =
+        {
+            new[] { "A:으악, 그물! 못 움직이겠어!", "B:키를 마구 눌러! 그동안 내가 쏠게." },
+            new[] { "B:또 걸렸어?", "A:이번 그물은 유난히 끈적하다고!" },
+            new[] { "A:벨, 나 좀 꺼내 줘!", "B:손은 네 담당이잖아. 버둥거려." },
+        };
+        private static readonly string[][] CursedChestLines =
+        {
+            new[] { "B:그러니까 함부로 만지지 말랬지!", "A:보물 상자처럼 생겼단 말이야!" },
+            new[] { "A:상자가 움직였어!", "B:저주야. 이기면 풀려." },
+        };
+        private static readonly string[][] CursedChestGloomy =
+        {
+            new[] { "B:…또 네 손이 먼저 나갔어.", "A:알아. 미안." },
+        };
+
+        // 룰렛이 정한 쪽 (choiceResult가 아루가 고른 것과 같으면 아루). 둘이 같은 걸 골라 룰렛이 안 돌았으면 null.
+        public static BanterMoment? ForRoulette(bool spun, int choiceA, int result) =>
+            !spun ? (BanterMoment?)null : result == choiceA ? BanterMoment.RouletteAru : BanterMoment.RouletteBel;
+
+        public static int MomentCount => Enum.GetValues(typeof(BanterMoment)).Length;
+
+        // 어두운 대화가 없는 순간은 null (늘 보통 대화)
+        internal static string[][] Table(BanterMoment moment, bool gloomy)
+        {
+            switch (moment)
+            {
+                case BanterMoment.StageStart: return gloomy ? StageStartGloomy : StageStartLines;
+                case BanterMoment.MidBossDoor: return gloomy ? MidBossDoorGloomy : MidBossDoorLines;
+                case BanterMoment.BossDoor: return gloomy ? BossDoorGloomy : BossDoorLines;
+                case BanterMoment.PuzzleRoom: return gloomy ? null : PuzzleRoomLines;
+                case BanterMoment.Village: return gloomy ? null : VillageLines;
+                case BanterMoment.LowHealth: return gloomy ? LowHealthGloomy : LowHealthLines;
+                case BanterMoment.EliteDown: return gloomy ? EliteDownGloomy : EliteDownLines;
+                case BanterMoment.MidBossDown: return gloomy ? null : MidBossDownLines;
+                case BanterMoment.StageClear: return gloomy ? StageClearGloomy : StageClearLines;
+                case BanterMoment.RestArrive: return gloomy ? RestArriveGloomy : RestArriveLines;
+                case BanterMoment.ManaSpring: return gloomy ? null : ManaSpringLines;
+                case BanterMoment.AlignmentRoom: return gloomy ? null : AlignmentRoomLines;
+                case BanterMoment.CityAfterRun: return gloomy ? CityAfterRunGloomy : CityAfterRunLines;
+                case BanterMoment.RouletteAru: return gloomy ? null : RouletteAruLines;
+                case BanterMoment.RouletteBel: return gloomy ? null : RouletteBelLines;
+                case BanterMoment.TreasureGoblin: return gloomy ? null : TreasureGoblinLines;
+                case BanterMoment.TreasureRoom: return gloomy ? null : TreasureRoomLines;
+                case BanterMoment.ForestStart: return gloomy ? ForestStartGloomy : ForestStartLines;
+                case BanterMoment.NewMonster: return gloomy ? NewMonsterGloomy : NewMonsterLines;
+                case BanterMoment.ForestBossDoor: return gloomy ? BossDoorGloomy : ForestBossDoorLines;
+                case BanterMoment.NetSnared: return gloomy ? null : NetSnaredLines;
+                case BanterMoment.CursedChest: return gloomy ? CursedChestGloomy : CursedChestLines;
+                default: return null;
+            }
+        }
+
+        // 인과율 구간에 맞춰 고른 대화. seed는 음수여도 된다. 어두운 대화가 없는 순간은 보통 대화.
+        public static BanterLine[] Pick(BanterMoment moment, int seed, int causality)
+        {
+            bool gloomy = GloomRule.UseGloomyLine(causality, seed & 0x7fffffff);
+            var table = Table(moment, gloomy) ?? Table(moment, false);
+            if (table == null || table.Length == 0) return new BanterLine[0];
+            var lines = table[(int)((uint)seed % (uint)table.Length)];
+            var result = new BanterLine[lines.Length];
+            for (int i = 0; i < lines.Length; i++) result[i] = Parse(lines[i]);
+            return result;
+        }
+
+        internal static BanterLine Parse(string raw) =>
+            raw.StartsWith("B:") ? new BanterLine(true, raw.Substring(2)) : new BanterLine(false, raw.StartsWith("A:") ? raw.Substring(2) : raw);
+
+        // 한 줄이 떠 있는 시간: 글자 수에 맞춰 1.8~4초
+        public static float LineSeconds(string text)
+        {
+            int n = string.IsNullOrEmpty(text) ? 0 : text.Length;
+            float t = 1.2f + 0.09f * n;
+            return t < 1.8f ? 1.8f : t > 4f ? 4f : t;
+        }
+
+        // 중요한 순간: 간격을 무시하고, 말하던 대화도 끊고 말한다.
+        // 쉼터·광장 도착은 클리어 한마디 바로 뒤라 간격에 걸려 사라지지 않게 (리뷰 HIGH), 룰렛은 둘이 막 다툰 순간이라 바로.
+        public static bool Important(BanterMoment moment) =>
+            moment == BanterMoment.BossDoor || moment == BanterMoment.ForestBossDoor || moment == BanterMoment.StageClear || moment == BanterMoment.MidBossDown
+            || moment == BanterMoment.RestArrive || moment == BanterMoment.CityAfterRun
+            || moment == BanterMoment.RouletteAru || moment == BanterMoment.RouletteBel;
+
+        // 지금 말해도 되는가. sinceLast = 지난 대화가 끝나고 흐른 초 (처음이면 아주 큰 값), saidThisStage = 이번 스테이지에 이 순간을 말했는지,
+        // sinceLowHealth = 지난 "체력 낮음" 대화 뒤 흐른 초, talking = 지금 다른 대화가 떠 있는지.
+        public static bool ShouldSpeak(BanterMoment moment, float sinceLast, bool saidThisStage, float sinceLowHealth, bool talking)
+        {
+            if (moment == BanterMoment.LowHealth)
+                return !talking && sinceLowHealth >= LowHealthCooldown && sinceLast >= MinGap;
+            if (saidThisStage) return false;
+            if (Important(moment)) return true;
+            return !talking && sinceLast >= MinGap;
+        }
+
+        // 스테이지 첫 방 순간: 스테이지 2(숲)는 숲 이야기, 나머지는 보통 시작
+        public static BanterMoment StartMoment(int stage) => stage == StageRoster.ForestStage ? BanterMoment.ForestStart : BanterMoment.StageStart;
+
+        // 방 종류·스테이지 → 처음 들어갔을 때 말할 순간. 스테이지 2 보스 방은 숲 족장 이야기
+        public static BanterMoment? ForRoom(RoomKind kind, int stage)
+        {
+            var moment = ForRoom(kind);
+            return moment == BanterMoment.BossDoor && stage == StageRoster.ForestStage ? BanterMoment.ForestBossDoor : moment;
+        }
+
+        // 방 종류 → 처음 들어갔을 때 말할 순간 (없으면 null)
+        public static BanterMoment? ForRoom(RoomKind kind)
+        {
+            switch (kind)
+            {
+                case RoomKind.MidBoss: return BanterMoment.MidBossDoor;
+                case RoomKind.Boss: return BanterMoment.BossDoor;
+                case RoomKind.Puzzle: return BanterMoment.PuzzleRoom;
+                case RoomKind.Village: return BanterMoment.Village;
+                case RoomKind.ManaSpring: return BanterMoment.ManaSpring;
+                case RoomKind.Alignment: return BanterMoment.AlignmentRoom;
+                case RoomKind.Treasure: return BanterMoment.TreasureRoom;
+                default: return null;
+            }
+        }
+    }
+}

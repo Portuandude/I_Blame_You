@@ -66,7 +66,7 @@ namespace IBlameYou.Systems
         // 최대 체력을 늘린다 (늘어난 만큼 현재 체력도 채운다).
         public void AddMax(float amount, bool fillCurrent = true)
         {
-            if (float.IsNaN(amount)) return;
+            if (float.IsNaN(amount) || float.IsInfinity(amount)) return; // 기력과 같게 (무한이면 체력바 비율이 NaN)
             maxHealth = Mathf.Max(1f, maxHealth + amount); // 최대치가 0 이하가 되면 체력이 음수로 잘려 바로 쓰러지던 것 (버그 점검 2026-11-25, 기력과 같게)
             SetCurrent(fillCurrent && !IsDead ? current + Mathf.Max(amount, 0f) : current); // 쓰러진 뒤에는 채우지 않는다 (Heal과 같게). fillCurrent false: 장비처럼 끼고 빼기를 반복해도 회복되지 않게
         }

@@ -17,6 +17,7 @@ namespace IBlameYou.Enemies
         private float nextNetTime;
         private float windupLeft = -1f;
         private float nextSearchTime;
+        private Projectile flyingNet; // 날고 있는 그물: 족장이 쓰러지면 같이 사라진다 (처치 슬로모션 중에 맞아 피해를 입던 것)
 
         private void Awake()
         {
@@ -29,6 +30,7 @@ namespace IBlameYou.Enemies
 
         private void Update()
         {
+            if (health != null && health.IsDead) DropFlyingNet();
             if (health != null && health.IsDead && windupLeft >= 0f) { windupLeft = -1f; EnemySquash.For(gameObject).Cancel(); } // 예고 중 쓰러지면 웅크린 채 남지 않게 (버그 점검 2026-11-29)
             if (health == null || health.IsDead || Time.timeScale <= 0f) return;
             if (mover != null && mover.Stunned) // 맞아서 경직이면 예고 중이던 그물도 취소 (리뷰 MEDIUM)
@@ -38,6 +40,8 @@ namespace IBlameYou.Enemies
             }
             if (target == null)
             {
+                // 예고 중 플레이어가 사라졌으면 예고도 취소 (남은 예고로 새 플레이어에게 바로 던지던 것, 버그 점검 2026-12-04)
+                if (windupLeft >= 0f) { windupLeft = -1f; EnemySquash.For(gameObject).Cancel(); }
                 if (Time.time < nextSearchTime) return; // 플레이어가 없는 동안 매 프레임 씬 전체를 찾지 않게 (버그 점검 2026-11-24)
                 nextSearchTime = Time.time + 0.5f;
                 var player = FindFirstObjectByType<IBlameYou.Player.PlayerMovement>();
@@ -64,6 +68,15 @@ namespace IBlameYou.Enemies
             VfxPlayer.AimGlint(Hand());
         }
 
+        private void DropFlyingNet()
+        {
+            if (flyingNet == null) return; // 이미 맞았거나 사거리 끝 (Unity null)
+            Destroy(flyingNet.gameObject);
+            flyingNet = null;
+        }
+
+        private void OnDestroy() => DropFlyingNet();
+
         private Vector2 Hand() => (Vector2)transform.position + new Vector2(mover != null ? mover.Facing * 0.5f : 0f, HandHeight);
 
         private void Throw()
@@ -77,6 +90,7 @@ namespace IBlameYou.Enemies
             if (targetHealth != null && targetHealth.IsDead) return; // 예고 중에 쓰러졌으면 안 던진다 (버그 점검 2026-11-24)
             Vector2 from = Hand();
             var net = NetShot.Launch(stats, from, (Vector2)target.position + Vector2.up * 0.5f - from, KoboldChiefRules.NetMaxRange * 1.5f);
+            flyingNet = net;
             if (net != null && transform.parent != null) net.transform.SetParent(transform.parent, true); // 방이 치워지면 날던 그물도 같이
         }
     }

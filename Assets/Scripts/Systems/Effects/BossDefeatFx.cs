@@ -51,8 +51,10 @@ namespace IBlameYou.Systems
             LastName = bossName;
             LastTime = Time.unscaledTime;
 
-            if (Mathf.Approximately(Time.timeScale, 1f))
+            // 마지막 일격 직전 치명타 히트스톱(0.05배)이 걸려 있으면 슬로모션이 통째로 빠지던 것: 히트스톱을 치우고 건다
+            if (Mathf.Approximately(Time.timeScale, 1f) || (HitStop.Active && Mathf.Approximately(Time.timeScale, HitStop.StopScale)))
             {
+                HitStop.Cancel();
                 Time.timeScale = SlowScale;
                 fx.slowing = true;
             }

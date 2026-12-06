@@ -15,6 +15,8 @@ namespace IBlameYou.Net
 
         public string Address { get; private set; }
         public int Port { get; private set; }
+        // 기억한 것이 주소가 아니라 중계 서버 초대 코드다 (Address = 코드, Port = 0)
+        public bool IsInviteCode { get; private set; }
         public bool HasTarget => Address != null;
 
         // 지금까지 시작한(또는 기다리는) 시도 번호, 1부터. 연결돼 있으면 0.
@@ -31,14 +33,23 @@ namespace IBlameYou.Net
         {
             Address = address;
             Port = port;
+            IsInviteCode = false;
             Attempt = 0;
             Waiting = false;
+        }
+
+        // 초대 코드로 받아 줬다: 같은 코드로 다시 붙는다 (호스트가 방을 열어 둔 동안 코드는 그대로다)
+        public void RememberInviteCode(string code)
+        {
+            Remember(code, 0);
+            IsInviteCode = true;
         }
 
         public void Forget()
         {
             Address = null;
             Port = 0;
+            IsInviteCode = false;
             Attempt = 0;
             Waiting = false;
         }
