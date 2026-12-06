@@ -54,8 +54,8 @@ namespace IBlameYou.Tests
             CollectionAssert.IsEmpty(AchievementRule.Reached(AchievementStat.Kills, 0));
             CollectionAssert.AreEquivalent(new[] { AchievementId.FirstHunt }, AchievementRule.Reached(AchievementStat.Kills, 99));
             CollectionAssert.AreEquivalent(new[] { AchievementId.FirstHunt, AchievementId.Hunter }, AchievementRule.Reached(AchievementStat.Kills, 100));
-            CollectionAssert.AreEquivalent(new[] { AchievementId.Stage1, AchievementId.Stage3 }, AchievementRule.Reached(AchievementStat.StageCleared, 4));
-            CollectionAssert.AreEquivalent(new[] { AchievementId.Stage1, AchievementId.Stage3, AchievementId.Stage5 }, AchievementRule.Reached(AchievementStat.StageCleared, 5));
+            CollectionAssert.AreEquivalent(new[] { AchievementId.Stage1, AchievementId.Stage2, AchievementId.Stage3, AchievementId.Stage4 }, AchievementRule.Reached(AchievementStat.StageCleared, 4));
+            CollectionAssert.AreEquivalent(new[] { AchievementId.Stage1, AchievementId.Stage2, AchievementId.Stage3, AchievementId.Stage4, AchievementId.Stage5 }, AchievementRule.Reached(AchievementStat.StageCleared, 5));
         }
 
         [Test]
