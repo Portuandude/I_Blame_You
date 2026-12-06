@@ -38,6 +38,9 @@ namespace IBlameYou.Puzzles
 
         public bool Solved => solved;
 
+        public static event Action Faded;            // 꺼지는 등불: 시간이 다 돼 켠 등불이 모두 꺼졌다 (한마디)
+        public static event Action SolvedBeforeFade; // 꺼지는 등불 퍼즐을 시간 안에 다 켰다 (업적)
+
         // muralBottom: 벽화(거울이면 거울) 가운데 아래 (월드, 바닥). solved면 처음부터 모두 켜진 채로.
         // mirror: "거울 룬" — 벽화 대신 높이 걸린 거울이 켜는 순서를 좌우 뒤집힌 자리의 그림으로 차례로 깜빡여 보인다.
         public static LanternPuzzle Create(Transform parent, IList<LanternSpec> specs, Vector2 muralBottom, bool alreadySolved, Action onSolved,
@@ -174,6 +177,7 @@ namespace IBlameYou.Puzzles
             if (LanternFadeRule.ShouldFade(fadeSeconds, step, solved, elapsed))
             {
                 ResetAll(null);
+                Faded?.Invoke();
                 return;
             }
             int tick = LanternFadeRule.WarnTick(fadeSeconds, step, solved, elapsed);
@@ -217,6 +221,7 @@ namespace IBlameYou.Puzzles
             solved = true;
             foreach (var l in lanterns) EffectLibrary.PlayHit(l.Element, l.HeadPosition, 1.8f);
             GameAudio.PlaySfx("GateOpen", 0.9f, 0f);
+            if (fadeSeconds > 0f) SolvedBeforeFade?.Invoke();
             onSolved?.Invoke();
         }
 
