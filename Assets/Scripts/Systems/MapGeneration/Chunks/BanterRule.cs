@@ -28,6 +28,9 @@ namespace IBlameYou.Systems
         TreasureRoom,   // 보물 방에 처음 들어감
         ForestStart,    // 스테이지 2 숲 첫 방 (2026-12-06, StageStart 대신. 3~5 테마는 미정이라 숲 이야기는 2에서만)
         NewMonster,     // 처음 보는 적을 쓰러뜨려 몬스터 도감에 올랐다 (2026-12-06, Core/MonsterCodexLog.NewEntry)
+        ForestBossDoor, // 스테이지 2 보스(코볼트 족장) 방에 처음 들어감 (BossDoor 대신)
+        NetSnared,      // 코볼트 그물에 처음 걸림 (Systems/StatusEffects/NetSnare.Caught)
+        CursedChest,    // 저주받은 상자를 깨움 (Stage/CursedChest.Awakened)
     }
 
     public struct BanterLine
@@ -209,6 +212,27 @@ namespace IBlameYou.Systems
             new[] { "B:또 하나 늘었네. 우리가 쓰러뜨린 것.", "A:…적은 적이야." },
         };
 
+        private static readonly string[][] ForestBossDoorLines =
+        {
+            new[] { "B:늑대 냄새. 족장이 둘을 데리고 있대.", "A:셋이면 한 번에 셋 다 맞히면 되지!" },
+            new[] { "A:족장님 계십니까~", "B:노크하지 마!" },
+        };
+        private static readonly string[][] NetSnaredLines =
+        {
+            new[] { "A:으악, 그물! 못 움직이겠어!", "B:키를 마구 눌러! 그동안 내가 쏠게." },
+            new[] { "B:또 걸렸어?", "A:이번 그물은 유난히 끈적하다고!" },
+            new[] { "A:벨, 나 좀 꺼내 줘!", "B:손은 네 담당이잖아. 버둥거려." },
+        };
+        private static readonly string[][] CursedChestLines =
+        {
+            new[] { "B:그러니까 함부로 만지지 말랬지!", "A:보물 상자처럼 생겼단 말이야!" },
+            new[] { "A:상자가 움직였어!", "B:저주야. 이기면 풀려." },
+        };
+        private static readonly string[][] CursedChestGloomy =
+        {
+            new[] { "B:…또 네 손이 먼저 나갔어.", "A:알아. 미안." },
+        };
+
         // 룰렛이 정한 쪽 (choiceResult가 아루가 고른 것과 같으면 아루). 둘이 같은 걸 골라 룰렛이 안 돌았으면 null.
         public static BanterMoment? ForRoulette(bool spun, int choiceA, int result) =>
             !spun ? (BanterMoment?)null : result == choiceA ? BanterMoment.RouletteAru : BanterMoment.RouletteBel;
@@ -239,6 +263,9 @@ namespace IBlameYou.Systems
                 case BanterMoment.TreasureRoom: return gloomy ? null : TreasureRoomLines;
                 case BanterMoment.ForestStart: return gloomy ? ForestStartGloomy : ForestStartLines;
                 case BanterMoment.NewMonster: return gloomy ? NewMonsterGloomy : NewMonsterLines;
+                case BanterMoment.ForestBossDoor: return gloomy ? BossDoorGloomy : ForestBossDoorLines;
+                case BanterMoment.NetSnared: return gloomy ? null : NetSnaredLines;
+                case BanterMoment.CursedChest: return gloomy ? CursedChestGloomy : CursedChestLines;
                 default: return null;
             }
         }
@@ -269,7 +296,7 @@ namespace IBlameYou.Systems
         // 중요한 순간: 간격을 무시하고, 말하던 대화도 끊고 말한다.
         // 쉼터·광장 도착은 클리어 한마디 바로 뒤라 간격에 걸려 사라지지 않게 (리뷰 HIGH), 룰렛은 둘이 막 다툰 순간이라 바로.
         public static bool Important(BanterMoment moment) =>
-            moment == BanterMoment.BossDoor || moment == BanterMoment.StageClear || moment == BanterMoment.MidBossDown
+            moment == BanterMoment.BossDoor || moment == BanterMoment.ForestBossDoor || moment == BanterMoment.StageClear || moment == BanterMoment.MidBossDown
             || moment == BanterMoment.RestArrive || moment == BanterMoment.CityAfterRun
             || moment == BanterMoment.RouletteAru || moment == BanterMoment.RouletteBel;
 
@@ -286,6 +313,13 @@ namespace IBlameYou.Systems
 
         // 스테이지 첫 방 순간: 스테이지 2(숲)는 숲 이야기, 나머지는 보통 시작
         public static BanterMoment StartMoment(int stage) => stage == StageRoster.ForestStage ? BanterMoment.ForestStart : BanterMoment.StageStart;
+
+        // 방 종류·스테이지 → 처음 들어갔을 때 말할 순간. 스테이지 2 보스 방은 숲 족장 이야기
+        public static BanterMoment? ForRoom(RoomKind kind, int stage)
+        {
+            var moment = ForRoom(kind);
+            return moment == BanterMoment.BossDoor && stage == StageRoster.ForestStage ? BanterMoment.ForestBossDoor : moment;
+        }
 
         // 방 종류 → 처음 들어갔을 때 말할 순간 (없으면 null)
         public static BanterMoment? ForRoom(RoomKind kind)
