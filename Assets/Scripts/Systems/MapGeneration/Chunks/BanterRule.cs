@@ -24,6 +24,8 @@ namespace IBlameYou.Systems
         CityAfterRun, // 판을 마치고 걸어 다니는 도시 광장에 옴 (탑지기 한마디 뒤)
         RouletteAru,  // A·B 선택지가 갈려 룰렛이 아루 쪽을 골랐다 (벨이 투덜)
         RouletteBel,  // 룰렛이 벨 쪽을 골랐다 (아루가 투덜)
+        TreasureGoblin, // 보물 고블린이 있는 방에 들어감
+        TreasureRoom,   // 보물 방에 처음 들어감
     }
 
     public struct BanterLine
@@ -172,6 +174,17 @@ namespace IBlameYou.Systems
             new[] { "A:잘못되면 네 탓이다?", "B:잘되면 내 덕이고." },
         };
 
+        private static readonly string[][] TreasureGoblinLines =
+        {
+            new[] { "A:저 고블린, 금화 자루 멨어!", "B:쫓아! 아니, 순간이동!" },
+            new[] { "B:도둑이다. 놓치면 손해야.", "A:달리기라면 맡겨!" },
+        };
+        private static readonly string[][] TreasureRoomLines =
+        {
+            new[] { "B:상자다. 이번엔 함정 아니겠지?", "A:열어 보면 알지!" },
+            new[] { "A:보물 냄새!", "B:그건 그냥 먼지 냄새야." },
+        };
+
         // 룰렛이 정한 쪽 (choiceResult가 아루가 고른 것과 같으면 아루). 둘이 같은 걸 골라 룰렛이 안 돌았으면 null.
         public static BanterMoment? ForRoulette(bool spun, int choiceA, int result) =>
             !spun ? (BanterMoment?)null : result == choiceA ? BanterMoment.RouletteAru : BanterMoment.RouletteBel;
@@ -198,6 +211,8 @@ namespace IBlameYou.Systems
                 case BanterMoment.CityAfterRun: return gloomy ? CityAfterRunGloomy : CityAfterRunLines;
                 case BanterMoment.RouletteAru: return gloomy ? null : RouletteAruLines;
                 case BanterMoment.RouletteBel: return gloomy ? null : RouletteBelLines;
+                case BanterMoment.TreasureGoblin: return gloomy ? null : TreasureGoblinLines;
+                case BanterMoment.TreasureRoom: return gloomy ? null : TreasureRoomLines;
                 default: return null;
             }
         }
@@ -254,6 +269,7 @@ namespace IBlameYou.Systems
                 case RoomKind.Village: return BanterMoment.Village;
                 case RoomKind.ManaSpring: return BanterMoment.ManaSpring;
                 case RoomKind.Alignment: return BanterMoment.AlignmentRoom;
+                case RoomKind.Treasure: return BanterMoment.TreasureRoom;
                 default: return null;
             }
         }
