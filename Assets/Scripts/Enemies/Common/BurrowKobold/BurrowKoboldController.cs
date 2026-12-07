@@ -103,7 +103,7 @@ namespace IBlameYou.Enemies
             if (target == null) { chasing = false; moveDirection = 0f; return; }
             float dx = target.position.x - transform.position.x;
             float dy = target.position.y - transform.position.y;
-            if (!chasing && Mathf.Abs(dx) <= NoticeRange && Mathf.Abs(dy) <= 3f) { chasing = true; ShowNotice(); }
+            if (!chasing && Mathf.Abs(dx) <= NoticeRange && Mathf.Abs(dy) <= 3f) { chasing = true; phaseTime = 0f; ShowNotice(); } // 알아챈 때부터 땅 위 추격 시간을 잰다 (서 있던 시간이 쌓여 보자마자 파고들던 것, 버그 점검 2026-12-07)
             if (!chasing) { moveDirection = 0f; return; }
 
             if (!IsStunned && Grounded() && BurrowKoboldRule.ShouldDig(phaseTime, dx, dy)) { Dig(); return; }
