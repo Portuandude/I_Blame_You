@@ -16,21 +16,22 @@ namespace IBlameYou.Systems
 
         private bool IsBloodAltarRoom(int index) => rooms != null && RoomEventRule.IsBloodAltarRoom(stage.Seed, rooms.Rooms[index]);
 
-        // 미니맵: 들어가 본 방에 아직 쓰지 않은 제단이 있는지
-        public bool HasBloodAltarLeft(int index) => altarSpots.ContainsKey(index) && !altarsUsed.Contains(index);
+        // 미니맵: 들어가 본 방에 아직 쓰지 않은 제단, 또는 바친 뒤 안 연 유물 상자가 있는지 (저주 상자·퍼즐 점과 같게)
+        public bool HasBloodAltarLeft(int index) =>
+            altarSpots.ContainsKey(index) && !takenRelics.Contains(BloodAltarRule.RelicKey(index));
 
         private void PlaceBloodAltar(Transform root, int index)
         {
             if (!IsBloodAltarRoom(index)) return;
             if (!altarSpots.TryGetValue(index, out var spot))
             {
-                var found = FindStandSpot(index, RoomCols(index) / 2, true, headroom: 3);
+                var found = FindStandSpot(index, RoomCols(index) / 2, avoidEnemies: true, headroom: 3);
                 if (!found.HasValue) return;
                 spot = found.Value;
                 altarSpots[index] = spot;
             }
             int key = BloodAltarRule.RelicKey(index);
-            if (altarsUsed.Contains(index))
+            if (altarsUsed.Contains(index) || takenRelics.Contains(key)) // 유물을 이미 골랐으면(기록만 되살아난 경우 포함) 제단을 다시 세우지 않는다
             {
                 SpawnRelicChest(root, key, spot, false); // 이미 골랐으면 만들지 않는다
                 return;
