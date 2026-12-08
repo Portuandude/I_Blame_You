@@ -74,5 +74,61 @@ namespace IBlameYou.Tests
             Assert.AreEqual(FoodBuyCheck.Ok, visit.Check(FoodId.WarmSoup, 16, false, false, 0.8f)); // 20 → 16
             Assert.IsTrue(visit.TryBuy(FoodId.WarmSoup, 16, false, false, 0.8f));
         }
+    
+
+        // 오늘의 특식 (2026-12-08 가안): 메뉴판 여섯째 줄, 시드마다 정해짐, 이번 스테이지 동안 능력치, 스테이지에 한 번
+        [Test]
+        public void SpecialIsSixthRowAndSeedStable()
+        {
+            for (int seed = -50; seed < 200; seed += 7)
+            {
+                var menu = VillageFood.MenuFor(seed);
+                Assert.AreEqual(VillageFood.Count + 1, menu.Length);
+                for (int i = 0; i < VillageFood.Count; i++) Assert.AreSame(VillageFood.All[i], menu[i]);
+                Assert.IsTrue(menu[menu.Length - 1].IsSpecial);
+                Assert.AreSame(VillageFood.SpecialFor(seed), menu[menu.Length - 1]);
+                Assert.AreSame(VillageFood.SpecialFor(seed), VillageFood.SpecialFor(seed));
+            }
+        }
+
+        [Test]
+        public void EverySpecialAppearsAcrossSeeds()
+        {
+            var seen = new System.Collections.Generic.HashSet<FoodId>();
+            for (int seed = 0; seed < 500; seed++) seen.Add(VillageFood.SpecialFor(seed).Id);
+            Assert.AreEqual(VillageFood.Specials.Count, seen.Count);
+        }
+
+        [Test]
+        public void SpecialsHaveBuffsAndSaneValues()
+        {
+            foreach (var food in VillageFood.Specials)
+            {
+                Assert.AreEqual(FoodEffect.StageBuff, food.Effect);
+                Assert.Greater(food.Buffs.Length, 0, food.Name);
+                Assert.That(food.Price, Is.InRange(25, 60), food.Name);
+                foreach (var b in food.Buffs) Assert.Greater(b.Value, 0f, food.Name);
+                StringAssert.EndsWith("(이번 스테이지)", food.Describe());
+                Assert.AreSame(food, VillageFood.Get(food.Id));
+            }
+            foreach (var food in VillageFood.All) Assert.IsFalse(food.IsSpecial);
+            Assert.AreEqual("불 피해 +6 (이번 스테이지)", VillageFood.Get(FoodId.SpicyStirFry).Describe());
+            Assert.AreEqual("바람 피해 +4, 이동속도 +4% (이번 스테이지)", VillageFood.Get(FoodId.BreezeRiceCake).Describe());
+        }
+
+        [Test]
+        public void SpecialOncePerStageEvenOnNewVisit()
+        {
+            var visit = new RestaurantVisit();
+            visit.BeginVisit(0);
+            Assert.AreEqual(FoodBuyCheck.Ok, visit.Check(FoodId.ManaCream, 100, false, false));
+            Assert.AreEqual(FoodBuyCheck.AlreadyBought, visit.Check(FoodId.ManaCream, 100, false, false, 1f, true)); // 이미 먹은 스테이지
+            Assert.IsFalse(visit.TryBuy(FoodId.ManaCream, 100, false, false, 1f, true));
+            Assert.AreEqual(FoodBuyCheck.Ok, visit.Check(FoodId.WarmSoup, 100, false, false, 1f, true)); // 기본 음식은 상관없음
+            Assert.IsTrue(visit.TryBuy(FoodId.ManaCream, 100, false, false));
+            visit.BeginVisit(1);
+            Assert.AreEqual(FoodBuyCheck.AlreadyBought, visit.Check(FoodId.ManaCream, 100, false, false, 1f, true));
+            Assert.AreEqual(FoodBuyCheck.NotEnoughGold, visit.Check(FoodId.ManaCream, 39, false, false));
+        }
     }
 }
