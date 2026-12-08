@@ -116,6 +116,8 @@ namespace IBlameYou.Core
             ForestBatController.ShotDownAloft += OnBatShotDown;
             AruMelee.ComboStruck -= OnComboStruck;
             AruMelee.ComboStruck += OnComboStruck;
+            ArenaZone.FlawlessCleared -= OnFlawlessCleared;
+            ArenaZone.FlawlessCleared += OnFlawlessCleared;
             IBlameYou.Puzzles.CounterSeal.Solved -= OnCounterSolved;
             IBlameYou.Puzzles.CounterSeal.Solved += OnCounterSolved;
             IBlameYou.Puzzles.LanternPuzzle.SolvedBeforeFade -= OnLanternSolvedBeforeFade;
@@ -149,6 +151,7 @@ namespace IBlameYou.Core
         private static void OnBurrowFlushed() => Report(AchievementStat.BurrowsFlushed, 1);
         private static void OnBatShotDown() => Report(AchievementStat.BatsShotDownAloft, 1);
         private static void OnComboStruck(int count) => Report(AchievementStat.ComboStrikes, count);
+        private static void OnFlawlessCleared() => Report(AchievementStat.FlawlessClears, 1);
 
         private static void OnBombBlastKilled(int count) => Report(AchievementStat.BombBlastKills, count);
 
