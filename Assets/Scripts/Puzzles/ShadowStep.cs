@@ -14,6 +14,7 @@ namespace IBlameYou.Puzzles
         private static readonly Color Body = new Color(0.78f, 0.7f, 1f);
 
         private static readonly List<ShadowStep> active = new List<ShadowStep>();
+        public static event System.Action FireRevealed; // 불 마법이 숨은 발판을 비췄다 (한마디, 같은 순간은 스테이지에 한 번이라 여러 번 불러도 됨)
 
         private SpriteRenderer[] renderers;
         private BoxCollider2D solid;
@@ -75,6 +76,7 @@ namespace IBlameYou.Puzzles
             float radius = ShadowStepRules.FireRevealRadius;
             foreach (var other in active)
                 if (other != null && ((Vector2)(other.transform.position - transform.position)).sqrMagnitude <= radius * radius) other.Reveal(true);
+            FireRevealed?.Invoke();
         }
 
         private void Reveal(bool fire)
