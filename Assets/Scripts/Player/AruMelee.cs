@@ -64,7 +64,8 @@ namespace IBlameYou.Player
                 var target = overlaps[i].GetComponentInParent<HealthSystem>();
                 if (target == null || target == health || target.IsDead || !struck.Add(target)) continue;
                 if (target.GetComponent<EnemyController>() == null) { struck.Remove(target); continue; }
-                bool combo = AruActionRules.IsCombo(Time.time, target.LastPlayerMagicTime); // 벨 마법이 막 맞은 적 (연계 베기, 가안)
+                // 벨 마법이 막 맞은 적 (연계 베기, 가안). 무적이라 막히는 베기는 연계를 쓰지 않는다 (버그 점검 2026-12-08)
+                bool combo = !target.IsInvulnerable && AruActionRules.IsCombo(Time.time, target.LastPlayerMagicTime);
                 DamageCalculator.Strike(stats, target, DamageKind.Physical, Element.Neutral,
                     AruActionRules.MeleeMultiplier * (combo ? AruActionRules.ComboMultiplier : 1f));
                 if (combo)
