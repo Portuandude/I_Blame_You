@@ -94,6 +94,7 @@ namespace IBlameYou.Core
             ChunkStreamer.BloodOffered += OnBloodOffered;
             ArenaZone.ChallengeCleared += OnChallengeWon;
             BountyMark.Claimed += OnBountyClaimed;
+            ChunkStreamer.WishMade += OnWishMade;
             IBlameYou.Puzzles.EchoBellPuzzle.Missed += OnEchoMissed;
         }
 
@@ -124,6 +125,7 @@ namespace IBlameYou.Core
             ChunkStreamer.BloodOffered -= OnBloodOffered;
             ArenaZone.ChallengeCleared -= OnChallengeWon;
             BountyMark.Claimed -= OnBountyClaimed;
+            ChunkStreamer.WishMade -= OnWishMade;
             IBlameYou.Puzzles.EchoBellPuzzle.Missed -= OnEchoMissed;
             if (streamer != null) streamer.RoomEntered -= OnRoomEntered;
         }
@@ -355,6 +357,13 @@ namespace IBlameYou.Core
         {
             if (streamer == null || !Allowed) return;
             Request(BanterMoment.ChallengeWon, 0.6f);
+        }
+
+        private void OnWishMade(WishOutcome outcome)
+        {
+            if (streamer == null || !Allowed) return;
+            if (outcome == WishOutcome.Dud) Request(BanterMoment.WishDud, 0.8f); // 꽝 알림 뒤 "누구 탓"
+            else if (outcome == WishOutcome.Jackpot) Request(BanterMoment.WishJackpot, 0.8f);
         }
 
         private void OnBountyClaimed()
