@@ -33,7 +33,7 @@ namespace IBlameYou.Systems
             return null;
         }
 
-        // 선택지 창을 열었으면 true (석상은 창이 닫힌 뒤 축복을 받으면 꺼짐 — 창이 안 열리면 다시 쓸 수 있게 false)
+        // 선택지 창을 열었으면 true (그 순간 석상이 꺼진다. 창은 스테이지 클리어·쓰러짐 말고는 늘 결과를 돌려준다 — 안 열리면 false라 다시 쓸 수 있다)
         private bool OpenBlessing(int index)
         {
             if (BlessingBlockedReason(index) != null) return false;

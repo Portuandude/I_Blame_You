@@ -5,7 +5,7 @@ using UnityEngine;
 namespace IBlameYou.Systems
 {
     // 앞에 서서 W(또는 ↑)로 쓰는 돌 (2026-12-09, 출발의 축복 석상 등). 머리 위에 label() 글자, 쓸 수 없으면 흐린 글자와 blockedNotice() 알림.
-    // onUse가 true면 빛이 꺼지고 더 반응하지 않는다. 그림은 정식 그림 전 자리 표시 (단색 도형, 아트 BLOCKED). 구조는 ChallengeTablet·PromptStone과 같다.
+    // onUse가 true면 빛이 꺼지고 더 반응하지 않는다. 그림은 정식 그림 전 자리 표시 (단색 도형, 아트 BLOCKED). 구조는 ChallengeTablet·WishingWell과 같다.
     public class PromptStone : MonoBehaviour
     {
         private const float PromptHeight = 2.3f;
