@@ -99,10 +99,10 @@ namespace IBlameYou.Systems
             var health = player.GetComponent<HealthSystem>();
             if (health == null || health.IsDead || health.IsInvulnerable) return;
 
-            TrapCommon.Strike(player, DamageKind.Physical, Element.Neutral, DamageMultiplier);
-            // 연출 (그림·소리만): 밟은 자리 쇳조각·먼지 + "찡" (TrapHitFx)
+            bool hit = TrapCommon.Strike(player, DamageKind.Physical, Element.Neutral, DamageMultiplier) > 0f;
+            // 연출 (그림·소리만): 밟은 자리 쇳조각·먼지 + "찡" (TrapHitFx). 회피했으면 찌른 연출 없이 튕기기만 (버그 점검 LOW, 가시 위에 머물지 않게 튕김은 그대로)
             float top = transform.position.y + 0.5f; // 가시 끝 높이
-            TrapHitFx.SpikeStab(new Vector3(player.transform.position.x, top, 0f));
+            if (hit) TrapHitFx.SpikeStab(new Vector3(player.transform.position.x, top, 0f));
             if (health.IsDead) // 이 가시로 쓰러졌으면 쓰러진 몸을 위로 튕기지 않는다 (버그 점검 2026-11-25)
             {
                 nextHitTime = Time.time + Cooldown;
