@@ -458,6 +458,7 @@ namespace IBlameYou.Systems
             PlaceBloodAltar(root, index); // 피의 제단 (ChunkStreamer.Altar, 가안)
             PlaceChallengeTablet(root, index); // 도전 석판 (ChunkStreamer.Challenge, 가안)
             PlaceWishingWell(root, index); // 소원 우물 (ChunkStreamer.Well, 가안)
+            PlaceBlessingStatue(root, index); // 출발의 축복 석상 (ChunkStreamer.Blessing, 가안)
             PlaceWarpStone(root, index); // 시작 방·마을·회복 샘 (ChunkStreamer.Warp, 가안)
             if (goblinEquipmentSpots.TryGetValue(index, out var goblinSpot) && groundEquipment.TryGetValue(GoblinGearKey(index), out var goblinLeft))
                 SpawnEquipment(root, GoblinGearKey(index), goblinSpot, goblinLeft, false); // 보물 고블린이 떨군 장비를 두고 갔다가 다시 온 경우
