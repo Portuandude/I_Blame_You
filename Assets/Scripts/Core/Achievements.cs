@@ -151,7 +151,7 @@ namespace IBlameYou.Core
         private static void OnNetEscaped(float seconds)
         {
             Report(AchievementStat.NetEscapes, 1);
-            if (AchievementRule.IsQuickNetEscape(seconds)) Report(AchievementStat.QuickNetEscapes, 1);
+            if (AchievementRule.IsQuickNetEscape(seconds) && !NetSnare.LastEscapeBurned) Report(AchievementStat.QuickNetEscapes, 1);
         }
 
         private static void OnBombDefused() => Report(AchievementStat.BombsDefused, 1);
