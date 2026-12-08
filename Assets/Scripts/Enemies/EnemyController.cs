@@ -396,6 +396,7 @@ namespace IBlameYou.Enemies
                 if (targetHealth.GetComponent<EnemyController>() != null) continue; // 적끼리는 피해 없음
 
                 if (lastHitTime.TryGetValue(targetHealth, out float last) && Time.time - last < contactDamageCooldown) continue;
+                if (targetHealth.IsInvulnerable) continue; // 무적(대시·순간이동) 중 닿은 것은 쿨다운을 쓰지 않는다: 무적이 끝난 뒤 바로 맞을 수 있게 (버그 점검 2026-12-08)
 
                 DamageCalculator.Strike(Stats, targetHealth, DamageKind.Physical, Element.Neutral, contactDamageMultiplier);
                 lastHitTime[targetHealth] = Time.time;
