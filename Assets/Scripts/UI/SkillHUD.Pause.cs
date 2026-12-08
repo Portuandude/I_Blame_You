@@ -244,6 +244,7 @@ namespace IBlameYou.UI
             var text = new System.Text.StringBuilder();
             text.Append($"<b>이번 런</b>  레벨 {RunLevel} · {SaveData.FormatTime(RunElapsed)} · <color=#ffd84d>골드 {RunStats.Gold}</color>\n");
             AppendExploreLine(text);
+            AppendActiveEffects(text);
             text.Append("\n<b>특성</b>\n");
             if (progression != null)
             {
@@ -286,6 +287,22 @@ namespace IBlameYou.UI
                 GUI.Label(new Rect(textX, y, textWidth, lineHeight), line, small);
                 y += Mathf.Max(lineHeight, RelicListIconSize + 2f) + 2f;
             }
+        }
+
+        // 지금 붙어 있는 잠깐 효과 (2026-12-08): 오늘의 특식(이번 스테이지)·든든한 도시락(다음 구역 돌파까지)·마나 샘(남은 시간).
+        // 하나도 없으면 줄을 쓰지 않는다. 모두 플레이어에 붙은 값을 그대로 읽는다.
+        private void AppendActiveEffects(System.Text.StringBuilder text)
+        {
+            if (health == null) return;
+            var parts = new System.Collections.Generic.List<string>(3);
+            var meal = health.GetComponent<IBlameYou.Player.StageMeal>();
+            if (meal != null) parts.Add($"{IBlameYou.Player.VillageFood.Get(meal.Food).Name} (이번 스테이지)");
+            var lunchbox = health.GetComponent<IBlameYou.Player.LunchboxGuard>();
+            if (lunchbox != null && lunchbox.Active) parts.Add("든든한 도시락 (다음 구역까지)");
+            float spring = mana != null ? mana.SpringRemaining : 0f;
+            if (spring > 0f) parts.Add($"마나 샘 {Mathf.CeilToInt(spring / 60f)}분 남음");
+            if (parts.Count == 0) return;
+            text.Append("<color=#a8e0ff>효과: ").Append(string.Join(" · ", parts)).Append("</color>\n");
         }
 
         // 탐험 줄: "방 N/M 탐험 · 마을 찾음/아직" (방 격자 스테이지만, 마을이 없는 스테이지면 방 수만). 모든 방을 가 봤으면 금색.
