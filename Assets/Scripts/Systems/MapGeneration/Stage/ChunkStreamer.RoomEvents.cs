@@ -124,6 +124,22 @@ namespace IBlameYou.Systems
             }, swarm);
         }
 
+        // 깨어난 무리 (방 번호, 풀기 시도). Update가 가끔 다시 본다: 쓰러지지 않고 치워진 마지막 적 때문에 상자가 안 풀리던 것
+        private readonly List<(int index, Action tryBreak)> pendingSwarms = new List<(int, Action)>();
+        private float nextSwarmCheck;
+
+        private void CheckPendingSwarms()
+        {
+            if (pendingSwarms.Count == 0 || Time.time < nextSwarmCheck) return;
+            nextSwarmCheck = Time.time + 0.5f;
+            for (int i = pendingSwarms.Count - 1; i >= 0; i--)
+            {
+                var (index, tryBreak) = pendingSwarms[i];
+                if (cursedBroken.Contains(index) || index != currentRoom) { pendingSwarms.RemoveAt(i); continue; } // 풀렸거나 방을 떠남(무리는 치워짐)
+                tryBreak();
+            }
+        }
+
         // 무리 중 아직 살아 있는 것이 있나 (쓰러지지 않고 치워진 것 — 낭떠러지 등 — 은 셈하지 않는다)
         private static bool AnyAlive(List<HealthSystem> group)
         {
@@ -140,6 +156,16 @@ namespace IBlameYou.Systems
             int chestColumn = Mathf.FloorToInt(chestPosition.x - Origin(index).x);
             var kinds = CursedChestRule.SwarmFor(stage.Seed, index, RoomDepth(index)); // 깊은 방 무리엔 정예 하나
             var spawned = new List<HealthSystem>();
+            int downed = 0;
+            System.Action tryBreak = () =>
+            {
+                if (downed <= 0 || AnyAlive(spawned) || cursedBroken.Contains(index)) return;
+                cursedBroken.Add(index);
+                // 무리 처치 보너스 (2026-11-14 자동 실행): 깨어난 무리 수 × SwarmGoldPerEnemy 골드가 상자 자리에서 튄다
+                int gold = IBlameYou.Core.RunGold.OnCoinPile(player, new Vector3(chestPosition.x, chestPosition.y + 1f, 0f), CursedChestRule.SwarmClearGold(spawned.Count));
+                if (chest != null && chest.Break(gold) > CursedChestRule.OfferSize) cursedQuick.Add(index);
+                if (root != null) SpawnCursedReward(root, index, chestPosition, true);
+            };
             for (int i = 0; i < kinds.Length; i++)
             {
                 var spot = FindStandSpot(index, chestColumn + CursedChestRule.SwarmOffsets[i], headroom: EnemyHeadroom) ?? chestPosition;
@@ -156,15 +182,12 @@ namespace IBlameYou.Systems
                 {
                     if (current > 0f || down) return;
                     down = true;
-                    if (AnyAlive(spawned) || cursedBroken.Contains(index)) return;
-                    cursedBroken.Add(index);
-                    // 무리 처치 보너스 (2026-11-14 자동 실행): 깨어난 무리 수 × SwarmGoldPerEnemy 골드가 상자 자리에서 튄다
-                    int gold = IBlameYou.Core.RunGold.OnCoinPile(player, new Vector3(chestPosition.x, chestPosition.y + 1f, 0f), CursedChestRule.SwarmClearGold(spawned.Count));
-                    if (chest != null && chest.Break(gold) > CursedChestRule.OfferSize) cursedQuick.Add(index);
-                    if (root != null) SpawnCursedReward(root, index, chestPosition, true);
+                    downed++;
+                    tryBreak();
                 };
             }
             if (spawned.Count == 0) { if (chest != null) chest.Rest(); return; }
+            pendingSwarms.Add((index, tryBreak)); // 마지막 남은 하나가 쓰러지지 않고 치워져도(낭떠러지) 풀리게 (버그 점검 2026-12-08)
             cursedLeftAwake.Add(index); // 풀기 전에 방을 떠나면 다음에 올 때 "다시 잠들었다" (풀면 SpawnCursedReward에서 지운다)
             GameAudio.PlaySfx("Summon", 0.7f);
             if (chest != null) chest.Watch(spawned.ToArray());

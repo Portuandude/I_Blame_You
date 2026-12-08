@@ -4,6 +4,20 @@
 
 
 
+## 2026-12-08 14:00 UTC 실행 (claude/project-thread-x3wsql, PR #182 머지)
+
+- DONE (claude/project-thread-x3wsql): 마을 식당 "오늘의 특식" 가안 — 메뉴 여섯째 줄, 스테이지마다 7종 중 하나, 이번 스테이지 동안 능력치, 스테이지에 한 번. 남은 것: 사람 확인 — 넣을지·값·수치, 아이콘(아트 BLOCKED)
+- DONE (claude/project-thread-x3wsql): 워프석 가안 (시작 방·마을·회복 샘, 가 본 워프석끼리 W로 오감, 자리 표시 그림). 남은 것: 사람 확인 — 넣을지·둘 방, 정식 그림(아트 BLOCKED), 미니맵 표시
+- DONE (claude/project-thread-x3wsql): 무피해 돌파 가안 (문이 닫힌 뒤 피해 없이 돌파하면 골드 6~18, 보스·중간보스 제외, 업적 "털끝 하나 안 다침" 46개, 기록 줄). 남은 것: 사람 확인 — 넣을지·양
+- DONE (claude/project-thread-x3wsql, 12-07 15:22 실행 브랜치에서 가져옴): 되밀리는 바람 상자도 방 밖에선 시간 멈춤, 키네마틱 몸에 길찾기 점프 속도 안 줌(땅굴 코볼트 떠오름)
+- DONE (claude/project-thread-x3wsql): 꺼지는 등불 시간이 방 밖에서는 멈춤 (지난 실행 LOW)
+- DONE (claude/project-thread-x3wsql): 새 추리 퍼즐 "숨은 발판" 가안 (어두운 방, 가까이 서거나 불 마법으로 발판이 잠깐 보임, 선반 위 유물 상자, 퍼즐 순환 6종). 남은 것: 사람 확인 — 보이는 반경·시간, 정식 그림(아트 BLOCKED)
+- DONE (claude/project-thread-x3wsql): 물 마법으로 화염 분출구 끄기 가안 (4초 젖음). 남은 것: 사람 확인 — 젖는 시간, 물 연출 그림(아트 BLOCKED)
+- DONE (claude/project-thread-x3wsql): 마법으로 종유석·통나무 떨어뜨리기 가안. 남은 것: 사람 확인 — 넣을지, 마법을 받는 둘레 크기
+- DONE (claude/project-thread-x3wsql): 땅 마법으로 화살 발사대 막기 가안 (5초). 남은 것: 사람 확인 — 넣을지·시간
+- DONE (claude/project-thread-x3wsql): 아루 베기로 화살·그물 쳐내기 가안 (마나 없음, 족장 그물 제외), 함정 첫 안내 팁·한마디. 남은 것: 사람 확인 — 쳐내기 원 크기, 넣을지
+- DONE (claude/project-thread-x3wsql): 불 마법으로 그물 태우기 가안 (2초). 남은 것: 사람 확인 — 넣을지·양
+
 ## 2026-12-05 사람 지시 절 — 2026-12-05~06 자동 개발 실행 (2026-12-07 05:22 KST 실행이 옮김)
 
 - DONE (claude/project-thread-pc85n5): 뒤 스테이지 퍼즐 조금 더 어렵게 (가안) — 상성 금고 힌트가 스테이지 3/4/5에서 틀린 마법 4/5/6번 뒤. 업적 "꺼지기 전에"(40개)와 한마디 "등불 꺼짐". 남은 것(사람): 힌트 횟수·글 확인
