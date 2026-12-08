@@ -88,7 +88,7 @@ namespace IBlameYou.Player
 
             EffectLibrary.PlayOneShot(center, EffectLibrary.SlashFrames, 24f, new Color(1f, 1f, 1f, 0.6f), 0.9f, facing < 0f);
             GameAudio.PlaySfx(struck.Count + parried > 0 ? "Hit" : "Dash", struck.Count + parried > 0 ? 0.7f : 0.35f);
-            float gain = AruActionRules.ManaFor(struck.Count + parried);
+            float gain = AruActionRules.ManaFor(struck.Count); // 쳐낸 것은 마나를 주지 않는다 (화살 발사대 앞에서 마나 벌기 막기)
             if (gain > 0f && mana != null) mana.Restore(gain);
             Swung?.Invoke(struck.Count);
             if (combos > 0) ComboStruck?.Invoke(combos);

@@ -19,7 +19,8 @@ namespace IBlameYou.Player
         public static float ManaFor(int enemiesHit) => enemiesHit > 0 ? MeleeManaGain : 0f;
 
         // ---- 화살 쳐내기 (2026-12-08 자동 개발 가안) ----
-        // 베기 원 안(투사체 반경 더함)의 적 화살·그물을 없앤다. 쳐내도 맞힌 것처럼 마나를 준다 (ManaFor에 쳐낸 수를 더함).
+        // 베기 원 안(투사체 반경 더함)의 적 화살·그물을 없앤다. 마나는 주지 않는다 (끝없이 쏘는 화살 발사대 앞에서 마나 벌기 막기, 리뷰).
+        // 숲 족장(보스)의 그물은 쳐내지 못한다 (Projectile.Parryable).
         public const float ParryRadiusBonus = 0.15f; // 베기 원보다 조금 넉넉하게 (날아오는 것은 빠르다)
 
         public static bool Parries(float dx, float dy, float meleeRadius, float projectileRadius)
