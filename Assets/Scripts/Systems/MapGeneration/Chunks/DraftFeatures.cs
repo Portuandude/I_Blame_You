@@ -33,7 +33,8 @@ namespace IBlameYou.Systems
         EchoBellPuzzle, // 퍼즐 방 메아리 종 (2026-12-08 20:22 UTC 실행): 끄면 퍼즐 순환에서 빠짐
         BountyTarget,   // 전투 현상금 표적 (2026-12-09 실행): 왕관 적을 12초 안에 쓰러뜨리면 골드
         WishingWell,    // 방 이벤트 소원 우물 (2026-12-09 실행): 세로 전투 방, 골드를 던지면 회복·마나·대박·꽝
-        ElementReactions // 속성 반응 (2026-12-09 실행): 젖음+불 증기 폭발, 젖음+땅 진흙 늪, 화상+바람 불씨 확산
+        ElementReactions, // 속성 반응 (2026-12-09 실행): 젖음+불 증기 폭발, 젖음+땅 진흙 늪, 화상+바람 불씨 확산
+        StageBlessing    // 출발의 축복 (2026-12-09 실행): 시작 방 석상, A·B가 고르는 이번 스테이지 능력치
     }
 
     public static class DraftFeatures
@@ -45,7 +46,7 @@ namespace IBlameYou.Systems
             DraftFeature.WindBoxDrift, DraftFeature.RollingLogs, DraftFeature.ComboStrike,
             DraftFeature.TodaysSpecial, DraftFeature.FlawlessGold, DraftFeature.WarpStones, DraftFeature.ShadowStepPuzzle,
             DraftFeature.FlameDouse, DraftFeature.ShootDownStalactite, DraftFeature.PlugArrowTrap,
-            DraftFeature.ArrowParry, DraftFeature.NetBurn, DraftFeature.TwinCrystals, DraftFeature.BloodAltar, DraftFeature.ChallengeTablet, DraftFeature.EchoBellPuzzle, DraftFeature.BountyTarget, DraftFeature.WishingWell, DraftFeature.ElementReactions
+            DraftFeature.ArrowParry, DraftFeature.NetBurn, DraftFeature.TwinCrystals, DraftFeature.BloodAltar, DraftFeature.ChallengeTablet, DraftFeature.EchoBellPuzzle, DraftFeature.BountyTarget, DraftFeature.WishingWell, DraftFeature.ElementReactions, DraftFeature.StageBlessing
         };
 
         // 꺼진 것만 표시 (기본 false = 켬). 판 생성이 백그라운드 스레드에서 읽어도 bool 한 칸이라 안전하다.
@@ -113,6 +114,7 @@ namespace IBlameYou.Systems
                 case DraftFeature.BountyTarget: return "전투 현상금 표적 (왕관 적 → 골드)";
                 case DraftFeature.WishingWell: return "방 이벤트 소원 우물 (골드 → 운)";
                 case DraftFeature.ElementReactions: return "속성 반응 (증기·진흙·불씨)";
+                case DraftFeature.StageBlessing: return "시작 방 출발의 축복 (A·B 선택)";
                 default: return feature.ToString();
             }
         }
