@@ -13,6 +13,7 @@ namespace IBlameYou.Enemies
 
         private const float WingFlapRate = 14f;
         private const float RestFlapRate = 5f;
+        private const float ClimbGiveUp = 2.5f;
         private static readonly Color WarnColor = new Color(1f, 0.4f, 0.4f);
 
         private Phase phase = Phase.Idle;
@@ -46,10 +47,24 @@ namespace IBlameYou.Enemies
 
         protected override void OnAliveUpdate()
         {
-            phaseTime += Time.deltaTime;
             Flap();
+            if (IsStunned)
+            {
+                // 경직 중에는 Move가 불리지 않고 x만 밀린다: 중력이 없어 남은 위아래 속도(내리꽂기 9.5)로 바닥을 파고들던 것 (버그 점검 2026-12-07).
+                // 단계 시간도 멈춘다 (경직이 예고·내리꽂기를 먹어 버리지 않게)
+                velocity = Vector2.zero;
+                Rb.linearVelocity = new Vector2(Rb.linearVelocity.x, 0f);
+                return;
+            }
+            phaseTime += Time.deltaTime;
             var target = FindTarget();
-            if (target == null) { velocity = Vector2.zero; if (phase != Phase.Idle) Enter(Phase.Idle); return; }
+            if (target == null)
+            {
+                velocity = Vector2.zero;
+                if (bodyRenderer != null) bodyRenderer.color = baseColor; // 예고 중 대상을 잃으면 빨갛게 남던 것
+                if (phase != Phase.Idle) Enter(Phase.Idle);
+                return;
+            }
 
             Vector2 me = BodyBounds.center;
             Vector2 player = PlayerCenter(target);
@@ -66,7 +81,8 @@ namespace IBlameYou.Enemies
                     ForestBatRule.Steer(spot.x - me.x, spot.y - me.y, phase == Phase.Climb ? ForestBatRule.ClimbSpeed : ForestBatRule.HoverSpeed,
                         out float vx, out float vy);
                     velocity = new Vector2(vx, vy);
-                    if (phase == Phase.Climb && Vector2.Distance(me, spot) < 1f) Enter(Phase.Hover);
+                    // 낮은 천장·머리 위 발판에 막혀 자리에 못 닿아도 ClimbGiveUp초 뒤에는 그 자리에서 맴돌기로 (영영 오르기만 하던 것, 버그 점검 2026-12-07)
+                    if (phase == Phase.Climb && (Vector2.Distance(me, spot) < 1f || phaseTime >= ClimbGiveUp)) Enter(Phase.Hover);
                     else if (phase == Phase.Hover && phaseTime >= ForestBatRule.SwoopEvery && !IsStunned) BeginWarn(player, me);
                     break;
                 }
@@ -133,9 +149,13 @@ namespace IBlameYou.Enemies
             if (rightWing != null) rightWing.localScale = s;
         }
 
-        private static Vector2 PlayerCenter(Transform target)
+        private Transform cachedTarget;
+        private Collider2D cachedBody;
+
+        private Vector2 PlayerCenter(Transform target)
         {
-            var body = target.GetComponent<Collider2D>();
+            if (target != cachedTarget) { cachedTarget = target; cachedBody = target.GetComponent<Collider2D>(); }
+            var body = cachedBody;
             return body != null ? (Vector2)body.bounds.center : (Vector2)target.position + Vector2.up * 0.5f;
         }
     }
