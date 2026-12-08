@@ -120,6 +120,12 @@ namespace IBlameYou.Core
             ArenaZone.FlawlessCleared += OnFlawlessCleared;
             Stalactite.EnemyCrushed -= OnEnemyCrushed;
             Stalactite.EnemyCrushed += OnEnemyCrushed;
+            AruMelee.Parried -= OnParried;
+            AruMelee.Parried += OnParried;
+            FlameJetTrap.Doused -= OnTrapTamed;
+            FlameJetTrap.Doused += OnTrapTamed;
+            ArrowTrap.Plugged -= OnTrapTamed;
+            ArrowTrap.Plugged += OnTrapTamed;
             IBlameYou.Puzzles.CounterSeal.Solved -= OnCounterSolved;
             IBlameYou.Puzzles.CounterSeal.Solved += OnCounterSolved;
             IBlameYou.Puzzles.LanternPuzzle.SolvedBeforeFade -= OnLanternSolvedBeforeFade;
@@ -155,6 +161,8 @@ namespace IBlameYou.Core
         private static void OnComboStruck(int count) => Report(AchievementStat.ComboStrikes, count);
         private static void OnFlawlessCleared() => Report(AchievementStat.FlawlessClears, 1);
         private static void OnEnemyCrushed() => Report(AchievementStat.TrapCrushes, 1);
+        private static void OnParried(int count) => Report(AchievementStat.ArrowsParried, count);
+        private static void OnTrapTamed() => Report(AchievementStat.TrapsTamed, 1);
 
         private static void OnBombBlastKilled(int count) => Report(AchievementStat.BombBlastKills, count);
 
