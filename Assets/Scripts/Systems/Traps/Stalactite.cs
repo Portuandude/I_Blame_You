@@ -5,6 +5,7 @@ namespace IBlameYou.Systems
     // 동굴 천장의 종유석: 플레이어가 바로 아래로 오면 잠깐 흔들려 예고하고 떨어진다.
     // 떨어지는 동안 닿으면 물리 피해(적은 2배), 땅(발판 포함)에 닿거나 너무 멀리 떨어지면 부서진다. 몇 초 뒤 천장에서 다시 자란다.
     // 매달려 있을 때는 몸이 없어서 점프하다 머리를 부딪히지 않는다 (동굴 천장이 바닥 + 5~6칸이라 매달린 칸에 머리가 닿는다).
+    // 매달린 동안 B의 마법이 닿아도 떨어진다 (2026-12-08 가안, StalactiteShotRule: 적을 아래로 끌어들이고 쏘아 떨어뜨리기).
     public class Stalactite : MonoBehaviour
     {
         private const float TriggerHalfWidth = 1.3f;  // 플레이어가 좌우로 이만큼 안에 있으면
@@ -55,6 +56,7 @@ namespace IBlameYou.Systems
         private float[] pebbleAge;
         private Vector2[] pebbleVelocity;
         private int nextPebble;
+        private BoxCollider2D shotZone; // 마법을 받는 둘레 (매달린 동안만 켜짐)
 
         // 숲 "떨어지는 통나무" (스테이지 2, 2026-11-24 사람 결정 C1): 종유석과 같은 동작에 가로로 긴 갈색 통나무 몸 (임시 그림, 아트 규칙).
         // 나뭇가지에 걸린 통나무라 천장이 없어도 된다 (ForestDressing이 바닥 위 빈 칸에 매단다).
@@ -125,6 +127,15 @@ namespace IBlameYou.Systems
             trap.hitBox.isTrigger = true;
             trap.hitBox.size = log ? new Vector2(1.5f, 0.45f) : new Vector2(0.45f, 0.85f);
             trap.hitBox.enabled = false;
+
+            // 마법을 받는 둘레 (같은 몸의 자식 트리거라 OnTriggerEnter2D에도 오지만, 그쪽은 떨어지는 중에만 피해를 준다)
+            var zoneGo = new GameObject("ShotZone");
+            zoneGo.transform.SetParent(go.transform, false);
+            trap.shotZone = zoneGo.AddComponent<BoxCollider2D>();
+            trap.shotZone.isTrigger = true;
+            trap.shotZone.size = log ? new Vector2(StalactiteShotRule.LogZoneWidth, StalactiteShotRule.LogZoneHeight)
+                : new Vector2(StalactiteShotRule.ZoneWidth, StalactiteShotRule.ZoneHeight);
+            zoneGo.AddComponent<StalactiteShotZone>().Trap = trap;
             return trap;
         }
 
@@ -187,8 +198,18 @@ namespace IBlameYou.Systems
             timer = 0f;
             speed = 0f;
             hitBox.enabled = next == Phase.Fall || next == Phase.Roll;
+            if (shotZone != null) shotZone.enabled = next == Phase.Hang;
             if (next == Phase.Shake) nextPebble = 0;
             if (next != Phase.Shake && next != Phase.Fall && shadow != null) shadow.enabled = false;
+        }
+
+        // 플레이어 마법이 매달린 종유석에 닿음 (StalactiteShotZone): 아래에 플레이어가 없어도 흔들리다 떨어진다.
+        public void ShotByMagic()
+        {
+            if (!StalactiteShotRule.Drops(phase == Phase.Hang)) return;
+            Enter(Phase.Shake);
+            FindFloor();
+            if (CameraNear()) GameAudio.PlaySfx("StoneCrack", 0.8f);
         }
 
         private void DropPebble(int i)
