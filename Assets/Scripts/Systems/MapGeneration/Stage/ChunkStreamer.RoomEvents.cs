@@ -125,10 +125,11 @@ namespace IBlameYou.Systems
         }
 
         // 무리 중 아직 살아 있는 것이 있나 (쓰러지지 않고 치워진 것 — 낭떠러지 등 — 은 셈하지 않는다)
-        private static bool AnyAlive(List<HealthSystem> group)
+        // except는 지금 떨어져 치워지는 몸 (Destroy가 프레임 끝에 일어나 아직 살아 있는 것으로 보인다)
+        private static bool AnyAliveExcept(List<HealthSystem> group, HealthSystem except)
         {
             foreach (var g in group)
-                if (g != null && !g.IsDead) return true;
+                if (g != null && g != except && !g.IsDead) return true;
             return false;
         }
 
@@ -152,17 +153,20 @@ namespace IBlameYou.Systems
                 RegisterEnemy(health);
                 spawned.Add(health);
                 bool down = false;
-                health.HealthChanged += (current, max) =>
+                var self = health;
+                System.Action gone = () =>
                 {
-                    if (current > 0f || down) return;
+                    if (down) return;
                     down = true;
-                    if (AnyAlive(spawned) || cursedBroken.Contains(index)) return;
+                    if (AnyAliveExcept(spawned, self) || cursedBroken.Contains(index)) return;
                     cursedBroken.Add(index);
                     // 무리 처치 보너스 (2026-11-14 자동 실행): 깨어난 무리 수 × SwarmGoldPerEnemy 골드가 상자 자리에서 튄다
                     int gold = IBlameYou.Core.RunGold.OnCoinPile(player, new Vector3(chestPosition.x, chestPosition.y + 1f, 0f), CursedChestRule.SwarmClearGold(spawned.Count));
                     if (chest != null && chest.Break(gold) > CursedChestRule.OfferSize) cursedQuick.Add(index);
                     if (root != null) SpawnCursedReward(root, index, chestPosition, true);
                 };
+                health.HealthChanged += (current, max) => { if (current <= 0f) gone(); };
+                fallHandlers[health] = gone; // 구덩이로 떨어져 사라져도 쓰러뜨린 것으로
             }
             if (spawned.Count == 0) { if (chest != null) chest.Rest(); return; }
             cursedLeftAwake.Add(index); // 풀기 전에 방을 떠나면 다음에 올 때 "다시 잠들었다" (풀면 SpawnCursedReward에서 지운다)
@@ -188,13 +192,15 @@ namespace IBlameYou.Systems
             RegisterEnemy(health);
             if (chest != null) chest.Watch(health);
             // 어미 슬라임이 분열해 나온 슬라임은 SplitOnDeath가 이 스트리머(IEnemyGroup)에 넣어 방을 떠나면 함께 치워진다. 보상은 어미가 쓰러진 순간
-            health.HealthChanged += (current, max) =>
+            System.Action gone = () =>
             {
-                if (current > 0f || cursedBroken.Contains(index)) return;
+                if (cursedBroken.Contains(index)) return;
                 cursedBroken.Add(index);
                 if (chest != null && chest.Break() > CursedChestRule.OfferSize) cursedQuick.Add(index);
                 if (root != null) SpawnCursedReward(root, index, chestPosition, true);
             };
+            health.HealthChanged += (current, max) => { if (current <= 0f) gone(); };
+            fallHandlers[health] = gone; // 구덩이로 떨어져 사라져도 쓰러뜨린 것으로 (분열 슬라임 새끼는 보지 않음, 보상은 어미가 쓰러진 순간과 같게)
         }
 
         private void SpawnCursedReward(Transform root, int index, Vector2 position, bool dropped)
