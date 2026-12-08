@@ -315,7 +315,7 @@ namespace IBlameYou.Systems
                 : ClearNotice(clearTime);
             if (flawlessGold > 0) notice += $" · 무피해! 골드 +{flawlessGold}";
             StageEvents.PostNotice(notice);
-            if (flawlessGold > 0)
+            if (flawless) // 골드 몫이 0이어도 무피해 돌파로 센다
             {
                 IBlameYou.Core.RunStats.AddFlawlessClear();
                 FlawlessCleared?.Invoke();

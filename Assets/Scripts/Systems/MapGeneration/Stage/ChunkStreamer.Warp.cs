@@ -59,6 +59,7 @@ namespace IBlameYou.Systems
         private void WarpFrom(int from)
         {
             if (rooms == null || player == null || from != currentRoom || ArenaZone.Current != null) return;
+            if (Time.time < doorReadyTime || IBlameYou.Core.RunStats.Ended) return; // 방을 막 넘어온 직후·결과 창에서는 안 감
             int to = WarpTarget(from);
             if (to < 0) return;
             var spot = WarpSpot(to);
