@@ -87,6 +87,8 @@ namespace IBlameYou.Core
             ArenaZone.FlawlessCleared += OnFlawlessCleared;
             IBlameYou.Puzzles.ShadowStep.FireRevealed += OnShadowLit;
             Stalactite.EnemyCrushed += OnTrapCrush;
+            FlameJetTrap.Doused += OnFlameDoused;
+            ArrowTrap.Plugged += OnArrowPlugged;
         }
 
         private void OnDisable()
@@ -109,6 +111,8 @@ namespace IBlameYou.Core
             ArenaZone.FlawlessCleared -= OnFlawlessCleared;
             IBlameYou.Puzzles.ShadowStep.FireRevealed -= OnShadowLit;
             Stalactite.EnemyCrushed -= OnTrapCrush;
+            FlameJetTrap.Doused -= OnFlameDoused;
+            ArrowTrap.Plugged -= OnArrowPlugged;
             if (streamer != null) streamer.RoomEntered -= OnRoomEntered;
         }
 
@@ -315,6 +319,18 @@ namespace IBlameYou.Core
         {
             if (streamer == null || !Allowed) return;
             Request(BanterMoment.FlawlessClear, 0.6f); // 돌파 알림·동전이 지나간 뒤
+        }
+
+        private void OnFlameDoused()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.FlameDoused, 0.4f);
+        }
+
+        private void OnArrowPlugged()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.ArrowPlugged, 0.4f);
         }
 
         private void OnTrapCrush()
