@@ -51,6 +51,7 @@ namespace IBlameYou.Systems
         ArrowParried,   // 아루 베기로 화살·그물을 쳐냄 (2026-12-08, Player/AruMelee.Parried)
         TwinCrystals,   // 쌍둥이 수정을 공명시킴 (2026-12-08, ChunkStreamer.TwinCrystalsSolved)
         BloodOffered,   // 피의 제단에 피를 바침 (2026-12-08, ChunkStreamer.BloodOffered) — "누구 탓" 거리
+        ChallengeWon,   // 도전 석판 싸움을 돌파 (2026-12-08, ArenaZone.ChallengeCleared)
     }
 
     public struct BanterLine
@@ -369,6 +370,16 @@ namespace IBlameYou.Systems
         {
             new[] { "B:…피 냄새가 익숙해지면 안 되는데.", "A:그러니까 빨리 가자." },
         };
+        private static readonly string[][] ChallengeWonLines =
+        {
+            new[] { "A:봤지? 도전하길 잘했잖아!", "B:도전한다고 고른 건 나야." },
+            new[] { "B:…생각보다 단단했어.", "A:그래도 골드는 두둑하다!" },
+            new[] { "A:다음 석판도 하자!", "B:체력 보고 말해." },
+        };
+        private static readonly string[][] ChallengeWonGloomy =
+        {
+            new[] { "A:…이겼다.", "B:이번엔. 늘 이기지는 못해." },
+        };
         private static readonly string[][] TrapCrushGloomy =
         {
             new[] { "A:…저렇게 끝나는 거구나.", "B:우리는 아니야. 아직은." },
@@ -458,6 +469,7 @@ namespace IBlameYou.Systems
                 case BanterMoment.ArrowPlugged: return ArrowPluggedLines;
                 case BanterMoment.ArrowParried: return ArrowParriedLines;
                 case BanterMoment.TwinCrystals: return gloomy ? TwinCrystalGloomy : TwinCrystalLines;
+                case BanterMoment.ChallengeWon: return gloomy ? ChallengeWonGloomy : ChallengeWonLines;
                 case BanterMoment.BloodOffered: return gloomy ? BloodOfferedGloomy : BloodOfferedLines;
                 default: return null;
             }

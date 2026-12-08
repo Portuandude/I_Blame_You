@@ -28,7 +28,8 @@ namespace IBlameYou.Systems
         ArrowParry,    // 아루 베기로 화살·그물 쳐내기 (2026-12-08)
         NetBurn,       // 불 마법으로 묶인 그물 태우기 (2026-12-08)
         TwinCrystals,  // 방 이벤트 쌍둥이 수정 (2026-12-08 20:22 UTC 실행): 베기 + 마법으로 함께 맞히기
-        BloodAltar     // 방 이벤트 피의 제단 (2026-12-08 20:22 UTC 실행): 체력 25%를 바치고 유물 상자
+        BloodAltar,    // 방 이벤트 피의 제단 (2026-12-08 20:22 UTC 실행): 체력 25%를 바치고 유물 상자
+        ChallengeTablet // 방 이벤트 도전 석판 (2026-12-08 20:22 UTC 실행): 둘이 고르면 적 체력 ×1.5 대신 골드
     }
 
     public static class DraftFeatures
@@ -40,7 +41,7 @@ namespace IBlameYou.Systems
             DraftFeature.WindBoxDrift, DraftFeature.RollingLogs, DraftFeature.ComboStrike,
             DraftFeature.TodaysSpecial, DraftFeature.FlawlessGold, DraftFeature.WarpStones, DraftFeature.ShadowStepPuzzle,
             DraftFeature.FlameDouse, DraftFeature.ShootDownStalactite, DraftFeature.PlugArrowTrap,
-            DraftFeature.ArrowParry, DraftFeature.NetBurn, DraftFeature.TwinCrystals, DraftFeature.BloodAltar
+            DraftFeature.ArrowParry, DraftFeature.NetBurn, DraftFeature.TwinCrystals, DraftFeature.BloodAltar, DraftFeature.ChallengeTablet
         };
 
         // 꺼진 것만 표시 (기본 false = 켬). 판 생성이 백그라운드 스레드에서 읽어도 bool 한 칸이라 안전하다.
@@ -103,6 +104,7 @@ namespace IBlameYou.Systems
                 case DraftFeature.NetBurn: return "불 마법으로 묶인 그물 태우기";
                 case DraftFeature.TwinCrystals: return "방 이벤트 쌍둥이 수정 (베기 + 마법)";
                 case DraftFeature.BloodAltar: return "방 이벤트 피의 제단 (체력 → 유물)";
+                case DraftFeature.ChallengeTablet: return "방 이벤트 도전 석판 (센 적 → 골드)";
                 default: return feature.ToString();
             }
         }

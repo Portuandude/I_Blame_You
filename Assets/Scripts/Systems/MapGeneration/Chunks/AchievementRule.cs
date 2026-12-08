@@ -44,6 +44,7 @@ namespace IBlameYou.Systems
         TrapsTamed,           // 물로 끈 분출구 + 흙으로 막은 화살 발사대 (누적, 2026-12-08)
         TwinCrystals,         // 공명시킨 쌍둥이 수정 (누적, 2026-12-08 TwinCrystalRule)
         BloodOfferings,       // 피의 제단에 피를 바친 횟수 (누적, 2026-12-08 BloodAltarRule)
+        ChallengesWon,        // 도전 석판으로 건 싸움을 돌파한 횟수 (누적, 2026-12-08 ChallengeTabletRule)
     }
 
     public enum AchievementId
@@ -75,6 +76,7 @@ namespace IBlameYou.Systems
         Swordsman,   // 2026-12-08 화살 쳐내기
         Resonance,   // 2026-12-08 쌍둥이 수정
         BloodPrice,  // 2026-12-08 피의 제단
+        Daredevils,  // 2026-12-08 도전 석판
     }
 
     public struct AchievementDefinition
@@ -148,6 +150,7 @@ namespace IBlameYou.Systems
             new AchievementDefinition(AchievementId.Swordsman, "화살도 베는 검", "아루의 베기로 날아오는 화살·그물을 30번 쳐낸다", AchievementStat.ArrowsParried, 30, "IBY_PARRY_30"),
             new AchievementDefinition(AchievementId.Resonance, "한 박자, 두 사람", "쌍둥이 수정을 베기와 마법으로 함께 맞혀 10번 공명시킨다", AchievementStat.TwinCrystals, 10, "IBY_CRYSTAL_10"),
             new AchievementDefinition(AchievementId.BloodPrice, "피로 산 보물", "피의 제단에 피를 5번 바친다", AchievementStat.BloodOfferings, 5, "IBY_ALTAR_5"),
+            new AchievementDefinition(AchievementId.Daredevils, "겁 없는 둘", "도전 석판으로 건 싸움을 5번 이긴다", AchievementStat.ChallengesWon, 5, "IBY_CHALLENGE_5"),
             new AchievementDefinition(AchievementId.RichRun, "부자 마법사", "한 판에 골드 500을 모은다", AchievementStat.RunGold, 500, "IBY_GOLD_500"),
             new AchievementDefinition(AchievementId.Level10, "한창 크는 중", "한 판에 레벨 10에 오른다", AchievementStat.Level, 10, "IBY_LEVEL_10"),
             new AchievementDefinition(AchievementId.Scholar, "아카데미 우등생", $"아카데미 마법 {AcademyTotal}개를 모두 배운다", AchievementStat.SpellsLearned, AcademyTotal, "IBY_ACADEMY_ALL"),
@@ -180,7 +183,7 @@ namespace IBlameYou.Systems
             || stat == AchievementStat.BatsShotDownAloft || stat == AchievementStat.ComboStrikes
             || stat == AchievementStat.FlawlessClears || stat == AchievementStat.TrapCrushes
             || stat == AchievementStat.ArrowsParried || stat == AchievementStat.TrapsTamed
-            || stat == AchievementStat.TwinCrystals || stat == AchievementStat.BloodOfferings;
+            || stat == AchievementStat.TwinCrystals || stat == AchievementStat.BloodOfferings || stat == AchievementStat.ChallengesWon;
 
         public const float QuickNetSeconds = 2f; // "번개 발버둥": 그물 5초 중 A가 연타해 이 안에 빠져나옴
 
