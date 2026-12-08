@@ -300,6 +300,12 @@ namespace IBlameYou.Player
             GameAudio.PlaySfx("Dash", 0.8f);
         }
 
+        // 낭떠러지 복귀처럼 자리를 옮길 때 대시를 끝낸다: 옮긴 자리에서 남은 대시가 다시 낭떠러지 쪽으로 이어지던 것 (버그 점검 2026-12-08)
+        public void CancelDash()
+        {
+            if (isDashing) EndDash();
+        }
+
         private void EndDash()
         {
             isDashing = false;

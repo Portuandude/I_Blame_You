@@ -723,6 +723,8 @@ namespace IBlameYou.Player
             WindupSpell = null;
             if (charge != null) Destroy(charge.gameObject);
             if (CircleOpen) CloseCircle();
+            if (PatternOpen) ClosePattern();
+            if (control != null) control.ChantActive = false; // 꺼진 채 남아 일시정지(Esc)를 막지 않게 (버그 점검 2026-12-08)
             lockedAim = null;
         }
     }
