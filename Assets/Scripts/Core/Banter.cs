@@ -89,6 +89,7 @@ namespace IBlameYou.Core
             Stalactite.EnemyCrushed += OnTrapCrush;
             FlameJetTrap.Doused += OnFlameDoused;
             ArrowTrap.Plugged += OnArrowPlugged;
+            AruMelee.Parried += OnArrowParried;
         }
 
         private void OnDisable()
@@ -113,6 +114,7 @@ namespace IBlameYou.Core
             Stalactite.EnemyCrushed -= OnTrapCrush;
             FlameJetTrap.Doused -= OnFlameDoused;
             ArrowTrap.Plugged -= OnArrowPlugged;
+            AruMelee.Parried -= OnArrowParried;
             if (streamer != null) streamer.RoomEntered -= OnRoomEntered;
         }
 
@@ -325,6 +327,12 @@ namespace IBlameYou.Core
         {
             if (streamer == null || !Allowed) return;
             Request(BanterMoment.FlameDoused, 0.4f);
+        }
+
+        private void OnArrowParried(int count)
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.ArrowParried, 0.4f);
         }
 
         private void OnArrowPlugged()
