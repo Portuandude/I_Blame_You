@@ -57,8 +57,8 @@ namespace IBlameYou.Core
             GUI.color = previous;
 
             const float width = 480f;
-            const float rowHeight = 30f;
-            const float rowGap = 4f;
+            const float rowHeight = 28f; // 가안이 16개를 넘어 720p에 들어가게 (2026-12-08)
+            const float rowGap = 3f;
             float height = 100f + RowCount * (rowHeight + rowGap) + 12f;
             var rect = new Rect((Screen.width - width) / 2f, Mathf.Max(10f, Mathf.Min((Screen.height - height) / 2f, Screen.height - height - 10f)), width, height);
             GUI.Box(rect, GUIContent.none, panel);
