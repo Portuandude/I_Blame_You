@@ -55,6 +55,7 @@ namespace IBlameYou.Systems
         BountyClaimed,  // 현상금 표적을 제때 쓰러뜨림 (2026-12-09, BountyMark.Claimed)
         WishDud,        // 소원 우물이 꽝 (2026-12-09, ChunkStreamer.WishMade) — "누구 탓" 거리
         WishJackpot,    // 소원 우물 대박 (2026-12-09, ChunkStreamer.WishMade)
+        ElementReaction, // 속성 반응이 처음 터짐 (2026-12-09, ElementReactions.Reacted, 방마다 한 번쯤)
         EchoMissed,     // 메아리 종: 틀린 종을 쳐서 처음부터 (2026-12-08, Puzzles/EchoBellPuzzle.Missed) — "누구 탓" 거리
     }
 
@@ -397,6 +398,12 @@ namespace IBlameYou.Systems
             new[] { "A:봐! 우물이 돈을 뱉었어!", "B:…한 번 더 던지면 안 되나?" },
             new[] { "B:이번엔 내 소원이 이긴 거야.", "A:내 동전이었거든?" },
         };
+        private static readonly string[][] ElementReactionLines =
+        {
+            new[] { "A:방금 뭐야, 펑 했어!", "B:물 다음에 불. 과학이야." },
+            new[] { "B:젖은 데에 흙을 부으면 진흙이지.", "A:…그건 나도 알아." },
+            new[] { "A:불이 옆 녀석한테 옮겨 붙었어!", "B:바람이 좀 도와줬지." },
+        };
         private static readonly string[][] BountyGloomy =
         {
             new[] { "B:…누가 저 녀석에게 값을 매긴 걸까.", "A:생각하지 마. 줍기나 하자." },
@@ -509,6 +516,7 @@ namespace IBlameYou.Systems
                 case BanterMoment.BountyClaimed: return gloomy ? BountyGloomy : BountyLines;
                 case BanterMoment.WishDud: return WishDudLines;
                 case BanterMoment.WishJackpot: return WishJackpotLines;
+                case BanterMoment.ElementReaction: return ElementReactionLines;
                 case BanterMoment.BloodOffered: return gloomy ? BloodOfferedGloomy : BloodOfferedLines;
                 default: return null;
             }
