@@ -29,6 +29,8 @@ namespace IBlameYou.Puzzles
         private void OnTriggerStay2D(Collider2D other)
         {
             if (reached || TrapCommon.PlayerFrom(other) == null) return;
+            // 머리만 닿은 점프(발이 아직 선반 아래)는 치지 않는다: 발이 선반 윗면 근처 이상일 때만.
+            if (other.bounds.min.y < transform.position.y - 0.75f - 0.15f) return;
             var health = other.GetComponentInParent<HealthSystem>();
             if (health != null && health.IsDead) return;
             reached = true;
