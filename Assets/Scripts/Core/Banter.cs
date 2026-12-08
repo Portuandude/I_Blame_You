@@ -84,6 +84,7 @@ namespace IBlameYou.Core
             ForestBatController.ShotDownAloft += OnBatShotDown;
             AruMelee.ComboStruck += OnComboStruck;
             IBlameYou.Puzzles.WispPuzzle.Snuffed += OnWispSnuffed;
+            ArenaZone.FlawlessCleared += OnFlawlessCleared;
         }
 
         private void OnDisable()
@@ -103,6 +104,7 @@ namespace IBlameYou.Core
             ForestBatController.ShotDownAloft -= OnBatShotDown;
             AruMelee.ComboStruck -= OnComboStruck;
             IBlameYou.Puzzles.WispPuzzle.Snuffed -= OnWispSnuffed;
+            ArenaZone.FlawlessCleared -= OnFlawlessCleared;
             if (streamer != null) streamer.RoomEntered -= OnRoomEntered;
         }
 
@@ -303,6 +305,12 @@ namespace IBlameYou.Core
         {
             if (streamer == null || !Allowed) return;
             Request(BanterMoment.EliteFrenzy, 0.5f);
+        }
+
+        private void OnFlawlessCleared()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.FlawlessClear, 0.6f); // 돌파 알림·동전이 지나간 뒤
         }
 
         private void OnWispSnuffed()
