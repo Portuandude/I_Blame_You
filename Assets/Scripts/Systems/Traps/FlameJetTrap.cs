@@ -135,7 +135,11 @@ namespace IBlameYou.Systems
             flame.gameObject.SetActive(next == Phase.Burn);
             preview.gameObject.SetActive(next == Phase.Warn);
             column.enabled = next == Phase.Burn;
-            if (next == Phase.Warn && PlayerNear()) GameAudio.PlaySfx("FlameHiss", 0.6f);
+            if (next == Phase.Warn && PlayerNear())
+            {
+                GameAudio.PlaySfx("FlameHiss", 0.6f);
+                TrapTips.Show(TrapTip.FlameJet);
+            }
             if (burnEnded) TrapHitFx.FlameOut(transform.position + new Vector3(0f, 0.3f, 0f)); // 연출: 남은 불씨
             if (next == Phase.Burn)
             {

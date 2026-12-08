@@ -152,6 +152,7 @@ namespace IBlameYou.Systems
                         Enter(Phase.Shake);
                         FindFloor();
                         if (CameraNear()) GameAudio.PlaySfx("StoneCrack", 0.8f);
+                        TrapTips.Show(TrapTip.Stalactite);
                     }
                     break;
                 case Phase.Shake:

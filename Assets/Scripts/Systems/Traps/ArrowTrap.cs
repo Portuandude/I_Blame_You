@@ -148,7 +148,11 @@ namespace IBlameYou.Systems
             dotRenderers.Clear();
             if (!on) return;
 
-            if (CameraNear()) GameAudio.PlaySfx("TrapWarn", 0.7f);
+            if (CameraNear())
+            {
+                GameAudio.PlaySfx("TrapWarn", 0.7f);
+                TrapTips.Show(TrapTip.ArrowTrap);
+            }
             BuildDots();
         }
 
