@@ -702,7 +702,11 @@ namespace IBlameYou.Core
                 // 선악도 방 이벤트 중 하나를 무작위로 (골드·체력 결과는 알림 글만, 실제로 바꾸지 않는다)
                 var e = AlignmentRoomRule.Events[UnityEngine.Random.Range(0, AlignmentRoomRule.Events.Length)];
                 bool opened = StageEvents.RaiseChoice(e.Title, AlignmentRoomRule.Texts(e), AlignmentRoomRule.Alignments(e),
-                    result => StageEvents.PostNotice($"선택지 결과 (시험): {AlignmentRoomRule.Summary(e.Options[result], e.Options[result].Gold, 0f)}"));
+                    result =>
+                    {
+                        if (result < 0 || result >= e.Options.Length) return; // 쓰러짐·클리어로 닫히면 -1 (선택지 창이 2026-12-09부터 알림)
+                        StageEvents.PostNotice($"선택지 결과 (시험): {AlignmentRoomRule.Summary(e.Options[result], e.Options[result].Gold, 0f)}");
+                    });
                 if (!opened) StageEvents.PostNotice("선택지 창을 열 수 없다");
             }
 
