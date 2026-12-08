@@ -63,6 +63,7 @@ namespace IBlameYou.Systems
                 else StageEvents.PostNotice(result == ChallengeTabletRule.AcceptChoice ? "도전 석판: 이미 싸움이 시작됐다" : "석판을 지나쳤다");
             });
             if (opened) tabletsUsed.Add(index);
+            else StageEvents.PostNotice("도전 석판: 다른 창을 닫고 다시 눌러 주세요");
             return opened;
         }
 
