@@ -39,14 +39,17 @@ namespace IBlameYou.Puzzles
         private int home = -1;          // 처음 자리 (되밀리는 상자, 스테이지 3부터)
         private float driftSeconds;     // 0 = 되밀리지 않음
         private float lastPushTime;
+        private Func<bool> playerInRoom; // null = 늘 방 안. 방 밖에 있는 동안은 되밀림 시간이 멈춘다
 
         public int Column => column;
 
         // 되밀리는 바람 상자 (2026-12-07 가안, Chunks/WindBoxDriftRule): 마지막으로 민 뒤 driftSeconds마다 처음 자리 쪽으로 한 칸.
-        public void ConfigureDrift(int homeColumn, float seconds)
+        // playerInRoom: 플레이어가 이 방에 있는지 (방 밖에선 되밀리지 않고 시간도 멈춤 — 버그 점검 2026-12-08).
+        public void ConfigureDrift(int homeColumn, float seconds, Func<bool> playerInRoom = null)
         {
             home = homeColumn;
             driftSeconds = seconds;
+            this.playerInRoom = playerInRoom;
             lastPushTime = Time.time;
         }
         public bool OnStep => onStep;
@@ -207,6 +210,12 @@ namespace IBlameYou.Puzzles
         private void UpdateDrift()
         {
             if (driftSeconds <= 0f || home < 0 || sliding) return;
+            if (playerInRoom != null && !playerInRoom())
+            {
+                lastPushTime += Time.deltaTime; // 방 밖: 시간이 멈춘다 (돌아오면 남은 시간부터)
+                if (sigil != null) sigil.enabled = true;
+                return;
+            }
             float idle = Time.time - lastPushTime;
             if (sigil != null)
                 sigil.enabled = !WindBoxDriftRule.Warning(driftSeconds, column, home, onStep, idle) || Mathf.Repeat(Time.time * 8f, 1f) < 0.5f;
