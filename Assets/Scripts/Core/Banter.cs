@@ -92,6 +92,7 @@ namespace IBlameYou.Core
             AruMelee.Parried += OnArrowParried;
             ChunkStreamer.TwinCrystalsSolved += OnTwinCrystals;
             ChunkStreamer.BloodOffered += OnBloodOffered;
+            ArenaZone.ChallengeCleared += OnChallengeWon;
         }
 
         private void OnDisable()
@@ -119,6 +120,7 @@ namespace IBlameYou.Core
             AruMelee.Parried -= OnArrowParried;
             ChunkStreamer.TwinCrystalsSolved -= OnTwinCrystals;
             ChunkStreamer.BloodOffered -= OnBloodOffered;
+            ArenaZone.ChallengeCleared -= OnChallengeWon;
             if (streamer != null) streamer.RoomEntered -= OnRoomEntered;
         }
 
@@ -337,6 +339,12 @@ namespace IBlameYou.Core
         {
             if (streamer == null || !Allowed) return;
             Request(BanterMoment.TwinCrystals, 0.6f); // 공명 알림·동전이 지나간 뒤
+        }
+
+        private void OnChallengeWon()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.ChallengeWon, 0.6f);
         }
 
         private void OnBloodOffered()
