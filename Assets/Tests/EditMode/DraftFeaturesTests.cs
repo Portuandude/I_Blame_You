@@ -83,5 +83,27 @@ namespace IBlameYou.Tests
             var seen = new System.Collections.Generic.HashSet<string>();
             foreach (var f in DraftFeatures.All) Assert.IsTrue(seen.Add(DraftFeatures.PrefKey(f)));
         }
+    
+        [Test]
+        public void TurningOffDecember8DraftsRestoresOldRules()
+        {
+            DraftFeatures.Set(DraftFeature.FlawlessGold, false);
+            Assert.IsFalse(FlawlessClearRule.Earns(0f, false, 3), "무피해 골드 끔");
+            DraftFeatures.Set(DraftFeature.WarpStones, false);
+            Assert.IsFalse(WarpStoneRule.IsWarpRoom(RoomKind.Start), "워프석 끔");
+            Assert.IsFalse(WarpStoneRule.IsWarpRoom(RoomKind.Village));
+            DraftFeatures.Set(DraftFeature.ShadowStepPuzzle, false);
+            for (int seed = -50; seed < 200; seed++)
+            {
+                Assert.AreNotEqual(ChunkKind.ShadowStepPuzzle, RoomLayout.DeductionPuzzle(seed), $"seed {seed}");
+                Assert.AreNotEqual(ChunkKind.ShadowStepPuzzle, RoomLayout.FirstPuzzle(seed), $"seed {seed}");
+                Assert.AreNotEqual(RoomLayout.DeductionPuzzle(seed), RoomLayout.FirstPuzzle(seed), $"seed {seed}");
+            }
+            Assert.AreEqual(ChunkKind.LanternPuzzle, RoomLayout.DeductionPuzzle(5), "끄면 예전 시드 % 5");
+            DraftFeatures.Reset();
+            Assert.IsTrue(FlawlessClearRule.Earns(0f, false, 3));
+            Assert.IsTrue(WarpStoneRule.IsWarpRoom(RoomKind.Start));
+            Assert.AreEqual(ChunkKind.ShadowStepPuzzle, RoomLayout.DeductionPuzzle(5));
+        }
     }
 }

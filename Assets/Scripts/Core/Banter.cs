@@ -84,6 +84,12 @@ namespace IBlameYou.Core
             ForestBatController.ShotDownAloft += OnBatShotDown;
             AruMelee.ComboStruck += OnComboStruck;
             IBlameYou.Puzzles.WispPuzzle.Snuffed += OnWispSnuffed;
+            ArenaZone.FlawlessCleared += OnFlawlessCleared;
+            IBlameYou.Puzzles.ShadowStep.FireRevealed += OnShadowLit;
+            Stalactite.EnemyCrushed += OnTrapCrush;
+            FlameJetTrap.Doused += OnFlameDoused;
+            ArrowTrap.Plugged += OnArrowPlugged;
+            AruMelee.Parried += OnArrowParried;
         }
 
         private void OnDisable()
@@ -103,6 +109,12 @@ namespace IBlameYou.Core
             ForestBatController.ShotDownAloft -= OnBatShotDown;
             AruMelee.ComboStruck -= OnComboStruck;
             IBlameYou.Puzzles.WispPuzzle.Snuffed -= OnWispSnuffed;
+            ArenaZone.FlawlessCleared -= OnFlawlessCleared;
+            IBlameYou.Puzzles.ShadowStep.FireRevealed -= OnShadowLit;
+            Stalactite.EnemyCrushed -= OnTrapCrush;
+            FlameJetTrap.Doused -= OnFlameDoused;
+            ArrowTrap.Plugged -= OnArrowPlugged;
+            AruMelee.Parried -= OnArrowParried;
             if (streamer != null) streamer.RoomEntered -= OnRoomEntered;
         }
 
@@ -303,6 +315,42 @@ namespace IBlameYou.Core
         {
             if (streamer == null || !Allowed) return;
             Request(BanterMoment.EliteFrenzy, 0.5f);
+        }
+
+        private void OnFlawlessCleared()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.FlawlessClear, 0.6f); // 돌파 알림·동전이 지나간 뒤
+        }
+
+        private void OnFlameDoused()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.FlameDoused, 0.4f);
+        }
+
+        private void OnArrowParried(int count)
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.ArrowParried, 0.4f);
+        }
+
+        private void OnArrowPlugged()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.ArrowPlugged, 0.4f);
+        }
+
+        private void OnTrapCrush()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.TrapCrush, 0.5f);
+        }
+
+        private void OnShadowLit()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.ShadowLit, 0.4f);
         }
 
         private void OnWispSnuffed()

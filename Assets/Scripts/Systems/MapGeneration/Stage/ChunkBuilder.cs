@@ -50,6 +50,7 @@ namespace IBlameYou.Systems
                 case ChunkKind.MirrorPuzzle:
                 case ChunkKind.WispPuzzle: // 떠도는 정령 방도 어두운 남색 (빛나는 정령이 돋보이게)
                 case ChunkKind.LanternPuzzle: tint = new Color(0.12f, 0.1f, 0.3f, 0.45f); break; // 등불 순서 방: 어두운 남색 (켜진 등불이 돋보이게)
+                case ChunkKind.ShadowStepPuzzle: tint = new Color(0.04f, 0.03f, 0.08f, 0.8f); break; // 숨은 발판 방: 거의 깜깜 (드러난 발판이 빛나 보이게)
                 case ChunkKind.CounterPuzzle: tint = new Color(0.95f, 0.8f, 0.35f, 0.14f); break; // 상성 금고 방: 옅은 금빛 (금고·벽화가 돋보이게)
                 case ChunkKind.WindBoxPuzzle: tint = new Color(0.45f, 0.95f, 0.8f, 0.16f); break; // 바람 상자 방: 옅은 바람빛 (돌 상자가 돋보이게)
             }

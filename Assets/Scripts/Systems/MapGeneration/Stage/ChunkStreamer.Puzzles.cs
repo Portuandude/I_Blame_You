@@ -41,10 +41,10 @@ namespace IBlameYou.Systems
             var chestAt = chest ?? mural;
             IBlameYou.Puzzles.LanternPuzzle.Create(root, specs, mural, solved, () =>
             {
-                solvedPuzzles.Add(index);
+                if (!solvedPuzzles.Add(index)) return; // 한 번만 (보상 두 번 막기, 버그 점검 2026-12-08)
                 IBlameYou.Core.RunStats.AddHeartDust(HeartDustRule.Puzzle); // 퍼즐을 풀면 영혼석
                 if (root != null) SpawnRelicChest(root, index, chestAt, true);
-            }, mirror, LanternFadeRule.FadeSeconds(chunk.Stage)); // 스테이지 3부터 꺼지는 등불 (가안)
+            }, mirror, LanternFadeRule.FadeSeconds(chunk.Stage), () => rooms == null || currentRoom == index); // 스테이지 3부터 꺼지는 등불 (가안), 방 밖에서는 시간 멈춤
             if (solved) SpawnRelicChest(root, index, chestAt, false);
         }
 
@@ -72,7 +72,7 @@ namespace IBlameYou.Systems
             var chestAt = chest ?? mural;
             IBlameYou.Puzzles.WispPuzzle.Create(root, specs, mural, solved, () =>
             {
-                solvedPuzzles.Add(index);
+                if (!solvedPuzzles.Add(index)) return; // 한 번만 (보상 두 번 막기, 버그 점검 2026-12-08)
                 IBlameYou.Core.RunStats.AddHeartDust(HeartDustRule.Puzzle); // 퍼즐을 풀면 영혼석
                 if (root != null) SpawnRelicChest(root, index, chestAt, true);
             }, WispPuzzleRules.PeriodFor(chunk.Stage));
@@ -107,11 +107,34 @@ namespace IBlameYou.Systems
                 () =>
                 {
                     gateSteps.Remove(index);
-                    solvedPuzzles.Add(index);
+                    if (!solvedPuzzles.Add(index)) return; // 한 번만 (버그 점검 2026-12-08)
                     IBlameYou.Core.RunStats.AddHeartDust(HeartDustRule.Puzzle); // 퍼즐을 풀면 영혼석
                     if (root != null) SpawnRelicChest(root, index, chestAt, true);
                 }, CounterPuzzleRules.HintAfterWrongFor(chunk.Stage)); // 스테이지 3부터 힌트가 늦게 (가안)
             if (solved) SpawnRelicChest(root, index, chestAt, false);
+        }
+
+        // 퍼즐 방 "숨은 발판" (2026-12-08 가안, Chunks/ShadowStepRules): 숨은 한쪽 발판 셋 + 선반 위 트리거 + 유물 상자.
+        // 상자는 처음부터 선반 위에 있고(오르면 연다), 선반에 오르면 푼 것으로 친다 (영혼석 + 결과 창 퍼즐 N/M).
+        private void LoadShadowStepPuzzle(int index, Transform root, ChunkData chunk, float ox, float oy)
+        {
+            if (chunk.Kind != ChunkKind.ShadowStepPuzzle) return;
+            Vector2? chest = null;
+            bool solved = solvedPuzzles.Contains(index);
+            foreach (var f in chunk.Features)
+            {
+                if (f.Kind == FeatureKind.ShadowStep)
+                    IBlameYou.Puzzles.ShadowStep.Create(root, new Vector2(ox + f.X, oy + f.Y), f.Width); // 윗면 = 서는 칸 바닥
+                else if (f.Kind == FeatureKind.ShadowLedge)
+                    IBlameYou.Puzzles.ShadowLedge.Create(root, new Vector2(ox + f.X, oy + f.Y), f.Width, solved, () =>
+                    {
+                        if (!solvedPuzzles.Add(index)) return;
+                        IBlameYou.Core.RunStats.AddHeartDust(HeartDustRule.Puzzle); // 퍼즐을 풀면 영혼석
+                        StageEvents.PostNotice("숨은 길을 찾았다!");
+                    });
+                else if (f.Kind == FeatureKind.PuzzleChest) chest = new Vector2(ox + f.X + 0.5f, oy + f.Y);
+            }
+            if (chest.HasValue) SpawnRelicChest(root, index, chest.Value, false);
         }
     }
 }

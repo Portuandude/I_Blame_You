@@ -91,7 +91,9 @@ namespace IBlameYou.Enemies
                 HealPulse();
             }
 
-            if (now >= nextBoltAt)
+            // 가시 씨앗은 알아챈 거리 안이고 벽에 가리지 않을 때만 (멀리·벽 뒤·다른 층 발밑에 심던 것, 버그 점검 2026-12-08)
+            if (now >= nextBoltAt && distance <= KoboldShamanRule.NoticeRange
+                && (ground == 0 || SolidCast.Linecast(BodyBounds.center, target.position + Vector3.up * 0.5f, ground).collider == null))
             {
                 nextBoltAt = now + KoboldShamanRule.BoltInterval;
                 ShamanThorn.Plant(gameObject, target);
@@ -183,6 +185,8 @@ namespace IBlameYou.Enemies
                 var health = hit.GetComponentInParent<HealthSystem>();
                 if (health == null || health == Health || health.IsDead || health.GetComponent<EnemyController>() == null) continue;
                 if (!healed.Add(health)) continue; // 콜라이더가 여럿인 적을 한 박자에 여러 번 치유하지 않게
+                // 벽·바닥 너머(아래층·벽 뒤)는 치유하지 않는다 (버그 점검 2026-12-08, 폭탄 고블린 폭발과 같게). 한쪽 발판은 막지 않는다
+                if (ground != 0 && SolidCast.Linecast(center, hit.bounds.ClosestPoint(center), ground).collider != null) { healed.Remove(health); continue; }
                 float amount = KoboldShamanRule.HealAmount(health.Max, health.Current);
                 if (amount <= 0.5f) continue;
                 health.Heal(amount);

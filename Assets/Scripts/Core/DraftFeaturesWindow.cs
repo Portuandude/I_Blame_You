@@ -57,8 +57,9 @@ namespace IBlameYou.Core
             GUI.color = previous;
 
             const float width = 480f;
-            const float rowHeight = 30f;
-            const float rowGap = 4f;
+            // 가안이 늘어도 화면에 들어가게 줄 높이를 줄인다 (2026-12-08: 17개, 720p에서 28 → 화면이 더 작으면 최소 18)
+            const float rowGap = 3f;
+            float rowHeight = Mathf.Clamp((Screen.height - 20f - 112f) / RowCount - rowGap, 18f, 30f);
             float height = 100f + RowCount * (rowHeight + rowGap) + 12f;
             var rect = new Rect((Screen.width - width) / 2f, Mathf.Max(10f, Mathf.Min((Screen.height - height) / 2f, Screen.height - height - 10f)), width, height);
             GUI.Box(rect, GUIContent.none, panel);
@@ -84,12 +85,12 @@ namespace IBlameYou.Core
                     bool on = DraftFeatures.On(feature);
                     previous = GUI.color;
                     GUI.color = on ? OnColor : OffColor;
-                    if (CuteButton.Button(r, $"  {(on ? "켬" : "끔")}   {DraftFeatures.Label(feature)}", row)) Toggle(i);
+                    if (CuteButton.Button(r, $"  {(on ? "켬" : "끔")}   {DraftFeatures.Label(feature)}", row)) { selection = i; Toggle(i); }
                     GUI.color = previous;
                 }
                 else if (i == RowAllOn)
                 {
-                    if (CuteButton.Button(r, "  모두 켜기 (처음대로)", row)) AllOn();
+                    if (CuteButton.Button(r, "  모두 켜기 (처음대로)", row)) { selection = i; AllOn(); }
                 }
                 else if (CuteButton.Button(r, "  닫기 (Esc)", row)) Close(true);
                 y += rowHeight + rowGap;

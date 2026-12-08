@@ -21,6 +21,15 @@ namespace IBlameYou.Tests
         }
 
         [Test]
+        public void FireSpellBurnsTwoSecondsOfNet()
+        {
+            Assert.AreEqual(NetSnareRules.FireBurnPresses, NetSnareRules.PressesForCast(Element.Fire));
+            Assert.AreEqual(0, NetSnareRules.PressesForCast(Element.Water));
+            Assert.AreEqual(0, NetSnareRules.PressesForCast(Element.Neutral));
+            Assert.AreEqual(3f, NetSnareRules.Remaining(0f, NetSnareRules.PressesForCast(Element.Fire)), 1e-4, "불 한 번 = 2초");
+        }
+
+        [Test]
         public void PackEnrageSpeedsUpButKeepsAFloor()
         {
             Assert.AreEqual(1f, KoboldChiefRules.CooldownFor(0), 1e-4);

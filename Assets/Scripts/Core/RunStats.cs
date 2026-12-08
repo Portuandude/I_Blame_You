@@ -7,6 +7,7 @@ namespace IBlameYou.Core
         public static float DamageTaken { get; set; }
         public static int ArenasCleared { get; set; }
         public static int GatesOpened { get; set; }
+        public static int FlawlessClears { get; set; } // 이번 판에 피해 없이 돌파한 구역 (2026-12-08 가안, 결과 창 방 이벤트 줄 "무피해 돌파 N")
         public static int NewRelics { get; set; } // 이번 판에 처음 유물 도감에 오른 유물 수 (결과 창 최애 줄 끝)
         public static long NewRelicMask { get; private set; } // 이번 판에 처음 도감에 오른 유물 (RelicCodex 비트 마스크, 결과 창 유물 줄 NEW 점)
         public static bool CodexCompleted { get; set; } // 이번 판에 유물 도감을 다 채웠다 (결과 창 금색 "유물 도감 완성!")
@@ -41,6 +42,7 @@ namespace IBlameYou.Core
             DamageTaken = 0f;
             ArenasCleared = 0;
             GatesOpened = 0;
+            FlawlessClears = 0;
             NewRelics = 0;
             NewRelicMask = 0;
             CodexCompleted = false;
@@ -119,6 +121,11 @@ namespace IBlameYou.Core
             int amount = PendingHeartDust;
             PendingHeartDust = 0;
             if (amount > 0 && !GameSession.FeatureTest) SaveData.AddHeartDust(amount, pendingDevMode);
+        }
+
+        public static void AddFlawlessClear()
+        {
+            if (!Ended) FlawlessClears++;
         }
 
         public static void AddArenaCleared()

@@ -25,6 +25,11 @@ namespace IBlameYou.Systems
         private Vector2 launchPosition;
         private bool launchKnown;
 
+        // 날고 있는 적 투사체 (화살·그물). 아루 베기가 쳐낸다 (2026-12-08 가안, ParryAt).
+        private static readonly List<Projectile> hostile = new List<Projectile>();
+        private bool listedHostile;
+        public bool Parryable { get; set; } = true; // false: 아루 베기로 못 쳐냄 (보스 그물처럼 피해야 하는 것)
+
         private const float RetargetInterval = 0.1f;
         private float homingTurnRate;
         private float homingRange;
@@ -55,6 +60,7 @@ namespace IBlameYou.Systems
         {
             owner = attacker;
             hitsEnemies = hitEnemies;
+            if (!hitEnemies && !listedHostile) { hostile.Add(this); listedHostile = true; }
             kind = damageKind;
             element = damageElement;
             multiplier = damageMultiplier;
@@ -90,6 +96,28 @@ namespace IBlameYou.Systems
         {
             spent = true;
             Destroy(gameObject);
+        }
+
+        private void OnDestroy()
+        {
+            if (listedHostile) hostile.Remove(this);
+        }
+
+        // 아루 베기가 원 안의 적 투사체를 쳐낸다 (2026-12-08 가안). 쳐낸 수를 돌려준다. 맞힘·박힘 연출(Hit·Impact)은 부르지 않는다.
+        public static int ParryAt(Vector2 center, float meleeRadius)
+        {
+            int parried = 0;
+            for (int i = hostile.Count - 1; i >= 0; i--)
+            {
+                var p = hostile[i];
+                if (p == null || p.spent || !p.Parryable) continue;
+                Vector2 at = p.transform.position;
+                if (!IBlameYou.Player.AruActionRules.Parries(at.x - center.x, at.y - center.y, meleeRadius, p.radius)) continue;
+                EffectLibrary.PlayHit(Element.Neutral, at, 0.6f);
+                p.Expire();
+                parried++;
+            }
+            return parried;
         }
 
         private void FixedUpdate()

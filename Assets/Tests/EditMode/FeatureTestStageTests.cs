@@ -22,6 +22,19 @@ namespace IBlameYou.Tests
         }
 
         [Test]
+        public void FirstRoomHasFlameJetAndStalactiteToTry()
+        {
+            var first = FeatureTestStage.Build().Chunks[0];
+            var jet = first.Features.Single(f => f.Kind == FeatureKind.FlameJet);
+            var rock = first.Features.Single(f => f.Kind == FeatureKind.Stalactite);
+            Assert.AreEqual(FeatureTestStage.TrapFlameX, jet.X);
+            Assert.AreEqual(first.SurfaceAt(jet.X), jet.Y);
+            Assert.AreEqual(first.SurfaceAt(rock.X) + FeatureTestStage.TrapStalactiteRise, rock.Y);
+            var start = first.Features.Single(f => f.Kind == FeatureKind.PlayerStart);
+            Assert.Less(start.X, jet.X - 4, "시작 자리는 분출구에서 떨어져 있다");
+        }
+
+        [Test]
         public void HasNoEnemiesAndOnePlayerStart()
         {
             var features = FeatureTestStage.Build().Chunks.SelectMany(c => c.Features).ToList();

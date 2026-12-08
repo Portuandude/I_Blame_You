@@ -43,6 +43,12 @@ namespace IBlameYou.Systems
         BatShotDown,    // 맴도는 덤불 박쥐를 쓰러뜨림 (2026-12-07, ForestBatController.ShotDownAloft)
         EliteFrenzy,    // 스테이지 3~5 성난 정예가 체력 반 아래에서 달아오름 (2026-12-07, EliteAffixMark.Frenzy)
         WispSnuffed,    // 떠도는 정령: 틀린 속성으로 켜진 정령이 모두 꺼짐 (2026-12-07, Puzzles/WispPuzzle.Snuffed) — "누구 탓" 거리
+        FlawlessClear,  // 전투 구역을 피해 없이 돌파 (2026-12-08, ArenaZone.FlawlessCleared)
+        ShadowLit,      // 숨은 발판 방: 불 마법으로 발판을 비춤 (2026-12-08, Puzzles/ShadowStep.FireRevealed)
+        TrapCrush,      // 떨어진 종유석·통나무가 적을 쓰러뜨림 (2026-12-08, Traps/Stalactite.EnemyCrushed)
+        FlameDoused,    // 물 마법으로 분출구 불을 끔 (2026-12-08, Traps/FlameJetTrap.Doused)
+        ArrowPlugged,   // 땅 마법으로 화살 발사대를 막음 (2026-12-08, Traps/ArrowTrap.Plugged)
+        ArrowParried,   // 아루 베기로 화살·그물을 쳐냄 (2026-12-08, Player/AruMelee.Parried)
     }
 
     public struct BanterLine
@@ -302,6 +308,49 @@ namespace IBlameYou.Systems
         {
             new[] { "A:…또 꺼졌네.", "B:내 탓이라고 하고 싶은 거지." },
         };
+        private static readonly string[][] FlawlessClearLines =
+        {
+            new[] { "A:한 대도 안 맞았어!", "B:내가 다 먼저 쓰러뜨려서야." },
+            new[] { "B:오늘 피하는 거 좀 하네.", "A:오늘'만'이 아니거든?" },
+            new[] { "A:우리 혹시 잘 맞는 거 아냐?", "B:…착각이야. 골드나 주워." },
+        };
+        private static readonly string[][] FlawlessClearGloomy =
+        {
+            new[] { "A:…안 다쳤다.", "B:다치면 또 돌아와야 하니까." },
+        };
+        private static readonly string[][] ShadowLitLines =
+        {
+            new[] { "B:봤지? 저기, 저기, 저기.", "A:빨리 꺼지잖아! 다시 한 번!" },
+            new[] { "A:발판이 저기 있었어?", "B:외워. 마나 아까우니까." },
+        };
+        private static readonly string[][] ShadowLitGloomy =
+        {
+            new[] { "B:…어두운 데는 익숙하잖아.", "A:그래서 더 싫은 거야." },
+        };
+        private static readonly string[][] TrapCrushLines =
+        {
+            new[] { "A:우와, 납작해졌다!", "B:내가 노린 거야. 진짜로." },
+            new[] { "B:위를 봤어야지.", "A:그 말, 나한테도 하는 거지?" },
+        };
+        private static readonly string[][] FlameDousedLines =
+        {
+            new[] { "B:치익. 이걸로 한 번 살려 준 거야.", "A:불 끄는 건 원래 네 일이잖아." },
+            new[] { "A:지금! 지금 지나간다!", "B:뛰어, 금방 다시 마른다!" },
+        };
+        private static readonly string[][] ArrowPluggedLines =
+        {
+            new[] { "B:구멍에 흙 한 줌. 끝.", "A:…처음부터 그렇게 하지 그랬어." },
+            new[] { "A:화살 안 나온다!", "B:5초야. 서둘러." },
+        };
+        private static readonly string[][] ArrowParriedLines =
+        {
+            new[] { "A:봤어? 화살을 베었어!", "B:운이야. 다음엔 그냥 피해." },
+            new[] { "B:…방금 그거 일부러 한 거야?", "A:당연하지. (아마도)" },
+        };
+        private static readonly string[][] TrapCrushGloomy =
+        {
+            new[] { "A:…저렇게 끝나는 거구나.", "B:우리는 아니야. 아직은." },
+        };
         private static readonly string[][] LanternFadedLines =
         {
             new[] { "A:아, 꺼졌다!", "B:네가 발판에서 미끄러져서잖아." },
@@ -380,6 +429,12 @@ namespace IBlameYou.Systems
                 case BanterMoment.BatShotDown: return gloomy ? null : BatShotDownLines;
                 case BanterMoment.EliteFrenzy: return gloomy ? EliteFrenzyGloomy : EliteFrenzyLines;
                 case BanterMoment.WispSnuffed: return gloomy ? WispSnuffedGloomy : WispSnuffedLines;
+                case BanterMoment.FlawlessClear: return gloomy ? FlawlessClearGloomy : FlawlessClearLines;
+                case BanterMoment.ShadowLit: return gloomy ? ShadowLitGloomy : ShadowLitLines;
+                case BanterMoment.TrapCrush: return gloomy ? TrapCrushGloomy : TrapCrushLines;
+                case BanterMoment.FlameDoused: return FlameDousedLines;
+                case BanterMoment.ArrowPlugged: return ArrowPluggedLines;
+                case BanterMoment.ArrowParried: return ArrowParriedLines;
                 default: return null;
             }
         }

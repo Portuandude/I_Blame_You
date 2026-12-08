@@ -30,6 +30,10 @@ namespace IBlameYou.Systems
         private bool cleared;
         private bool spawning;
         private float lockedAt; // 문이 닫힌 시각 (돌파 시간 알림)
+        private float damageAtLock; // 문이 닫힌 순간의 받은 피해 합 (무피해 돌파, FlawlessClearRule)
+
+        // 무피해 돌파로 골드를 받았다 (업적·한마디, 2026-12-08 가안)
+        public static event Action FlawlessCleared;
         private readonly List<GameObject> gates = new List<GameObject>();
         private Rect? previousCameraBounds;
         private Rect lockedCameraBounds;
@@ -155,6 +159,7 @@ namespace IBlameYou.Systems
             killY = FallRecovery.FloorY + FallRecovery.KillY; // 이 방 기준 낙사선 (방을 떠나는 프레임에 FloorY가 새 방 값으로 바뀌어도 옛 적을 낙사로 치지 않게)
             spawning = true;
             lockedAt = Time.time;
+            damageAtLock = IBlameYou.Core.RunStats.DamageTaken;
             pendingSpawns = spawns.Count;
             Current = this;
             bossFight = spawns.Exists(IsBoss);
@@ -301,9 +306,20 @@ namespace IBlameYou.Systems
             float clearTime = Time.time - lockedAt;
             int bonus = Ambush && enteredPlayer != null
                 ? IBlameYou.Core.RunGold.OnCoinPile(enteredPlayer, new Vector3(area.center.x, area.yMin + 2f, 0f), AmbushRule.ClearGoldFor(clearTime)) : 0;
-            StageEvents.PostNotice(bonus > 0
+            // 무피해 돌파 (2026-12-08 가안, FlawlessClearRule): 문이 닫힌 뒤 피해를 안 받았으면 골드 조금 더 (스테이지마다 늘어남)
+            bool flawless = enteredPlayer != null && FlawlessClearRule.Earns(IBlameYou.Core.RunStats.DamageTaken - damageAtLock, bossFight, spawns.Count);
+            int flawlessGold = flawless
+                ? IBlameYou.Core.RunGold.OnCoinPile(enteredPlayer, new Vector3(area.center.x + 1.5f, area.yMin + 2.5f, 0f), FlawlessClearRule.GoldFor(IBlameYou.Core.GameSession.Stage)) : 0;
+            string notice = bonus > 0
                 ? $"{ClearNotice(clearTime)} 매복 돌파 골드 +{bonus}{(AmbushRule.IsFastClear(clearTime) ? " (빠른 돌파!)" : "")}"
-                : ClearNotice(clearTime));
+                : ClearNotice(clearTime);
+            if (flawlessGold > 0) notice += $" · 무피해! 골드 +{flawlessGold}";
+            StageEvents.PostNotice(notice);
+            if (flawless) // 골드 몫이 0이어도 무피해 돌파로 센다
+            {
+                IBlameYou.Core.RunStats.AddFlawlessClear();
+                FlawlessCleared?.Invoke();
+            }
             VfxPlayer.ClearBurst(new Vector3(area.center.x, area.yMin + 3f, 0f)); // 구역 가운데에서 별·하트 축하
             onCleared?.Invoke();
         }

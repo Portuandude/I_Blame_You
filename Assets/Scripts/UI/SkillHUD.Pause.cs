@@ -244,6 +244,7 @@ namespace IBlameYou.UI
             var text = new System.Text.StringBuilder();
             text.Append($"<b>이번 런</b>  레벨 {RunLevel} · {SaveData.FormatTime(RunElapsed)} · <color=#ffd84d>골드 {RunStats.Gold}</color>\n");
             AppendExploreLine(text);
+            AppendActiveEffects(text);
             text.Append("\n<b>특성</b>\n");
             if (progression != null)
             {
@@ -288,6 +289,22 @@ namespace IBlameYou.UI
             }
         }
 
+        // 지금 붙어 있는 잠깐 효과 (2026-12-08): 오늘의 특식(이번 스테이지)·든든한 도시락(다음 구역 돌파까지)·마나 샘(남은 시간).
+        // 하나도 없으면 줄을 쓰지 않는다. 모두 플레이어에 붙은 값을 그대로 읽는다.
+        private void AppendActiveEffects(System.Text.StringBuilder text)
+        {
+            if (health == null) return;
+            var parts = new System.Collections.Generic.List<string>(3);
+            var meal = health.GetComponent<IBlameYou.Player.StageMeal>();
+            if (meal != null) parts.Add($"{IBlameYou.Player.VillageFood.Get(meal.Food).Name} (이번 스테이지)");
+            var lunchbox = health.GetComponent<IBlameYou.Player.LunchboxGuard>();
+            if (lunchbox != null && lunchbox.Active) parts.Add("든든한 도시락 (다음 구역까지)");
+            float spring = mana != null ? mana.SpringRemaining : 0f;
+            if (spring > 0f) parts.Add($"마나 샘 {Mathf.CeilToInt(spring / 60f)}분 남음");
+            if (parts.Count == 0) return;
+            text.Append("<color=#a8e0ff>효과: ").Append(string.Join(" · ", parts)).Append("</color>\n");
+        }
+
         // 탐험 줄: "방 N/M 탐험 · 마을 찾음/아직" (방 격자 스테이지만, 마을이 없는 스테이지면 방 수만). 모든 방을 가 봤으면 금색.
         private void AppendExploreLine(System.Text.StringBuilder text)
         {
@@ -324,12 +341,14 @@ namespace IBlameYou.UI
             var streamer = pauseMap != null ? pauseMap.Streamer : null;
             if (streamer == null || !streamer.IsRoomMode) return "";
             var tally = streamer.EventTally();
-            if (!tally.Any) return "";
+            int flawless = RunStats.FlawlessClears; // 판 전체 몫 (쉼터를 넘어 이어짐)
+            if (!tally.Any && flawless <= 0) return "";
             var parts = new System.Collections.Generic.List<string>();
             if (tally.AmbushMet > 0) parts.Add(EventPart("매복 돌파", tally.AmbushCleared, tally.AmbushMet));
             if (tally.CursedMet > 0) parts.Add(EventPart("저주 상자 해제", tally.CursedSolved, tally.CursedMet));
             if (tally.GoblinMet > 0) parts.Add(EventPart("보물 고블린", tally.GoblinCaught, tally.GoblinMet));
             if (tally.PuzzleMet > 0) parts.Add(EventPart("퍼즐", tally.PuzzleSolved, tally.PuzzleMet));
+            if (flawless > 0) parts.Add($"<color=#9fffb0>무피해 돌파 {flawless}</color>");
             return string.Join(" · ", parts);
         }
 

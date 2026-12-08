@@ -116,6 +116,16 @@ namespace IBlameYou.Core
             ForestBatController.ShotDownAloft += OnBatShotDown;
             AruMelee.ComboStruck -= OnComboStruck;
             AruMelee.ComboStruck += OnComboStruck;
+            ArenaZone.FlawlessCleared -= OnFlawlessCleared;
+            ArenaZone.FlawlessCleared += OnFlawlessCleared;
+            Stalactite.EnemyCrushed -= OnEnemyCrushed;
+            Stalactite.EnemyCrushed += OnEnemyCrushed;
+            AruMelee.Parried -= OnParried;
+            AruMelee.Parried += OnParried;
+            FlameJetTrap.Doused -= OnTrapTamed;
+            FlameJetTrap.Doused += OnTrapTamed;
+            ArrowTrap.Plugged -= OnTrapTamed;
+            ArrowTrap.Plugged += OnTrapTamed;
             IBlameYou.Puzzles.CounterSeal.Solved -= OnCounterSolved;
             IBlameYou.Puzzles.CounterSeal.Solved += OnCounterSolved;
             IBlameYou.Puzzles.LanternPuzzle.SolvedBeforeFade -= OnLanternSolvedBeforeFade;
@@ -141,7 +151,7 @@ namespace IBlameYou.Core
         private static void OnNetEscaped(float seconds)
         {
             Report(AchievementStat.NetEscapes, 1);
-            if (AchievementRule.IsQuickNetEscape(seconds)) Report(AchievementStat.QuickNetEscapes, 1);
+            if (AchievementRule.IsQuickNetEscape(seconds) && !NetSnare.LastEscapeBurned) Report(AchievementStat.QuickNetEscapes, 1);
         }
 
         private static void OnBombDefused() => Report(AchievementStat.BombsDefused, 1);
@@ -149,6 +159,10 @@ namespace IBlameYou.Core
         private static void OnBurrowFlushed() => Report(AchievementStat.BurrowsFlushed, 1);
         private static void OnBatShotDown() => Report(AchievementStat.BatsShotDownAloft, 1);
         private static void OnComboStruck(int count) => Report(AchievementStat.ComboStrikes, count);
+        private static void OnFlawlessCleared() => Report(AchievementStat.FlawlessClears, 1);
+        private static void OnEnemyCrushed() => Report(AchievementStat.TrapCrushes, 1);
+        private static void OnParried(int count) => Report(AchievementStat.ArrowsParried, count);
+        private static void OnTrapTamed() => Report(AchievementStat.TrapsTamed, 1);
 
         private static void OnBombBlastKilled(int count) => Report(AchievementStat.BombBlastKills, count);
 

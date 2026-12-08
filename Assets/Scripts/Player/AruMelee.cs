@@ -23,6 +23,7 @@ namespace IBlameYou.Player
 
         public event System.Action<int> Swung; // 맞힌 적 수 (조작 비율 측정 등)
         public static event System.Action<int> ComboStruck; // 연계 베기로 맞힌 적 수 (업적)
+        public static event System.Action<int> Parried;     // 베기로 쳐낸 적 화살·그물 수 (2026-12-08 가안, 한마디)
 
         private void Awake()
         {
@@ -76,9 +77,18 @@ namespace IBlameYou.Player
                 EffectLibrary.PlayHit(Element.Neutral, overlaps[i].bounds.ClosestPoint(center), 0.8f);
             }
 
+            // 화살 쳐내기 (2026-12-08 가안): 베기 원 안의 적 화살·그물을 없앤다
+            int parried = IBlameYou.Systems.DraftFeatures.On(IBlameYou.Systems.DraftFeature.ArrowParry)
+                ? Projectile.ParryAt(center, AruActionRules.MeleeRadius) : 0;
+            if (parried > 0)
+            {
+                DamageNumbers.ShowText((Vector3)center + new Vector3(0f, 0.9f, 0f), "쳐냄!", new Color(0.85f, 0.95f, 1f), 0.7f);
+                Parried?.Invoke(parried);
+            }
+
             EffectLibrary.PlayOneShot(center, EffectLibrary.SlashFrames, 24f, new Color(1f, 1f, 1f, 0.6f), 0.9f, facing < 0f);
-            GameAudio.PlaySfx(struck.Count > 0 ? "Hit" : "Dash", struck.Count > 0 ? 0.7f : 0.35f);
-            float gain = AruActionRules.ManaFor(struck.Count);
+            GameAudio.PlaySfx(struck.Count + parried > 0 ? "Hit" : "Dash", struck.Count + parried > 0 ? 0.7f : 0.35f);
+            float gain = AruActionRules.ManaFor(struck.Count); // 쳐낸 것은 마나를 주지 않는다 (화살 발사대 앞에서 마나 벌기 막기)
             if (gain > 0f && mana != null) mana.Restore(gain);
             Swung?.Invoke(struck.Count);
             if (combos > 0) ComboStruck?.Invoke(combos);

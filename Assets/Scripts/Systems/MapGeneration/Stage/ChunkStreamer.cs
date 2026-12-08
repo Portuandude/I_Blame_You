@@ -60,6 +60,7 @@ namespace IBlameYou.Systems
         private List<RoomGeometry> geometries;
         private int currentRoom;
         private float doorReadyTime;
+        private HealthSystem playerHealthCache; // 문 검사용 (쓰러진 몸은 방을 옮기지 않음)
         private bool reapplyCameraBounds; // 떠난 방의 잠긴 전투 구역이 프레임 끝에 사라지며 옛 카메라 영역을 되돌려 놓는 경우 대비
         private readonly HashSet<int> visitedRooms = new HashSet<int>();
 
@@ -141,6 +142,7 @@ namespace IBlameYou.Systems
         public void SetPlayer(Transform target)
         {
             player = target;
+            playerHealthCache = null;
             if (rooms != null) EnterRoom(currentRoom);
             Refresh();
         }
@@ -322,7 +324,8 @@ namespace IBlameYou.Systems
                         int boxColumn = windBoxColumns.TryGetValue(index, out int keptColumn) ? keptColumn : f.X;
                         var windBox = IBlameYou.Puzzles.WindBox.Create(root, chunk, new Vector2(ox, oy), boxColumn, f.Y, f.Direction, f.Width,
                             column => windBoxColumns[boxChunk] = column);
-                        windBox.ConfigureDrift(f.X, WindBoxDriftRule.DriftSeconds(chunk.Stage)); // 스테이지 3부터 되밀림 (가안)
+                        windBox.ConfigureDrift(f.X, WindBoxDriftRule.DriftSeconds(chunk.Stage), // 스테이지 3부터 되밀림 (가안)
+                            () => rooms == null || currentRoom == boxChunk); // 방 밖에선 멈춤
                         break;
                     case FeatureKind.CoinPile:
                         SpawnCoinPile(root, CoinPileKey(index, coinOrdinal++), new Vector2(ox + f.X + 0.5f, oy + f.Y), chunk.Difficulty);
@@ -413,6 +416,7 @@ namespace IBlameYou.Systems
             LoadLanternPuzzle(index, root, chunk, ox, oy);
             LoadCounterPuzzle(index, root, chunk, ox, oy);
             LoadWispPuzzle(index, root, chunk, ox, oy);
+            LoadShadowStepPuzzle(index, root, chunk, ox, oy);
             if (rooms != null) LoadRoomExtras(index, root, origin);
         }
 
@@ -441,6 +445,7 @@ namespace IBlameYou.Systems
             if (room.Kind == RoomKind.Treasure && room.IsVertical && HasTreasureGate(index))
                 floor = new Vector2(origin.x + RoomShaper.ShaftPairChestX + 0.5f, origin.y + RoomShaper.ShaftGround);
             if (IsCursedChestRoom(index)) PlaceCursedChest(root, index);
+            PlaceWarpStone(root, index); // 시작 방·마을·회복 샘 (ChunkStreamer.Warp, 가안)
             if (goblinEquipmentSpots.TryGetValue(index, out var goblinSpot) && groundEquipment.TryGetValue(index, out var goblinLeft))
                 SpawnEquipment(root, index, goblinSpot, goblinLeft, false); // 보물 고블린이 떨군 장비를 두고 갔다가 다시 온 경우
             if (room.Kind == RoomKind.Treasure) SpawnRelicChest(root, index, floor, false);
@@ -593,6 +598,10 @@ namespace IBlameYou.Systems
         private void CheckDoors()
         {
             if (Time.time < doorReadyTime) return;
+            // 쓰러진 몸이 밀려 문을 지나거나, 문이 닫힌 전투 중(순간이동·대시로 문을 빠져나감)에는 옮기지 않는다 (버그 점검 2026-12-08)
+            if (ArenaZone.Current != null) return;
+            if (playerHealthCache == null && player != null) playerHealthCache = player.GetComponent<HealthSystem>();
+            if (playerHealthCache != null && playerHealthCache.IsDead) return;
             var room = rooms.Rooms[currentRoom];
             var local = (Vector2)player.position - Origin(currentRoom);
             bool inHole = local.x >= RoomShaper.HoleX0 && local.x <= RoomShaper.HoleX1 + 1f;
