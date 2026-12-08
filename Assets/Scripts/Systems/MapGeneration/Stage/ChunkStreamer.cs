@@ -418,6 +418,7 @@ namespace IBlameYou.Systems
             LoadCounterPuzzle(index, root, chunk, ox, oy);
             LoadWispPuzzle(index, root, chunk, ox, oy);
             LoadShadowStepPuzzle(index, root, chunk, ox, oy);
+            LoadEchoBellPuzzle(index, root, chunk, ox, oy);
             if (rooms != null) LoadRoomExtras(index, root, origin);
         }
 

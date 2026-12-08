@@ -89,7 +89,7 @@ namespace IBlameYou.Systems
 
         private static bool IsDeductionPuzzle(ChunkKind kind) =>
             kind == ChunkKind.LanternPuzzle || kind == ChunkKind.MirrorPuzzle || kind == ChunkKind.WindBoxPuzzle || kind == ChunkKind.CounterPuzzle
-            || kind == ChunkKind.WispPuzzle || kind == ChunkKind.ShadowStepPuzzle;
+            || kind == ChunkKind.WispPuzzle || kind == ChunkKind.ShadowStepPuzzle || kind == ChunkKind.EchoBellPuzzle;
 
         // 미니맵 방 이벤트 점: 추리 퍼즐 방(등불 순서·거울 룬·바람 상자)을 아직 안 풀었거나, 풀었는데 유물 상자를 아직 안 열었는지.
         // 바람 상자는 선반의 회복 구슬을 주우면 푼 것이다 (유물 상자가 없다).
