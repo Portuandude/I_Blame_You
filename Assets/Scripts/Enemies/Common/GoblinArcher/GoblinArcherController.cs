@@ -114,8 +114,19 @@ namespace IBlameYou.Enemies
             Rb.linearVelocity = new Vector2(moveDirection * speed, Rb.linearVelocity.y);
         }
 
+        // 날고 있는 그물: 던진 코볼트가 쓰러지면 같이 거둔다 (막타 느린 화면 중에 그물이 와서 묶던 것 — 족장 그물과 같게, 버그 점검 2026-12-09)
+        private Projectile flyingNet;
+
+        private void DropFlyingNet()
+        {
+            if (flyingNet == null) return; // 이미 맞았거나 사거리 끝 (Unity null)
+            Destroy(flyingNet.gameObject);
+            flyingNet = null;
+        }
+
         protected override void OnDied()
         {
+            DropFlyingNet();
             if (drawing) EnemySquash.For(gameObject).Cancel();
             drawing = recovering = false;
             Aiming.Remove(this);
@@ -127,6 +138,7 @@ namespace IBlameYou.Enemies
         {
             base.OnDestroy();
             Aiming.Remove(this);
+            DropFlyingNet();
         }
 
         private void UpdateShot(Transform target)
@@ -213,6 +225,7 @@ namespace IBlameYou.Enemies
             {
                 var net = NetShot.Launch(Stats, origin, direction, shootRange * 1.4f);
                 if (net != null && transform.parent != null) net.transform.SetParent(transform.parent, true); // 방이 치워지면 같이
+                flyingNet = net;
                 return;
             }
 
