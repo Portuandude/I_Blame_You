@@ -309,7 +309,7 @@ namespace IBlameYou.Systems
             // 무피해 돌파 (2026-12-08 가안, FlawlessClearRule): 문이 닫힌 뒤 피해를 안 받았으면 골드 조금 더 (스테이지마다 늘어남)
             bool flawless = enteredPlayer != null && FlawlessClearRule.Earns(IBlameYou.Core.RunStats.DamageTaken - damageAtLock, bossFight, spawns.Count);
             int flawlessGold = flawless
-                ? IBlameYou.Core.RunGold.OnCoinPile(enteredPlayer, new Vector3(area.center.x, area.yMin + 2.5f, 0f), FlawlessClearRule.GoldFor(IBlameYou.Core.GameSession.Stage)) : 0;
+                ? IBlameYou.Core.RunGold.OnCoinPile(enteredPlayer, new Vector3(area.center.x + 1.5f, area.yMin + 2.5f, 0f), FlawlessClearRule.GoldFor(IBlameYou.Core.GameSession.Stage)) : 0;
             string notice = bonus > 0
                 ? $"{ClearNotice(clearTime)} 매복 돌파 골드 +{bonus}{(AmbushRule.IsFastClear(clearTime) ? " (빠른 돌파!)" : "")}"
                 : ClearNotice(clearTime);
