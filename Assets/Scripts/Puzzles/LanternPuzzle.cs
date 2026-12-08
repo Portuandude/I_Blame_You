@@ -29,7 +29,8 @@ namespace IBlameYou.Puzzles
         private bool mirror;
         private Action onSolved;
         private float fadeSeconds; // 꺼지는 등불 (LanternFadeRule, 스테이지 3부터). 0 = 꺼지지 않음
-        private float firstLitAt;  // 첫 등불을 켠 때 (Time.time)
+        private float firstLitAt;  // 첫 등불을 켠 때 (Time.time). 플레이어가 방 밖에 있는 동안은 그만큼 뒤로 민다 (시간 멈춤)
+        private Func<bool> playerInRoom; // null = 늘 방 안으로 본다
         private int lastWarnTick = -1;
 
         private static readonly Color MuralStone = new Color(0.36f, 0.33f, 0.42f, 1f);
@@ -44,7 +45,7 @@ namespace IBlameYou.Puzzles
         // muralBottom: 벽화(거울이면 거울) 가운데 아래 (월드, 바닥). solved면 처음부터 모두 켜진 채로.
         // mirror: "거울 룬" — 벽화 대신 높이 걸린 거울이 켜는 순서를 좌우 뒤집힌 자리의 그림으로 차례로 깜빡여 보인다.
         public static LanternPuzzle Create(Transform parent, IList<LanternSpec> specs, Vector2 muralBottom, bool alreadySolved, Action onSolved,
-            bool mirror = false, float fadeSeconds = 0f)
+            bool mirror = false, float fadeSeconds = 0f, Func<bool> playerInRoom = null)
         {
             var go = new GameObject("LanternPuzzle");
             go.transform.SetParent(parent, false);
@@ -53,6 +54,7 @@ namespace IBlameYou.Puzzles
             puzzle.solved = alreadySolved;
             puzzle.mirror = mirror;
             puzzle.fadeSeconds = fadeSeconds;
+            puzzle.playerInRoom = playerInRoom;
 
             var sorted = new List<LanternSpec>(specs);
             sorted.Sort((a, b) => a.Order.CompareTo(b.Order));
@@ -173,6 +175,8 @@ namespace IBlameYou.Puzzles
         private void UpdateFade()
         {
             if (fadeSeconds <= 0f) return;
+            // 플레이어가 방을 나가 있는 동안은 시간이 멈춘다 (돌아오면 남은 시간부터)
+            firstLitAt = LanternFadeRule.PausedStart(firstLitAt, Time.deltaTime, playerInRoom == null || playerInRoom(), step, solved);
             float elapsed = Time.time - firstLitAt;
             if (LanternFadeRule.ShouldFade(fadeSeconds, step, solved, elapsed))
             {
