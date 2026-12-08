@@ -91,6 +91,7 @@ namespace IBlameYou.Enemies
             Vector2 from = Hand();
             var net = NetShot.Launch(stats, from, (Vector2)target.position + Vector2.up * 0.5f - from, KoboldChiefRules.NetMaxRange * 1.5f);
             flyingNet = net;
+            if (net != null) net.Parryable = false; // 족장 그물은 쳐내지 못한다 (보스 패턴은 피해야 함, 2026-12-08 쳐내기 가안)
             if (net != null && transform.parent != null) net.transform.SetParent(transform.parent, true); // 방이 치워지면 날던 그물도 같이
         }
     }
