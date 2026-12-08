@@ -23,6 +23,15 @@ namespace IBlameYou.UI
         private int choiceUnlockFrame = -1; // 닫는 프레임에 누른 숫자 키·클릭이 스킬 입력으로 새지 않게 이 프레임부터 잠금을 푼다 (유물 창과 같음)
         private readonly Rect[] choiceRects = new Rect[4];
         private const float ChoiceResultHold = 1.2f; // 결과를 보여 주고 닫기까지
+        // 온라인에서 아루가 고른 뒤 친구(벨)가 이만큼 고르지 않으면 호스트 마우스로 벨 몫도 고를 수 있다 (친구가 자리를 비우면 게임이 멈춘 채 갇히던 것, 버그 점검 2026-12-09)
+        private const float RemoteChoiceFallback = 20f;
+        private float choiceAPickedAt = -1f;
+        private int choicePickFrame = -1; // 아루가 고른 프레임: 같은 프레임의 마우스 클릭은 벨 몫으로 받지 않는다 (개발자 모드에서 한 번에 둘 다 고르던 것)
+
+        // 호스트 마우스가 벨 몫을 고를 수 있는지
+        private bool HostMayPickB(bool dev) =>
+            dev ? choiceA >= 0
+            : !IBlameYou.Net.P2Input.Remote || (choiceA >= 0 && choiceAPickedAt >= 0f && Time.unscaledTime - choiceAPickedAt >= RemoteChoiceFallback);
 
         private void InitializeChoice() => StageEvents.ChoiceRequested = OpenChoice;
 
@@ -40,6 +49,7 @@ namespace IBlameYou.UI
             choiceAlignment = alignment;
             choiceDone = done;
             choiceA = choiceB = choiceResult = -1;
+            choiceAPickedAt = -1f;
             choiceSpun = false;
             choiceDecidedAt = -1f;
             choiceOpenedAt = Time.unscaledTime;
@@ -59,7 +69,12 @@ namespace IBlameYou.UI
             Time.timeScale = 1f;
             if (finished) choiceUnlockFrame = Time.frameCount + 1;
             else if (!deathHandled && !stageCleared) control.Locked = false;
-            if (!finished) return; // 쓰러짐·클리어로 닫히면 행동도 선악도도 없던 일
+            if (!finished)
+            {
+                // 쓰러짐·클리어로 닫히면 행동도 선악도도 없던 일. 부른 쪽이 "창이 열려 있음" 상태를 풀 수 있게 -1로 알린다 (버그 점검 2026-12-09)
+                done?.Invoke(-1);
+                return;
+            }
             IBlameYou.Core.SaveData.AddAlignment("A", ChoiceRouletteRule.AlignmentDelta(choiceAlignment, choiceA));
             IBlameYou.Core.SaveData.AddAlignment("B", ChoiceRouletteRule.AlignmentDelta(choiceAlignment, choiceB));
             IBlameYou.Core.Achievements.Report(AchievementStat.Choices, 1); // 업적 "둘이서 정하기"
@@ -114,7 +129,12 @@ namespace IBlameYou.UI
 
         private void PickChoice(bool playerA, int index)
         {
-            if (playerA) choiceA = index;
+            if (playerA)
+            {
+                choiceA = index;
+                choiceAPickedAt = Time.unscaledTime;
+                choicePickFrame = Time.frameCount;
+            }
             else choiceB = index;
             GameAudio.PlaySfx("UiClick", 0.7f, 0.04f);
             if (choiceA < 0 || choiceB < 0) return;
@@ -167,7 +187,7 @@ namespace IBlameYou.UI
                 var row = new Rect(rect.x + 20f, rect.y + 84f + i * (rowHeight + 8f), rect.width - 40f, rowHeight);
                 choiceRects[i] = row;
                 if (i == lit) CuteButton.DrawSelection(row);
-                bool clickable = choiceResult < 0 && choiceB < 0 && (dev ? choiceA >= 0 : !IBlameYou.Net.P2Input.Remote)
+                bool clickable = choiceResult < 0 && choiceB < 0 && HostMayPickB(dev) && (!dev || Time.frameCount != choicePickFrame)
                     && Time.frameCount > choiceOpenedFrame && Time.unscaledTime - choiceOpenedAt >= 0.4f; // 창이 열릴 때 누르고 있던 클릭으로 고르지 않게 (키와 같은 0.4초, 버그 점검 2026-11-24)
                 // 버튼 글자에는 누가 골랐는지 넣지 않는다 (몰래 고르기). 결과가 나오면 아루·벨이 고른 것을 보여 준다
                 string text = $"{i + 1}. {choiceOptions[i]}";
