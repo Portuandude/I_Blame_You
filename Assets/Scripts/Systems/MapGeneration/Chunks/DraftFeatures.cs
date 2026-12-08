@@ -1,0 +1,85 @@
+namespace IBlameYou.Systems
+{
+    // 가안 켜기·끄기 (2026-12-07 자동 개발): 사람 플레이 확인을 기다리는 가안(새 적·변이·뒤 스테이지 장치)을 하나씩 끄고 켜서
+    // 비교해 볼 수 있게 한다. 기본은 모두 켬 (지금까지와 같음). 끄면 그 가안이 생기기 전의 동작으로 돌아간다.
+    // 값은 Core/DraftFeatureSettings가 PlayerPrefs에 저장·불러오고, 시작 화면 "가안 켜기·끄기" 창(Core/DraftFeaturesWindow)에서 바꾼다.
+    // 스테이지 방 배치는 판을 시작할 때(쉼터에서 미리 만들 때 포함) 읽으므로, 바꾼 값은 다음에 만드는 스테이지부터 적용된다.
+    // 온라인에서는 호스트 값만 쓰인다 (적·지형을 호스트가 만든다).
+    public enum DraftFeature
+    {
+        BombGoblin,    // 폭탄 고블린 (2026-12-06): 숲 고블린 자리 일부
+        KoboldShaman,  // 코볼트 주술사 (2026-12-07): 숲 정예 자리 반반
+        BurrowKobold,  // 땅굴 코볼트 (2026-12-07): 숲 병사 자리 일부
+        ForestBat,     // 덤불 박쥐 (2026-12-07): 숲 슬라임 자리 일부
+        EliteAffix,    // 정예 변이 날쌘·단단한·성난 (스테이지 3~5)
+        ThreeWargs,    // 스테이지 4·5 보스 방 와르그 셋
+        MidBossTempo,  // 스테이지 3~5 중간보스 박자
+        LanternFade,   // 꺼지는 등불 (스테이지 3~)
+        WindBoxDrift,  // 되밀리는 바람 상자 (스테이지 3~)
+        RollingLogs,   // 굴러오는 통나무 (스테이지 3~)
+        ComboStrike    // 연계 베기 (벨 마법 1.2초 안 → 아루 베기 1.3배)
+    }
+
+    public static class DraftFeatures
+    {
+        public static readonly DraftFeature[] All =
+        {
+            DraftFeature.BombGoblin, DraftFeature.KoboldShaman, DraftFeature.BurrowKobold, DraftFeature.ForestBat,
+            DraftFeature.EliteAffix, DraftFeature.ThreeWargs, DraftFeature.MidBossTempo, DraftFeature.LanternFade,
+            DraftFeature.WindBoxDrift, DraftFeature.RollingLogs, DraftFeature.ComboStrike
+        };
+
+        // 꺼진 것만 표시 (기본 false = 켬). 판 생성이 백그라운드 스레드에서 읽어도 bool 한 칸이라 안전하다.
+        private static readonly bool[] off = new bool[All.Length];
+
+        public static bool On(DraftFeature feature)
+        {
+            int i = (int)feature;
+            return i < 0 || i >= off.Length || !off[i];
+        }
+
+        public static void Set(DraftFeature feature, bool on)
+        {
+            int i = (int)feature;
+            if (i >= 0 && i < off.Length) off[i] = !on;
+        }
+
+        // 모두 켬 (테스트 정리·"모두 켜기" 버튼)
+        public static void Reset()
+        {
+            for (int i = 0; i < off.Length; i++) off[i] = false;
+        }
+
+        public static int OffCount
+        {
+            get
+            {
+                int n = 0;
+                foreach (bool o in off) if (o) n++;
+                return n;
+            }
+        }
+
+        // 저장 키 (번호가 아니라 이름: 나중에 순서를 바꿔도 저장값이 엇갈리지 않게)
+        public static string PrefKey(DraftFeature feature) => "IBY.Draft." + feature;
+
+        public static string Label(DraftFeature feature)
+        {
+            switch (feature)
+            {
+                case DraftFeature.BombGoblin: return "폭탄 고블린 (숲)";
+                case DraftFeature.KoboldShaman: return "코볼트 주술사 (숲 정예)";
+                case DraftFeature.BurrowKobold: return "땅굴 코볼트 (숲)";
+                case DraftFeature.ForestBat: return "덤불 박쥐 (숲)";
+                case DraftFeature.EliteAffix: return "정예 변이 (스테이지 3~5)";
+                case DraftFeature.ThreeWargs: return "보스 방 와르그 셋 (스테이지 4·5)";
+                case DraftFeature.MidBossTempo: return "중간보스 빨라짐 (스테이지 3~5)";
+                case DraftFeature.LanternFade: return "꺼지는 등불 (스테이지 3~5)";
+                case DraftFeature.WindBoxDrift: return "되밀리는 바람 상자 (스테이지 3~5)";
+                case DraftFeature.RollingLogs: return "굴러오는 통나무 (스테이지 3~5)";
+                case DraftFeature.ComboStrike: return "연계 베기 (벨 마법 → 아루 베기)";
+                default: return feature.ToString();
+            }
+        }
+    }
+}

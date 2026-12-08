@@ -35,7 +35,7 @@ namespace IBlameYou.Systems
 
         public static double ChanceFor(int stage)
         {
-            if (stage < MinStage) return 0.0;
+            if (stage < MinStage || !DraftFeatures.On(DraftFeature.EliteAffix)) return 0.0;
             if (stage == MinStage) return 0.5;
             if (stage == MinStage + 1) return 0.75;
             return 1.0;

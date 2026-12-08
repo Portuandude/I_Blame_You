@@ -12,7 +12,7 @@ namespace IBlameYou.Systems
         public const float MaxTime = 2.4f;
         public const float SpinPerUnit = 140f; // 굴러간 거리 1유닛마다 도는 각도 (그림)
 
-        public static bool Rolls(int stage) => stage >= FirstStage;
+        public static bool Rolls(int stage) => stage >= FirstStage && DraftFeatures.On(DraftFeature.RollingLogs);
 
         // 굴러갈 방향: 플레이어가 있는 쪽 (바로 아래면 오른쪽)
         public static int Direction(float playerDx) => playerDx < 0f ? -1 : 1;
