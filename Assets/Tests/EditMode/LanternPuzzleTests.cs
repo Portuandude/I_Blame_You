@@ -132,16 +132,17 @@ namespace IBlameYou.Tests
 
         [Test]
         // 방어막 다리 방은 방어막과 함께 빠졌다 (2026-11-16). 바람 상자(2026-11-22)·상성 금고(2026-12-06)·떠도는 정령(2026-12-07)이 더해졌다:
-        // 숨은 발판(2026-12-08)도 더해져 둘째 퍼즐은 여섯 중 하나 (시드 % 6)
-        public void SecondPuzzleCyclesThroughSixKinds()
+        // 숨은 발판(2026-12-08)·메아리 종(2026-12-08 20:22)도 더해져 둘째 퍼즐은 일곱 중 하나 (시드 % 7)
+        public void SecondPuzzleCyclesThroughSevenKinds()
         {
             Assert.AreEqual(ChunkKind.WindBoxPuzzle, RoomLayout.DeductionPuzzle(2));
             Assert.AreEqual(ChunkKind.CounterPuzzle, RoomLayout.DeductionPuzzle(3));
             Assert.AreEqual(ChunkKind.WispPuzzle, RoomLayout.DeductionPuzzle(4));
             Assert.AreEqual(ChunkKind.ShadowStepPuzzle, RoomLayout.DeductionPuzzle(5));
-            Assert.AreEqual(ChunkKind.LanternPuzzle, RoomLayout.DeductionPuzzle(6));
-            Assert.AreEqual(ChunkKind.ShadowStepPuzzle, RoomLayout.DeductionPuzzle(-1));
-            Assert.AreEqual(ChunkKind.WispPuzzle, RoomLayout.DeductionPuzzle(-2));
+            Assert.AreEqual(ChunkKind.EchoBellPuzzle, RoomLayout.DeductionPuzzle(6));
+            Assert.AreEqual(ChunkKind.LanternPuzzle, RoomLayout.DeductionPuzzle(7));
+            Assert.AreEqual(ChunkKind.EchoBellPuzzle, RoomLayout.DeductionPuzzle(-1));
+            Assert.AreEqual(ChunkKind.ShadowStepPuzzle, RoomLayout.DeductionPuzzle(-2));
             for (int seed = 0; seed < 20; seed++)
                 CollectionAssert.Contains(RoomLayout.SecondPuzzles, RoomLayout.DeductionPuzzle(seed));
             var stage = FeatureTestStage.Build();

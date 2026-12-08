@@ -99,6 +99,7 @@ namespace IBlameYou.Tests
                 Assert.AreNotEqual(ChunkKind.ShadowStepPuzzle, RoomLayout.FirstPuzzle(seed), $"seed {seed}");
                 Assert.AreNotEqual(RoomLayout.DeductionPuzzle(seed), RoomLayout.FirstPuzzle(seed), $"seed {seed}");
             }
+            DraftFeatures.Set(DraftFeature.EchoBellPuzzle, false); // 메아리 종(2026-12-08 20:22)도 끄면 예전 다섯 종류
             Assert.AreEqual(ChunkKind.LanternPuzzle, RoomLayout.DeductionPuzzle(5), "끄면 예전 시드 % 5");
             DraftFeatures.Reset();
             Assert.IsTrue(FlawlessClearRule.Earns(0f, false, 3));
