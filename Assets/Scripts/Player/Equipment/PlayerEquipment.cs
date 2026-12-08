@@ -67,12 +67,16 @@ namespace IBlameYou.Player
             return old;
         }
 
-        private void Apply(List<StatValue> stats, float sign)
+        private void Apply(List<StatValue> stats, float sign) => ApplyStats(gameObject, stats, sign);
+
+        // 장비 능력치 더하기·빼기 (sign = 1 / -1). 오늘의 특식(StageMeal)도 같은 길로 더한다.
+        public static void ApplyStats(GameObject player, IList<StatValue> stats, float sign)
         {
-            var combat = GetComponent<CombatStats>();
-            var health = GetComponent<HealthSystem>();
-            var mana = GetComponent<ManaSystem>();
-            var stamina = GetComponent<StaminaSystem>();
+            if (player == null || stats == null) return;
+            var combat = player.GetComponent<CombatStats>();
+            var health = player.GetComponent<HealthSystem>();
+            var mana = player.GetComponent<ManaSystem>();
+            var stamina = player.GetComponent<StaminaSystem>();
             foreach (var s in stats)
             {
                 float v = s.Value * sign;
