@@ -58,6 +58,8 @@
 - DONE (claude/project-thread-mey1ne): 숲 새 정예 "코볼트 주술사" 가안 — 숲 정예 자리 반반(대전사/주술사), 거리 지키기·순간이동·부하 코볼트·치유 북(불로 끊김)·가시 씨앗, 도감 17종, 업적 "북 치기 그만"(41개). 남은 것: 사람 확인 — 넣을지·수치, 정식 그림(아트 BLOCKED)
 - DONE (claude/project-thread-mey1ne): 씬 나누기 I5 1단계 — 처음 씬 = Boot, 판 하나 = 실행 중 만든 스테이지 씬(`Core/StageScene`, .unity 파일 없음), 쉼터·다시 시작·재도전 때 씬을 내리고 `Resources.UnloadUnusedAssets`, 쉼터 창이 열린 동안 다음 스테이지 방 배치·지형을 백그라운드 스레드로 미리 만듦(`Chunks/StagePrebuild`). 남은 것: 스테이지별 그림·소리 묶음(정식 그림 뒤), 사람 플레이 확인 — 쉼터 → 출발이 끊김 없이 되는지
 - DONE (claude/project-thread-x3wsql): 마을 식당 "오늘의 특식" 가안 — 메뉴 여섯째 줄, 스테이지마다 7종 중 하나, 이번 스테이지 동안 능력치, 스테이지에 한 번. 남은 것: 사람 확인 — 넣을지·값·수치, 아이콘(아트 BLOCKED)
+- DONE (claude/project-thread-x3wsql): 무피해 돌파 가안 (문이 닫힌 뒤 피해 없이 돌파하면 골드 6~18, 보스·중간보스 제외, 업적 "털끝 하나 안 다침" 46개, 기록 줄). 남은 것: 사람 확인 — 넣을지·양
+- DONE (claude/project-thread-x3wsql, 12-07 15:22 실행 브랜치에서 가져옴): 되밀리는 바람 상자도 방 밖에선 시간 멈춤, 키네마틱 몸에 길찾기 점프 속도 안 줌(땅굴 코볼트 떠오름)
 - DONE (claude/project-thread-x3wsql): 꺼지는 등불 시간이 방 밖에서는 멈춤 (지난 실행 LOW)
 - 나중에: UI 정식 이전(스테이지 2 뒤), 스팀 업적·클라우드 저장(스팀 등록 뒤)
 
