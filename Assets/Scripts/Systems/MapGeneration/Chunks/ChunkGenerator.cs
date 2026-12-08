@@ -56,6 +56,7 @@ namespace IBlameYou.Systems
                 case ChunkKind.WindBoxPuzzle: BuildWindBoxPuzzle(chunk, heights, rng); break;
                 case ChunkKind.CounterPuzzle: BuildCounterPuzzle(chunk, heights, rng); break;
                 case ChunkKind.WispPuzzle: BuildWispPuzzle(chunk, heights, rng); break;
+                case ChunkKind.ShadowStepPuzzle: BuildShadowStepPuzzle(chunk, heights, rng); break;
                 case ChunkKind.Boss: BuildBoss(chunk, heights); break;
                 default: Flat(heights, entryHeight); break;
             }
@@ -83,6 +84,7 @@ namespace IBlameYou.Systems
             if (kind == ChunkKind.WindBoxPuzzle) AddWindBoxPuzzle(chunk, entryHeight, new Random(Hash(index, 7, 0)));
             if (kind == ChunkKind.CounterPuzzle) AddCounterPuzzle(chunk, entryHeight, new Random(Hash(index, 7, 0)));
             if (kind == ChunkKind.WispPuzzle) AddWispPuzzle(chunk, entryHeight, new Random(Hash(index, 7, 0)));
+            if (kind == ChunkKind.ShadowStepPuzzle) AddShadowStepPuzzle(chunk, entryHeight, new Random(Hash(index, 7, 0)));
             chunk.ExitHeight = entryHeight;
             return chunk;
         }

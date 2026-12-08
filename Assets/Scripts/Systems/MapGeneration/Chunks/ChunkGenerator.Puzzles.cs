@@ -144,6 +144,35 @@ namespace IBlameYou.Systems
             chunk.AddFeature(FeatureKind.PuzzleChest, LanternChestX, ground);
         }
 
+        // 퍼즐 방 "숨은 발판" (2026-12-08 가안, ShadowStepRules): 평지 + 한쪽(시드) 높은 선반(지형 한쪽 발판) 위 유물 상자 자리.
+        // 선반으로 오르는 계단 발판 셋은 지형이 아니라 씬에서만 생기는 숨은 발판(ShadowStep)이다 — 검증기는 보지 않는다 (못 풀어도 지나감).
+        // 마지막 발판 왼쪽 한 칸 ~ 선반 오른쪽 한 칸은 마력 안개 (순간이동·대시로 선반에 못 오른다).
+        private static void BuildShadowStepPuzzle(ChunkData chunk, int[] heights, Random rng)
+        {
+            int ground = chunk.EntryHeight;
+            Flat(heights, ground);
+            ApplyHeights(chunk, heights);
+            AddShadowStepPuzzle(chunk, ground, rng);
+        }
+
+        private static void AddShadowStepPuzzle(ChunkData chunk, int ground, Random rng)
+        {
+            bool right = rng.Next(2) == 0;
+            int pattern = rng.Next(ShadowStepRules.PatternCount);
+            int ledgeX0 = ShadowStepRules.LedgeX0(right, W);
+            int ledgeX1 = ledgeX0 + ShadowStepRules.LedgeWidth - 1;
+            int ledgeRow = ground + ShadowStepRules.LedgeRise;
+            chunk.SetRow(ledgeX0, ledgeX1, ledgeRow - 1, StageTile.Platform);
+            for (int i = 0; i < ShadowStepRules.StepCount; i++)
+                chunk.AddFeature(FeatureKind.ShadowStep, ShadowStepRules.StepX0(pattern, i, right, W), ShadowStepRules.StepRow(ground, i), ShadowStepRules.StepWidth);
+            int lastX0 = ShadowStepRules.StepX0(pattern, ShadowStepRules.StepCount - 1, right, W);
+            int wardX0 = Math.Min(lastX0, ledgeX0) - ShadowStepRules.WardMargin;
+            int wardX1 = Math.Max(lastX0 + ShadowStepRules.StepWidth - 1, ledgeX1) + ShadowStepRules.WardMargin;
+            chunk.AddFeature(FeatureKind.BlinkWard, wardX0, 0, wardX1 - wardX0 + 1);
+            chunk.AddFeature(FeatureKind.ShadowLedge, ledgeX0, ledgeRow, ShadowStepRules.LedgeWidth);
+            chunk.AddFeature(FeatureKind.PuzzleChest, ledgeX0 + (right ? 1 : 2), ledgeRow); // 장비는 상자 오른쪽 1.6칸 (선반 안)
+        }
+
         // 퍼즐 방 "상성 금고" (2026-12-06, Docs/PuzzleRoomDesign.md 2절 5번). 한쪽(시드)에 선반 위 금고: 바닥 위로 뜬 단단한 바닥·뒷벽·지붕 안에
         // 유물 상자 자리가 있고, 앞을 봉인문(CounterGate)이 막는다. 문의 두 문양은 "막는 속성"이고, 여는 것은 그 속성을 이기는 마법이다
         // (물 > 불 > 무 > 바람 > 땅 > 물, CounterPuzzleRules). 반대쪽 벽에는 상성 고리 벽화(CounterMural)가 단서로 걸린다.
