@@ -41,7 +41,7 @@ namespace IBlameYou.Systems
         {
             if (roll < koboldChance) return StageEnemy.Kobold;
             double rest = (roll - koboldChance) / Math.Max(1e-6, 1.0 - koboldChance);
-            return difficulty >= MinDifficulty && rest < Chance ? StageEnemy.BurrowKobold : StageEnemy.GoblinSoldier;
+            return DraftFeatures.On(DraftFeature.BurrowKobold) && difficulty >= MinDifficulty && rest < Chance ? StageEnemy.BurrowKobold : StageEnemy.GoblinSoldier;
         }
     }
 }

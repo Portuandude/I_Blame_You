@@ -12,7 +12,7 @@ namespace IBlameYou.Systems
 
         public static float DriftSeconds(int stage)
         {
-            if (stage < FirstStage) return 0f;
+            if (stage < FirstStage || !DraftFeatures.On(DraftFeature.WindBoxDrift)) return 0f;
             int i = stage - FirstStage;
             return Seconds[i < Seconds.Length ? i : Seconds.Length - 1];
         }

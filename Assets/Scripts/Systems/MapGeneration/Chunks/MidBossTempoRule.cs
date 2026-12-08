@@ -11,7 +11,7 @@ namespace IBlameYou.Systems
         public const float MinColorInterval = 6f; // 프리즘 젤리 색 바뀜은 이보다 짧아지지 않는다 (상성을 읽을 틈)
 
         public static float AttackSpeed(int stage) =>
-            stage < FirstStage ? 1f : 1f + StepPerStage * (StageRoster.Clamp(stage) - FirstStage + 1);
+            stage < FirstStage || !DraftFeatures.On(DraftFeature.MidBossTempo) ? 1f : 1f + StepPerStage * (StageRoster.Clamp(stage) - FirstStage + 1);
 
         public static float ColorInterval(float baseInterval, float attackSpeed)
         {

@@ -33,6 +33,7 @@ namespace IBlameYou.Enemies
         public static EliteAffixMark Attach(EnemyController enemy, EliteAffix affix)
         {
             if (enemy == null || affix == EliteAffix.None) return null;
+            if (enemy.GetComponent<EliteAffixMark>() != null) return null; // 두 번 붙이면 배율·체력이 겹쳐 곱해진다 (버그 점검 2026-12-07)
             var mark = enemy.gameObject.AddComponent<EliteAffixMark>();
             mark.Apply(affix);
             return mark;

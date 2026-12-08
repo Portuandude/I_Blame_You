@@ -13,7 +13,7 @@ namespace IBlameYou.Systems
         // 이 스테이지의 꺼지는 시간. 0 = 꺼지지 않음.
         public static float FadeSeconds(int stage)
         {
-            if (stage < FirstStage) return 0f;
+            if (stage < FirstStage || !DraftFeatures.On(DraftFeature.LanternFade)) return 0f;
             int i = stage - FirstStage;
             return Seconds[i < Seconds.Length ? i : Seconds.Length - 1];
         }

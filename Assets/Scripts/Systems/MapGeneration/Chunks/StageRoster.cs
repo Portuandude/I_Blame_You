@@ -24,7 +24,7 @@ namespace IBlameYou.Systems
         public const int ExtraWargStage = 4;         // 이 스테이지부터 와르그 하나 더 (2026-12-07 가안 — 3~5 테마 전까지 뒤 스테이지 보스를 조금 다르게)
         public const int ExtraWargOffset = 3;        // 셋째 와르그: 족장 한쪽(시드로) 가까이
 
-        public static int WargCount(int stage) => Clamp(stage) >= ExtraWargStage ? 3 : 2;
+        public static int WargCount(int stage) => Clamp(stage) >= ExtraWargStage && DraftFeatures.On(DraftFeature.ThreeWargs) ? 3 : 2;
 
         public static int Clamp(int stage) => Math.Max(FirstStage, Math.Min(LastStage, stage));
 
@@ -61,10 +61,11 @@ namespace IBlameYou.Systems
                     if (kind == StageEnemy.Slime)
                     {
                         // 슬라임 자리의 일부는 덤불 박쥐 (2026-12-07 가안). 나머지는 다시 펴서 고블린 자리와 같은 규칙
-                        if (ForestBatRule.IsSlimeSlotBat(rest, difficulty)) return StageEnemy.ForestBat;
-                        if (difficulty >= ForestBatRule.MinDifficulty) rest = (rest - ForestBatRule.Chance) / (1.0 - ForestBatRule.Chance);
+                        bool bats = DraftFeatures.On(DraftFeature.ForestBat); // 끄면 박쥐 자리 없이 예전 나눔 그대로 (가안 켜기·끄기)
+                        if (bats && ForestBatRule.IsSlimeSlotBat(rest, difficulty)) return StageEnemy.ForestBat;
+                        if (bats && difficulty >= ForestBatRule.MinDifficulty) rest = (rest - ForestBatRule.Chance) / (1.0 - ForestBatRule.Chance);
                     }
-                    return difficulty >= BombGoblinMinDifficulty && rest < BombGoblinChance ? StageEnemy.BombGoblin : StageEnemy.Goblin;
+                    return DraftFeatures.On(DraftFeature.BombGoblin) && difficulty >= BombGoblinMinDifficulty && rest < BombGoblinChance ? StageEnemy.BombGoblin : StageEnemy.Goblin;
                 }
                 case StageEnemy.GoblinSoldier:
                     return BurrowKoboldRule.ForestSoldier(roll, KoboldChance(difficulty), difficulty); // 깊은 곳 일부는 땅굴 코볼트 (2026-12-07 가안)
@@ -72,7 +73,7 @@ namespace IBlameYou.Systems
                     return difficulty >= KoboldNetterMinDifficulty && roll < NetterChance ? StageEnemy.KoboldNetter : StageEnemy.GoblinArcher;
                 case StageEnemy.MotherSlime:
                 case StageEnemy.GoblinWarrior:
-                    return KoboldShamanRule.ForestElite(roll); // 고블린 대전사 또는 코볼트 주술사 (2026-12-07 가안, 반반)
+                    return DraftFeatures.On(DraftFeature.KoboldShaman) ? KoboldShamanRule.ForestElite(roll) : StageEnemy.GoblinWarrior; // 고블린 대전사 또는 코볼트 주술사 (2026-12-07 가안, 반반)
                 case StageEnemy.SlimeKing:
                     return StageEnemy.KoboldChief;
                 default:

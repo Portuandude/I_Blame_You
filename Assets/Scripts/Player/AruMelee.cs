@@ -64,7 +64,7 @@ namespace IBlameYou.Player
                 var target = overlaps[i].GetComponentInParent<HealthSystem>();
                 if (target == null || target == health || target.IsDead || !struck.Add(target)) continue;
                 if (target.GetComponent<EnemyController>() == null) { struck.Remove(target); continue; }
-                bool combo = AruActionRules.IsCombo(Time.time, target.LastPlayerMagicTime); // 벨 마법이 막 맞은 적 (연계 베기, 가안)
+                bool combo = IBlameYou.Systems.DraftFeatures.On(IBlameYou.Systems.DraftFeature.ComboStrike) && AruActionRules.IsCombo(Time.time, target.LastPlayerMagicTime); // 벨 마법이 막 맞은 적 (연계 베기, 가안)
                 DamageCalculator.Strike(stats, target, DamageKind.Physical, Element.Neutral,
                     AruActionRules.MeleeMultiplier * (combo ? AruActionRules.ComboMultiplier : 1f));
                 if (combo)
