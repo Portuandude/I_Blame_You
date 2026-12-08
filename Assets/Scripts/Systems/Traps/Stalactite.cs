@@ -57,6 +57,7 @@ namespace IBlameYou.Systems
         private Vector2[] pebbleVelocity;
         private int nextPebble;
         private BoxCollider2D shotZone; // 마법을 받는 둘레 (매달린 동안만 켜짐)
+        public static event System.Action EnemyCrushed; // 떨어진(구른) 종유석·통나무가 적을 쓰러뜨렸다 (업적 "머리 조심")
 
         // 숲 "떨어지는 통나무" (스테이지 2, 2026-11-24 사람 결정 C1): 종유석과 같은 동작에 가로로 긴 갈색 통나무 몸 (임시 그림, 아트 규칙).
         // 나뭇가지에 걸린 통나무라 천장이 없어도 된다 (ForestDressing이 바닥 위 빈 칸에 매단다).
@@ -356,6 +357,7 @@ namespace IBlameYou.Systems
             if (health == null || health.IsDead || health.IsInvulnerable) return;
 
             DamageCalculator.Strike(TrapCommon.Source, enemy, DamageKind.Physical, Element.Neutral, EnemyDamageMultiplier);
+            if (health.IsDead) EnemyCrushed?.Invoke();
             PlayEnemyBonk(other.bounds);
             Shatter();
         }
