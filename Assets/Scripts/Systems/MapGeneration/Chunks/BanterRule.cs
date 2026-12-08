@@ -46,6 +46,8 @@ namespace IBlameYou.Systems
         FlawlessClear,  // 전투 구역을 피해 없이 돌파 (2026-12-08, ArenaZone.FlawlessCleared)
         ShadowLit,      // 숨은 발판 방: 불 마법으로 발판을 비춤 (2026-12-08, Puzzles/ShadowStep.FireRevealed)
         TrapCrush,      // 떨어진 종유석·통나무가 적을 쓰러뜨림 (2026-12-08, Traps/Stalactite.EnemyCrushed)
+        FlameDoused,    // 물 마법으로 분출구 불을 끔 (2026-12-08, Traps/FlameJetTrap.Doused)
+        ArrowPlugged,   // 땅 마법으로 화살 발사대를 막음 (2026-12-08, Traps/ArrowTrap.Plugged)
     }
 
     public struct BanterLine
@@ -329,6 +331,16 @@ namespace IBlameYou.Systems
             new[] { "A:우와, 납작해졌다!", "B:내가 노린 거야. 진짜로." },
             new[] { "B:위를 봤어야지.", "A:그 말, 나한테도 하는 거지?" },
         };
+        private static readonly string[][] FlameDousedLines =
+        {
+            new[] { "B:치익. 이걸로 한 번 살려 준 거야.", "A:불 끄는 건 원래 네 일이잖아." },
+            new[] { "A:지금! 지금 지나간다!", "B:뛰어, 금방 다시 마른다!" },
+        };
+        private static readonly string[][] ArrowPluggedLines =
+        {
+            new[] { "B:구멍에 흙 한 줌. 끝.", "A:…처음부터 그렇게 하지 그랬어." },
+            new[] { "A:화살 안 나온다!", "B:5초야. 서둘러." },
+        };
         private static readonly string[][] TrapCrushGloomy =
         {
             new[] { "A:…저렇게 끝나는 거구나.", "B:우리는 아니야. 아직은." },
@@ -414,6 +426,8 @@ namespace IBlameYou.Systems
                 case BanterMoment.FlawlessClear: return gloomy ? FlawlessClearGloomy : FlawlessClearLines;
                 case BanterMoment.ShadowLit: return gloomy ? ShadowLitGloomy : ShadowLitLines;
                 case BanterMoment.TrapCrush: return gloomy ? TrapCrushGloomy : TrapCrushLines;
+                case BanterMoment.FlameDoused: return FlameDousedLines;
+                case BanterMoment.ArrowPlugged: return ArrowPluggedLines;
                 default: return null;
             }
         }
