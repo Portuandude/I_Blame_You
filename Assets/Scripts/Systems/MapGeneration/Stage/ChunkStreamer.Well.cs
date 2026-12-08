@@ -15,7 +15,8 @@ namespace IBlameYou.Systems
         private bool IsWishingWellRoom(int index) => rooms != null && RoomEventRule.IsWishingWellRoom(stage.Seed, rooms.Rooms[index]);
 
         // 미니맵: 들어가 본 방에 아직 쓰지 않은 우물이 있는지
-        public bool HasWishingWellLeft(int index) => IsWishingWellRoom(index) && !wellsUsed.Contains(index);
+        public bool HasWishingWellLeft(int index) => wellsPlaced.Contains(index) && !wellsUsed.Contains(index);
+        private readonly HashSet<int> wellsPlaced = new HashSet<int>(); // 실제로 놓인 방 (미니맵 점)
 
         private void PlaceWishingWell(Transform root, int index)
         {
@@ -25,6 +26,7 @@ namespace IBlameYou.Systems
             var spot = FindStandSpot(index, center, avoidEnemies: true, headroom: 3) ?? FindStandSpot(index, center, avoidEnemies: false, headroom: 3);
             if (!spot.HasValue) return;
             int room = index;
+            wellsPlaced.Add(index);
             int cost = WishingWellRule.Cost(IBlameYou.Core.GameSession.Stage);
             WishingWell.Create(root, spot.Value, cost, wellsUsed.Contains(index),
                 () => WellBlockedReason(room, cost) == null, () => WellBlockedReason(room, cost), () => MakeWish(room, cost, spot.Value));

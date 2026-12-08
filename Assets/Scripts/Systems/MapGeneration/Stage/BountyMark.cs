@@ -130,7 +130,10 @@ namespace IBlameYou.Systems
             var at = HeadTop();
             if (holder != null) Destroy(holder.gameObject);
             if (!BountyRule.Earns(Time.time - startedAt)) return;
-            int paid = RunGold.OnCoinPile(player != null ? player() : null, at, gold);
+            var target = player != null ? player() : null;
+            var targetHealth = target != null ? target.GetComponent<HealthSystem>() : null;
+            if (targetHealth == null || targetHealth.IsDead) return; // 쓰러진 뒤 날아간 마법으로 쓰러뜨렸으면 현상금 없음 (버그 점검 2026-12-09)
+            int paid = RunGold.OnCoinPile(target, at, gold);
             if (paid <= 0) return;
             StageEvents.PostNotice($"현상금 표적 처치! 골드 +{paid}");
             GameAudio.PlaySfx("CoinPile", 0.5f);

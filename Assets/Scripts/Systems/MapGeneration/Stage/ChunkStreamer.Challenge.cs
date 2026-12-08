@@ -11,12 +11,13 @@ namespace IBlameYou.Systems
         private readonly HashSet<int> tabletsUsed = new HashSet<int>();
         private readonly HashSet<int> challengeAccepted = new HashSet<int>();
         private readonly List<ArenaZone> zoneScratch = new List<ArenaZone>();
+        private readonly HashSet<int> tabletsPlaced = new HashSet<int>(); // 실제로 놓인 방 (미니맵 점)
 
         private bool IsChallengeTabletRoom(int index) => rooms != null && RoomEventRule.IsChallengeTabletRoom(stage.Seed, rooms.Rooms[index]);
 
         // 미니맵: 들어가 본 방에 아직 쓰지 않은 도전 석판이 있는지 (싸움을 끝낸 방은 셈하지 않음)
         public bool HasChallengeTabletLeft(int index) =>
-            IsChallengeTabletRoom(index) && !tabletsUsed.Contains(index) && !clearedArenas.Contains(index);
+            tabletsPlaced.Contains(index) && !tabletsUsed.Contains(index) && !clearedArenas.Contains(index);
 
         private void PlaceChallengeTablet(Transform root, int index)
         {
@@ -25,6 +26,7 @@ namespace IBlameYou.Systems
             var spot = FindStandSpot(index, RoomCols(index) / 2, avoidEnemies: true, headroom: 3);
             if (!spot.HasValue) return;
             int room = index;
+            tabletsPlaced.Add(index);
             ChallengeTablet.Create(root, spot.Value, tabletsUsed.Contains(index) || clearedArenas.Contains(index),
                 () => CanChallenge(room), () => OpenChallenge(room));
         }
