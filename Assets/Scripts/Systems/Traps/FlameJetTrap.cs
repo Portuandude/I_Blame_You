@@ -5,6 +5,7 @@ namespace IBlameYou.Systems
     // 바닥 분출구: 쉬다가 → 연기로 예고하고 → 불기둥을 뿜는다. 불기둥에 닿으면 불 속성 피해 + 화상 확률.
     // 예고 동안 불이 솟을 자리에 반투명 주황 기둥 윤곽이 깜빡이고 가까우면 "쉬익"(FlameHiss) 소리가 난다.
     // 불이 꺼지면 잔연기가 잠깐 피어오르고 분출구가 붉게 식는다 (끝났다는 신호, 피해 없음).
+    // 물 마법이 지나가면 바로 꺼지고 잠깐 젖어 뿜지 않는다 (2026-12-08 가안, FlameJetDouseRule, 분출구가 파랗게 물듦).
     public class FlameJetTrap : MonoBehaviour
     {
         private const float IdleTime = 2.2f;
@@ -18,6 +19,7 @@ namespace IBlameYou.Systems
         private const float CoolTime = 0.8f;
         private static readonly Color VentFallbackColor = new Color(0.3f, 0.25f, 0.25f);
         private static readonly Color VentHotColor = new Color(1f, 0.45f, 0.2f);
+        private static readonly Color VentSoakedColor = new Color(0.5f, 0.75f, 1f);
 
         private enum Phase { Idle, Warn, Burn }
 
@@ -32,6 +34,8 @@ namespace IBlameYou.Systems
         private Color smokeColor;
         private Color ventColor; // 그림이면 흰색(원래 색), 그림이 없으면 단색
         private bool cooling;
+        private float soakedUntil = -1f; // 물 마법으로 젖은 동안 (FlameJetDouseRule)
+        private bool wasSoaked;
 
         // position: 분출구가 놓인 바닥 칸의 아래 가운데 (월드). 분출구마다 시작 박자를 다르게 해서 동시에 뿜지 않게 한다.
         public static FlameJetTrap Create(Transform parent, Vector2 position, float phaseOffset)
@@ -69,6 +73,15 @@ namespace IBlameYou.Systems
                 new Vector2(0.8f, ColumnHeight), new Color(1f, 0.55f, 0.15f, 0f), 2);
             trap.preview.gameObject.SetActive(false);
 
+            // 물 마법을 받는 둘레 (불기둥보다 조금 넓게, 늘 켜짐)
+            var douse = new GameObject("DouseZone");
+            douse.transform.SetParent(go.transform, false);
+            var douseBox = douse.AddComponent<BoxCollider2D>();
+            douseBox.isTrigger = true;
+            douseBox.size = new Vector2(1.2f, ColumnHeight + 0.4f);
+            douseBox.offset = new Vector2(0f, ColumnHeight / 2f + 0.2f);
+            douse.AddComponent<FlameJetDouseZone>().Trap = trap;
+
             trap.timer = IdleTime * Mathf.Repeat(phaseOffset, 1f);
             return trap;
         }
@@ -80,6 +93,15 @@ namespace IBlameYou.Systems
             {
                 case Phase.Idle:
                     if (timer >= AfterSmokeTime && smoke.gameObject.activeSelf) smoke.gameObject.SetActive(false);
+                    bool soaked = FlameJetDouseRule.Soaked(soakedUntil, Time.time);
+                    if (soaked)
+                    {
+                        cooling = false;
+                        vent.color = VentSoakedColor;
+                        timer = FlameJetDouseRule.HeldIdleTimer(timer, IdleTime); // 젖은 동안은 쉬는 시간 절반에서 멈춤
+                    }
+                    else if (wasSoaked) vent.color = ventColor; // 말랐다
+                    wasSoaked = soaked;
                     if (cooling)
                     {
                         vent.color = Color.Lerp(VentHotColor, ventColor, Mathf.Clamp01(timer / CoolTime));
@@ -120,6 +142,26 @@ namespace IBlameYou.Systems
                 nextTick = 0f;
                 TrapHitFx.FlameBurst(transform.position + new Vector3(0f, 0.3f, 0f)); // 연출: 솟는 순간 불똥
                 if (PlayerNear()) GameAudio.PlaySfx("Cast_Fire", 0.6f);
+            }
+        }
+
+        // 물 마법이 분출구 둘레를 지나감 (FlameJetDouseZone). 뿜거나 예고 중이면 바로 끄고, 젖은 시간을 처음부터 다시 잰다.
+        public void Douse(Element element)
+        {
+            if (!FlameJetDouseRule.Douses(element == Element.Water)) return;
+            bool wasLit = phase != Phase.Idle;
+            bool wasBurning = phase == Phase.Burn; // 뿜다 꺼지면 Enter가 이미 불씨 연출을 낸다
+            bool fresh = !FlameJetDouseRule.Soaked(soakedUntil, Time.time);
+            soakedUntil = Time.time + FlameJetDouseRule.DouseSeconds;
+            if (wasLit)
+            {
+                Enter(Phase.Idle);
+                timer = AfterSmokeTime * 0.5f; // 잔연기(김)는 조금 남긴다
+            }
+            if (wasLit || fresh)
+            {
+                if (!wasBurning) TrapHitFx.FlameOut(transform.position + new Vector3(0f, 0.3f, 0f)); // 치익 하고 김
+                if (PlayerNear()) GameAudio.PlaySfx("Fizzle", 0.6f, 0.08f);
             }
         }
 
