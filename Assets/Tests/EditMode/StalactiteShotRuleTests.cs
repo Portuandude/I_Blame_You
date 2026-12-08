@@ -42,5 +42,18 @@ namespace IBlameYou.Tests
             for (int i = 0; i < PlayRecordRule.StatCount; i++) listed |= PlayRecordRule.StatAt(i) == AchievementStat.TrapCrushes;
             Assert.IsTrue(listed, "기록 쪽 줄");
         }
+
+        [Test]
+        public void SwordsmanAchievementAndTrapRecords()
+        {
+            var def = AchievementRule.Get(AchievementId.Swordsman);
+            Assert.AreEqual(AchievementStat.ArrowsParried, def.Stat);
+            Assert.IsTrue(AchievementRule.IsCumulative(AchievementStat.ArrowsParried));
+            Assert.IsTrue(AchievementRule.IsCumulative(AchievementStat.TrapsTamed));
+            int found = 0;
+            for (int i = 0; i < PlayRecordRule.StatCount; i++)
+                if (PlayRecordRule.StatAt(i) == AchievementStat.ArrowsParried || PlayRecordRule.StatAt(i) == AchievementStat.TrapsTamed) found++;
+            Assert.AreEqual(2, found);
+        }
     }
 }
