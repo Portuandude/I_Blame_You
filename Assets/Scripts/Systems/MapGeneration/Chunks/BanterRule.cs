@@ -50,6 +50,7 @@ namespace IBlameYou.Systems
         ArrowPlugged,   // 땅 마법으로 화살 발사대를 막음 (2026-12-08, Traps/ArrowTrap.Plugged)
         ArrowParried,   // 아루 베기로 화살·그물을 쳐냄 (2026-12-08, Player/AruMelee.Parried)
         TwinCrystals,   // 쌍둥이 수정을 공명시킴 (2026-12-08, ChunkStreamer.TwinCrystalsSolved)
+        BloodOffered,   // 피의 제단에 피를 바침 (2026-12-08, ChunkStreamer.BloodOffered) — "누구 탓" 거리
     }
 
     public struct BanterLine
@@ -358,6 +359,16 @@ namespace IBlameYou.Systems
         {
             new[] { "B:…같이 울리네. 한 몸이라서.", "A:그 말 좀 그만해." },
         };
+        private static readonly string[][] BloodOfferedLines =
+        {
+            new[] { "A:야! 누가 바치자고 했어?!", "B:W 누른 건 너잖아." },
+            new[] { "B:유물이 좋아야 할 텐데.", "A:안 좋으면 네 탓이야." },
+            new[] { "A:어지러워…", "B:한 몸이라 나도 어지럽거든." },
+        };
+        private static readonly string[][] BloodOfferedGloomy =
+        {
+            new[] { "B:…피 냄새가 익숙해지면 안 되는데.", "A:그러니까 빨리 가자." },
+        };
         private static readonly string[][] TrapCrushGloomy =
         {
             new[] { "A:…저렇게 끝나는 거구나.", "B:우리는 아니야. 아직은." },
@@ -447,6 +458,7 @@ namespace IBlameYou.Systems
                 case BanterMoment.ArrowPlugged: return ArrowPluggedLines;
                 case BanterMoment.ArrowParried: return ArrowParriedLines;
                 case BanterMoment.TwinCrystals: return gloomy ? TwinCrystalGloomy : TwinCrystalLines;
+                case BanterMoment.BloodOffered: return gloomy ? BloodOfferedGloomy : BloodOfferedLines;
                 default: return null;
             }
         }

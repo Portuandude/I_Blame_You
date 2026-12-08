@@ -10,7 +10,7 @@ namespace IBlameYou.Systems
     public static class TwinCrystalRule
     {
         public const float MinDifficulty = 0.15f; // 시작 방 바로 옆은 빼고
-        public const int ChancePercent = 70;      // 조건에 맞는 좌우 전투 방의 70% (좌우 전투 방은 판마다 2개 안팎뿐이라 높게)
+        public const int ChancePercent = 55;      // 조건에 맞는 좌우 전투 방의 55% (좌우 전투 방은 판마다 2개 안팎뿐이라 높게, 피의 제단과 나눔)
         public const float Window = 0.8f;         // 두 수정을 맞힌 시각 차이가 이 안이면 공명
         public const int CrystalOffset = 4;       // 방 가운데 열에서 양옆으로 떨어진 칸
         public const float HoverHeight = 1.1f;    // 바닥에서 떠 있는 높이 (아루 베기 원·벨 마법 높이에 닿게)
