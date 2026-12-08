@@ -34,6 +34,7 @@ namespace IBlameYou.Core
         private readonly KeyBindingsWindow keys = new KeyBindingsWindow(); // P1 조작 키 창 (일시정지 메뉴와 같은 창)
         private readonly RelicCodexWindow codex = new RelicCodexWindow(); // 유물 도감 창 (C 또는 도감 줄 클릭). 게임 중에도 같은 창 (SkillHUD.Codex)
         private readonly OnlineWindow online = new OnlineWindow(); // 온라인 2인 창 (호스트 하기 / 참가하기)
+        private readonly DraftFeaturesWindow drafts = new DraftFeaturesWindow(); // 가안 켜기·끄기 창 (사람 플레이 확인용, 2026-12-07)
         private GUIStyle button;
         private GUIStyle toggle;
         private GUIStyle panel;    // 둥근 패널 (HUD와 같은 Resources/UI/HUD/Panel.png)
@@ -126,17 +127,17 @@ namespace IBlameYou.Core
             GUI.Box(area, GUIContent.none, panel); // 두 겹으로 덜 비치게 (HUD 창과 같은 방식)
 
             var e = Event.current;
-            if (!display.IsOpen && !keys.IsOpen && !online.IsOpen && e.type == EventType.KeyDown && (e.keyCode == KeyCode.C || (codex.IsOpen && e.keyCode == KeyCode.Escape)))
+            if (!display.IsOpen && !keys.IsOpen && !online.IsOpen && !drafts.IsOpen && e.type == EventType.KeyDown && (e.keyCode == KeyCode.C || (codex.IsOpen && e.keyCode == KeyCode.Escape)))
             {
                 if (e.keyCode == KeyCode.C && !codex.IsOpen) codex.Show(devMode); // 다시 열면 고른 칸 없이, 메뉴 토글 모드로 시작
                 else codex.Close(true); // 사람이 닫으면 "통"
                 e.Use();
             }
-            if (!display.IsOpen && !keys.IsOpen && !codex.IsOpen && !online.IsOpen) HandleMenuKeys(e);
+            if (!display.IsOpen && !keys.IsOpen && !codex.IsOpen && !online.IsOpen && !drafts.IsOpen) HandleMenuKeys(e);
             else if (e.type == EventType.KeyUp && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter || e.keyCode == KeyCode.Space))
                 activateKeyHeld = false; // 창이 열린 동안 뗐어도 풀어 둔다 (닫은 뒤 첫 Enter가 무시되지 않게, 리뷰 LOW)
             bool wasEnabled = GUI.enabled;
-            GUI.enabled = !codex.IsOpen && !display.IsOpen && !keys.IsOpen && !online.IsOpen; // 도감·화면 설정·조작 키·온라인 창이 열려 있으면 뒤 메뉴는 누를 수 없게
+            GUI.enabled = !codex.IsOpen && !display.IsOpen && !keys.IsOpen && !online.IsOpen && !drafts.IsOpen; // 도감·화면 설정·조작 키·온라인 창이 열려 있으면 뒤 메뉴는 누를 수 없게
 
             GUILayout.BeginArea(new Rect(area.x + 24f, area.y + 16f, width - 48f, height - 32f));
             DrawTitle(GUILayoutUtility.GetRect(width - 48f, 60f, GUILayout.Height(60f)));
@@ -173,6 +174,7 @@ namespace IBlameYou.Core
             GUILayout.FlexibleSpace();
             if (IBlameYou.UI.CuteButton.LayoutButton("조작 키", recordSmall)) keys.Show();
             if (IBlameYou.UI.CuteButton.LayoutButton("화면 설정", recordSmall)) display.Show();
+            if (IBlameYou.UI.CuteButton.LayoutButton(DraftFeaturesWindow.ButtonLabel(), recordSmall)) drafts.Show(); // 가안 켜기·끄기 (플레이 확인용, 2026-12-07)
             GUILayout.EndHorizontal();
             DrawSaveSlot();
             DrawTip(width - 48f);
@@ -229,12 +231,13 @@ namespace IBlameYou.Core
             GUI.enabled = wasEnabled;
             GUI.matrix = screenMatrix;
             if (codex.IsOpen) codex.Draw(panel, body, recordSmall, button);
-            bool displayWasOpen = display.IsOpen || keys.IsOpen;
+            bool displayWasOpen = display.IsOpen || keys.IsOpen || drafts.IsOpen;
+            drafts.Draw(panel, body, button);
             display.Draw(panel, body, button);
             keys.Draw(panel, body, button);
             online.Draw(panel, body, button);
             // 화면 설정 창을 Enter·Space로 닫고 그 키를 누르고 있으면, 키 반복이 뒤 메뉴 버튼을 누르지 않게 (리뷰 LOW)
-            if (displayWasOpen && !display.IsOpen && !keys.IsOpen && (Input.GetKey(KeyCode.Return) || Input.GetKey(KeyCode.KeypadEnter) || Input.GetKey(KeyCode.Space)))
+            if (displayWasOpen && !display.IsOpen && !keys.IsOpen && !drafts.IsOpen && (Input.GetKey(KeyCode.Return) || Input.GetKey(KeyCode.KeypadEnter) || Input.GetKey(KeyCode.Space)))
                 activateKeyHeld = true;
         }
 
