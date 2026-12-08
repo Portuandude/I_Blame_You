@@ -28,6 +28,7 @@ namespace IBlameYou.Systems
         // 날고 있는 적 투사체 (화살·그물). 아루 베기가 쳐낸다 (2026-12-08 가안, ParryAt).
         private static readonly List<Projectile> hostile = new List<Projectile>();
         private bool listedHostile;
+        public bool Parryable { get; set; } = true; // false: 아루 베기로 못 쳐냄 (보스 그물처럼 피해야 하는 것)
 
         private const float RetargetInterval = 0.1f;
         private float homingTurnRate;
@@ -109,7 +110,7 @@ namespace IBlameYou.Systems
             for (int i = hostile.Count - 1; i >= 0; i--)
             {
                 var p = hostile[i];
-                if (p == null || p.spent) continue;
+                if (p == null || p.spent || !p.Parryable) continue;
                 Vector2 at = p.transform.position;
                 if (!IBlameYou.Player.AruActionRules.Parries(at.x - center.x, at.y - center.y, meleeRadius, p.radius)) continue;
                 EffectLibrary.PlayHit(Element.Neutral, at, 0.6f);
