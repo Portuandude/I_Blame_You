@@ -19,7 +19,7 @@ namespace IBlameYou.Systems
 
         public static ElementReaction Trigger(HealthSystem target, Element element, CombatStats attacker)
         {
-            if (target == null || target.IsDead) return ElementReaction.None;
+            if (target == null || target.IsDead || target.IsInvulnerable) return ElementReaction.None; // 무적(보스 연출 등)이면 반응도 없음 (리뷰 LOW)
             var effects = target.GetComponent<StatusEffects>();
             if (effects == null) return ElementReaction.None; // 상태이상이 한 번도 안 걸린 적
             var reaction = ElementReactionRule.For(element, effects.IsWet, effects.IsBurning, DraftFeatures.On(DraftFeature.ElementReactions));
@@ -37,8 +37,9 @@ namespace IBlameYou.Systems
                     Announce(at, reaction, SteamColor);
                     break;
                 case ElementReaction.Mud:
+                    // 경직이 안 걸리는 대상(슈퍼아머 보스 등)은 반응 없음: 젖음도 그대로, 업적·한마디도 안 셈 (리뷰 MEDIUM)
+                    if (!effects.ForceStun(StatusEffects.StunDuration + ElementReactionRule.MudExtraStun)) return ElementReaction.None;
                     effects.ConsumeWet();
-                    effects.ForceStun(StatusEffects.StunDuration + ElementReactionRule.MudExtraStun);
                     EffectLibrary.PlayHit(Element.Earth, at, 1.6f);
                     Announce(at, reaction, MudColor);
                     break;
@@ -64,6 +65,8 @@ namespace IBlameYou.Systems
                 if (spread >= ElementReactionRule.WildfireMaxTargets) break;
                 var other = col.GetComponentInParent<HealthSystem>();
                 if (other == null || other == source || other.IsDead || !spreadScratch.Add(other)) continue;
+                var otherEffects = other.GetComponent<StatusEffects>();
+                if (otherEffects != null && otherEffects.IsBurning) continue; // 이미 타는 적은 건너뜀 (관통 바람이 화상 겹을 부풀리지 않게, 리뷰 LOW)
                 if (other.GetComponent<IBlameYou.Enemies.EnemyController>() == null) continue; // 플레이어·상자 등은 빼고 적만
                 if (!StatusEffects.TryApply(other, StatusDebuff.Burn, attacker, true)) continue;
                 EffectLibrary.PlayHit(Element.Fire, other.transform.position + Vector3.up * 0.6f, 0.9f);
