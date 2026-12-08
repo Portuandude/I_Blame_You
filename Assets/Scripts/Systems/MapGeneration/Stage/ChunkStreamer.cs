@@ -176,6 +176,7 @@ namespace IBlameYou.Systems
             Refresh();
             if (rooms != null)
             {
+                CheckPendingSwarms();
                 if (reapplyCameraBounds)
                 {
                     // 방을 옮긴 다음 프레임에 한 번 더: 그 사이 치워진 전투 구역(ArenaZone.OnDestroy)이 카메라 영역을 바꿨을 수 있다
@@ -681,6 +682,7 @@ namespace IBlameYou.Systems
         private void EnterRoom(int index)
         {
             doorReadyTime = Time.time + DoorCooldown;
+            pendingSwarms.Clear(); // 떠난 방의 무리는 치워졌다 (다시 와도 옛 무리로 풀리지 않게)
             reapplyCameraBounds = true;
             bool firstVisit = visitedRooms.Add(index);
             FallRecovery.FloorY = Origin(index).y;
