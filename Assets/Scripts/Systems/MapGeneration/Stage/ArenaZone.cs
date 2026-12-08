@@ -39,6 +39,9 @@ namespace IBlameYou.Systems
         public float HealthMultiplier { get; set; } = 1f;
         public int ChallengeGold { get; set; }
         public static event Action ChallengeCleared;
+        // 현상금 표적 (2026-12-09 가안, BountyRule): 이 번호(웨이브 순 정렬 뒤)로 나오는 적에게 왕관 (BountyMark). -1이면 없음
+        public int BountyTarget { get; set; } = -1;
+        public int BountyGold { get; set; }
         private readonly List<GameObject> gates = new List<GameObject>();
         private Rect? previousCameraBounds;
         private Rect lockedCameraBounds;
@@ -259,6 +262,7 @@ namespace IBlameYou.Systems
                 if (spawned != null && HealthMultiplier > 1f && !spawned.IsDead) // 도전 석판: 스테이지·변이 배율을 붙인 뒤의 체력에 곱한다
                     spawned.SetValues(spawned.Max * HealthMultiplier, spawned.Max * HealthMultiplier);
                 RegisterEnemy(spawned);
+                if (i == BountyTarget && BountyGold > 0 && spawned != null) BountyMark.Attach(spawned, () => enteredPlayer, BountyGold);
                 // 연기 속에서 길쭉하게 "뿅" 솟았다가 제 모양으로 (그림만, 판정·발 위치 그대로)
                 if (!dropsIn && !falls && spawned != null) IBlameYou.Enemies.EnemySquash.For(spawned.gameObject).Spawn();
                 if (burrows && spawned != null)

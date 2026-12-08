@@ -391,6 +391,13 @@ namespace IBlameYou.Systems
                         arenaZone.WallArchers = ambush && RoomShaper.IsWallArcherAmbush(stage.Seed, rooms.Rooms[index]);
                         arenaZone.Burrow = ambush && !arenaZone.WallArchers && AmbushRule.IsBurrow(stage.Seed, index);
                         arenaZone.Mixed = arenaZone.Burrow && AmbushRule.IsMixed(stage.Seed, index, RoomDepth(index)); // 깊은 방: 땅속·천장 번갈아
+                        // 현상금 표적 (2026-12-09 가안, BountyRule): 일반 전투 구역 몇 곳은 적 하나에 왕관 — 제한 시간 안에 쓰러뜨리면 골드
+                        if (rooms != null && !boss && !midBoss && !clearedArenas.Contains(index)
+                            && BountyRule.IsBountyZone(stage.Seed, index, RoomDepth(index), true, arenaSpawns.Count))
+                        {
+                            arenaZone.BountyTarget = BountyRule.PickTarget(stage.Seed, index, arenaSpawns.Count);
+                            arenaZone.BountyGold = BountyRule.GoldFor(IBlameYou.Core.GameSession.Stage);
+                        }
                         // 돌파했지만 보상을 줍지 않고 떠났던 구역이면 다시 왔을 때 보상을 그대로 둔다.
                         if (midBoss && clearedArenas.Contains(index))
                             SpawnRelicChest(root, index, rewardPosition, false); // 회복은 처치 순간에 이미 받았다
