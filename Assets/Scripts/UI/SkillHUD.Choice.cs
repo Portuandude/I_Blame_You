@@ -166,7 +166,9 @@ namespace IBlameYou.UI
             string aState = choiceA >= 0 ? "<color=#73d9ff>아루: 골랐다 ✓</color>" : (dev ? "<color=#73d9ff>아루: 숫자 키</color>" : "<color=#73d9ff>아루: 숫자 키로 몰래</color>");
             string bState = choiceB >= 0 ? "<color=#ffa659>벨: 골랐다 ✓</color>"
                 : dev ? (choiceA >= 0 ? "<color=#ffa659>벨: 숫자 키·클릭</color>" : "<color=#ffa659>벨: 아루 다음</color>")
-                : "<color=#ffa659>벨: 마우스로 몰래</color>";
+                : IBlameYou.Net.P2Input.Remote
+                    ? (HostMayPickB(false) ? "<color=#ffa659>벨: 친구가 안 골라 이 마우스로도</color>" : "<color=#ffa659>벨: 친구가 고르는 중</color>")
+                    : "<color=#ffa659>벨: 마우스로 몰래</color>";
             GUI.Label(new Rect(rect.x + 20f, rect.y + 48f, rect.width - 40f, 22f),
                 choiceResult >= 0 ? (choiceSpun ? "둘이 다르게 골랐다 — 룰렛!" : "둘이 같은 것을 골랐다") : $"{aState}  ·  {bState}", smallCenter);
 
