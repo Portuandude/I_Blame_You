@@ -331,6 +331,15 @@ namespace IBlameYou.Systems
             body.transform.Rotate(0f, 0f, -rollDirection * RollingLogRule.SpinPerUnit * step);
         }
 
+        // 무적(대시·피격 무적) 중에 닿아 지나갔다가 겹친 채 무적이 끝나면 그때 맞는다 (버그 점검 2026-12-08: 들어온 순간에만 보던 것).
+        // 맞으면 부서지므로(Shatter → Gone) 두 번 맞지 않는다.
+        private void OnTriggerStay2D(Collider2D other)
+        {
+            if (phase != Phase.Fall && phase != Phase.Roll) return;
+            if (TrapCommon.PlayerFrom(other) == null) return; // 적은 들어온 순간만 (그대로)
+            OnTriggerEnter2D(other);
+        }
+
         private void OnTriggerEnter2D(Collider2D other)
         {
             if (phase != Phase.Fall && phase != Phase.Roll) return;

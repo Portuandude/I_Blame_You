@@ -183,7 +183,11 @@ namespace IBlameYou.Systems
             }
         }
 
-        private void OnDisable() => SetWarning(false);
+        private void OnDisable()
+        {
+            SetWarning(false);
+            if (body != null) body.color = baseColor; // 예고 중 붉은 몸이 남지 않게
+        }
 
         private void OnDestroy() => Warning.Remove(this);
 
