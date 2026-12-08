@@ -41,10 +41,30 @@ namespace IBlameYou.Systems
             return snare.Begin();
         }
 
+        private SpellCaster caster;
+
         private void Awake()
         {
             control = GetComponent<PlayerControlState>();
             health = GetComponent<HealthSystem>();
+            caster = GetComponent<SpellCaster>();
+            if (caster != null) caster.Casted += OnCasted;
+        }
+
+        private void OnDestroy()
+        {
+            if (caster != null) caster.Casted -= OnCasted;
+        }
+
+        // 묶인 동안 벨이 불 마법을 쓰면 그물이 타서 줄어든다 (2026-12-08 가안, NetSnareRules.PressesForCast)
+        private void OnCasted(Element element)
+        {
+            if (!active || !DraftFeatures.On(DraftFeature.NetBurn)) return;
+            int burn = NetSnareRules.PressesForCast(element);
+            if (burn <= 0) return;
+            presses += burn;
+            EffectLibrary.PlayHit(Element.Fire, transform.position + Vector3.up * 0.5f, 0.8f);
+            DamageNumbers.ShowText(transform.position + new Vector3(0f, 1.8f, 0f), "그물이 탄다!", new Color(1f, 0.6f, 0.3f), 0.7f);
         }
 
         private bool Begin()
@@ -57,7 +77,8 @@ namespace IBlameYou.Systems
             ShowLook();
             GameAudio.PlaySfx("ArenaLock", 0.5f, 0.1f);
             Caught?.Invoke();
-            StageEvents.PostNotice($"그물에 걸렸다! A는 {KeyBindings.Name(P1Action.Left)}/{KeyBindings.Name(P1Action.Right)} 등을 연타해 빠져나오기");
+            StageEvents.PostNotice($"그물에 걸렸다! A는 {KeyBindings.Name(P1Action.Left)}/{KeyBindings.Name(P1Action.Right)} 등을 연타해 빠져나오기"
+                + (DraftFeatures.On(DraftFeature.NetBurn) ? " · 벨의 불 마법으로 태울 수도" : ""));
             return true;
         }
 
