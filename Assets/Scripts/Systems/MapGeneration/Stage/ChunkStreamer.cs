@@ -322,7 +322,8 @@ namespace IBlameYou.Systems
                         int boxColumn = windBoxColumns.TryGetValue(index, out int keptColumn) ? keptColumn : f.X;
                         var windBox = IBlameYou.Puzzles.WindBox.Create(root, chunk, new Vector2(ox, oy), boxColumn, f.Y, f.Direction, f.Width,
                             column => windBoxColumns[boxChunk] = column);
-                        windBox.ConfigureDrift(f.X, WindBoxDriftRule.DriftSeconds(chunk.Stage)); // 스테이지 3부터 되밀림 (가안)
+                        windBox.ConfigureDrift(f.X, WindBoxDriftRule.DriftSeconds(chunk.Stage), // 스테이지 3부터 되밀림 (가안)
+                            () => rooms == null || currentRoom == boxChunk); // 방 밖에선 멈춤
                         break;
                     case FeatureKind.CoinPile:
                         SpawnCoinPile(root, CoinPileKey(index, coinOrdinal++), new Vector2(ox + f.X + 0.5f, oy + f.Y), chunk.Difficulty);
