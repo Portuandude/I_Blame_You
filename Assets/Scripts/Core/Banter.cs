@@ -95,6 +95,7 @@ namespace IBlameYou.Core
             ArenaZone.ChallengeCleared += OnChallengeWon;
             BountyMark.Claimed += OnBountyClaimed;
             ChunkStreamer.WishMade += OnWishMade;
+            ElementReactions.Reacted += OnElementReaction;
             IBlameYou.Puzzles.EchoBellPuzzle.Missed += OnEchoMissed;
         }
 
@@ -126,6 +127,7 @@ namespace IBlameYou.Core
             ArenaZone.ChallengeCleared -= OnChallengeWon;
             BountyMark.Claimed -= OnBountyClaimed;
             ChunkStreamer.WishMade -= OnWishMade;
+            ElementReactions.Reacted -= OnElementReaction;
             IBlameYou.Puzzles.EchoBellPuzzle.Missed -= OnEchoMissed;
             if (streamer != null) streamer.RoomEntered -= OnRoomEntered;
         }
@@ -357,6 +359,12 @@ namespace IBlameYou.Core
         {
             if (streamer == null || !Allowed) return;
             Request(BanterMoment.ChallengeWon, 0.6f);
+        }
+
+        private void OnElementReaction(ElementReaction reaction)
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.ElementReaction, 0.7f); // 스테이지에 한 번 (BanterRule.ShouldSpeak)
         }
 
         private void OnWishMade(WishOutcome outcome)
