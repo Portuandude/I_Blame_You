@@ -20,6 +20,7 @@ namespace IBlameYou.Player
         private float lastSwing = -10f;
         private readonly List<Collider2D> overlaps = new List<Collider2D>(24);
         private readonly HashSet<HealthSystem> struck = new HashSet<HealthSystem>();
+        private readonly HashSet<IMeleeTouchReceiver> touchedDevices = new HashSet<IMeleeTouchReceiver>();
 
         public event System.Action<int> Swung; // 맞힌 적 수 (조작 비율 측정 등)
         public static event System.Action<int> ComboStruck; // 연계 베기로 맞힌 적 수 (업적)
@@ -60,8 +61,15 @@ namespace IBlameYou.Player
             struck.Clear();
             int combos = 0;
             OverlapQuery.Circle(center, AruActionRules.MeleeRadius, overlaps); // 프로젝트 공용 조회 (NonAlloc은 Unity 6에서 사라지는 중)
+            touchedDevices.Clear();
             for (int i = 0; i < overlaps.Count; i++)
             {
+                var device = overlaps[i].GetComponent<IMeleeTouchReceiver>(); // 쌍둥이 수정 등 베기로 건드리는 장치 (적 아님, 마나 없음)
+                if (device != null)
+                {
+                    if (touchedDevices.Add(device)) device.TouchMelee();
+                    continue;
+                }
                 var target = overlaps[i].GetComponentInParent<HealthSystem>();
                 if (target == null || target == health || target.IsDead || !struck.Add(target)) continue;
                 if (target.GetComponent<EnemyController>() == null) { struck.Remove(target); continue; }
