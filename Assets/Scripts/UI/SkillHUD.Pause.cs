@@ -343,7 +343,8 @@ namespace IBlameYou.UI
             var tally = streamer.EventTally();
             int flawless = RunStats.FlawlessClears; // 판 전체 몫 (쉼터를 넘어 이어짐)
             int crystals = RunStats.TwinCrystals; // 판 전체 몫 (쌍둥이 수정 가안)
-            if (!tally.Any && flawless <= 0 && crystals <= 0) return "";
+            int bounties = RunStats.Bounties, reactions = RunStats.Reactions; // 판 전체 몫 (현상금 표적·속성 반응 가안, 2026-12-09)
+            if (!tally.Any && flawless <= 0 && crystals <= 0 && bounties <= 0 && reactions <= 0) return "";
             var parts = new System.Collections.Generic.List<string>();
             if (tally.AmbushMet > 0) parts.Add(EventPart("매복 돌파", tally.AmbushCleared, tally.AmbushMet));
             if (tally.CursedMet > 0) parts.Add(EventPart("저주 상자 해제", tally.CursedSolved, tally.CursedMet));
@@ -351,6 +352,8 @@ namespace IBlameYou.UI
             if (tally.PuzzleMet > 0) parts.Add(EventPart("퍼즐", tally.PuzzleSolved, tally.PuzzleMet));
             if (flawless > 0) parts.Add($"<color=#9fffb0>무피해 돌파 {flawless}</color>");
             if (crystals > 0) parts.Add($"<color=#bff2f2>쌍둥이 수정 {crystals}</color>");
+            if (bounties > 0) parts.Add($"<color=#ffd24d>현상금 {bounties}</color>");
+            if (reactions > 0) parts.Add($"<color=#ffb38a>속성 반응 {reactions}</color>");
             return string.Join(" · ", parts);
         }
 
