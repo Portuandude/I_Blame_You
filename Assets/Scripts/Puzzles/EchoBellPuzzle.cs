@@ -48,7 +48,11 @@ namespace IBlameYou.Puzzles
             for (int bell = 0; bell < EchoBellRules.BellCount && bell < bellGround.Count; bell++)
                 puzzle.MakeBell(bell, bellGround[bell]);
             puzzle.MakeMural(muralGround);
-            if (solved) puzzle.ShowSolved();
+            if (solved)
+            {
+                puzzle.sequence.MarkSolved();
+                puzzle.ShowSolved();
+            }
             return puzzle;
         }
 

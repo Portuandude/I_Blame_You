@@ -84,5 +84,12 @@ namespace IBlameYou.Systems
         }
 
         public void Reset() => Progress = 0;
+
+        // 이미 푼 방을 다시 불러올 때 (가락을 다시 들려주지 않고, 종도 더 반응하지 않는다)
+        public void MarkSolved()
+        {
+            Solved = true;
+            Progress = melody.Length;
+        }
     }
 }

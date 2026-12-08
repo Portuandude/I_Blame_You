@@ -42,6 +42,15 @@ namespace IBlameYou.Tests
         }
 
         [Test]
+        public void MarkedSolvedIgnoresRings()
+        {
+            var seq = new EchoSequence(new[] { 0, 2 });
+            seq.MarkSolved();
+            Assert.IsTrue(seq.Solved);
+            Assert.AreEqual(EchoRing.Ignored, seq.Ring(0, CrystalHit.Melee));
+        }
+
+        [Test]
         public void WrongBellRestarts()
         {
             var seq = new EchoSequence(new[] { 0, 2, 1, 3 });
