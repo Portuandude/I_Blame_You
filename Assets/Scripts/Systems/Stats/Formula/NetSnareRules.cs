@@ -10,6 +10,12 @@ namespace IBlameYou.Systems
         public const float Duration = 5f;
         public const float PerPress = 0.5f;
 
+        // 불로 그물 태우기 (2026-12-08 자동 개발 가안): 묶인 동안 B가 불 마법을 쓰면 A 키 FireBurnPresses번만큼(2초) 줄어든다.
+        // 다른 속성은 그대로. 가안 켜기·끄기(DraftFeature.NetBurn)는 부르는 쪽(NetSnare)이 본다.
+        public const int FireBurnPresses = 4;
+
+        public static int PressesForCast(Element element) => element == Element.Fire ? FireBurnPresses : 0;
+
         public static float Remaining(float elapsed, int presses) =>
             Math.Max(0f, Duration - Math.Max(0f, elapsed) - PerPress * Math.Max(0, presses));
 
