@@ -19,6 +19,9 @@ namespace IBlameYou.Systems
         private Func<bool> usable;      // 지금 쓸 수 있는지 (싸우기 전)
         private Func<bool> onUse;       // 선택지를 열었으면 true
         private bool spent;
+        private bool canCached;
+        private float canCheckedAt = -1f;
+        private const float UsableCheckInterval = 0.2f; // usable()이 방 전투 구역을 다 찾으므로 매 프레임 말고 가끔 (버그 점검 LOW)
         private PlayerMovement touching;
         private PlayerControlState control;
         private TextMesh prompt;
@@ -119,7 +122,12 @@ namespace IBlameYou.Systems
                 if (prompt != null && prompt.gameObject.activeSelf) prompt.gameObject.SetActive(false);
                 return;
             }
-            bool can = usable == null || usable();
+            if (canCheckedAt < 0f || Time.unscaledTime - canCheckedAt >= UsableCheckInterval)
+            {
+                canCached = usable == null || usable();
+                canCheckedAt = Time.unscaledTime;
+            }
+            bool can = canCached;
             if (prompt != null)
             {
                 if (!prompt.gameObject.activeSelf) prompt.gameObject.SetActive(true);
@@ -128,6 +136,8 @@ namespace IBlameYou.Systems
                 prompt.transform.localPosition = new Vector3(0f, PromptHeight + Mathf.Sin(Time.time * 4f) * 0.06f, 0f);
             }
             if (Time.timeScale <= 0f || control == null || !RoleInput.InteractDown(control)) return;
+            can = usable == null || usable(); // 누른 순간은 바로 다시 본다
+            canCached = can;
             var health = touching.GetComponent<HealthSystem>();
             if (health == null || health.IsDead) return;
             if (!can)
