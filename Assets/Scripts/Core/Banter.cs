@@ -93,6 +93,7 @@ namespace IBlameYou.Core
             ChunkStreamer.TwinCrystalsSolved += OnTwinCrystals;
             ChunkStreamer.BloodOffered += OnBloodOffered;
             ArenaZone.ChallengeCleared += OnChallengeWon;
+            BountyMark.Claimed += OnBountyClaimed;
             IBlameYou.Puzzles.EchoBellPuzzle.Missed += OnEchoMissed;
         }
 
@@ -122,6 +123,7 @@ namespace IBlameYou.Core
             ChunkStreamer.TwinCrystalsSolved -= OnTwinCrystals;
             ChunkStreamer.BloodOffered -= OnBloodOffered;
             ArenaZone.ChallengeCleared -= OnChallengeWon;
+            BountyMark.Claimed -= OnBountyClaimed;
             IBlameYou.Puzzles.EchoBellPuzzle.Missed -= OnEchoMissed;
             if (streamer != null) streamer.RoomEntered -= OnRoomEntered;
         }
@@ -353,6 +355,12 @@ namespace IBlameYou.Core
         {
             if (streamer == null || !Allowed) return;
             Request(BanterMoment.ChallengeWon, 0.6f);
+        }
+
+        private void OnBountyClaimed()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.BountyClaimed, 0.5f);
         }
 
         private void OnBloodOffered()

@@ -128,6 +128,8 @@ namespace IBlameYou.Core
             ChunkStreamer.BloodOffered += OnBloodOffered;
             ArenaZone.ChallengeCleared -= OnChallengeWon;
             ArenaZone.ChallengeCleared += OnChallengeWon;
+            BountyMark.Claimed -= OnBountyClaimed;
+            BountyMark.Claimed += OnBountyClaimed;
             FlameJetTrap.Doused -= OnTrapTamed;
             FlameJetTrap.Doused += OnTrapTamed;
             ArrowTrap.Plugged -= OnTrapTamed;
@@ -169,6 +171,7 @@ namespace IBlameYou.Core
         private static void OnEnemyCrushed() => Report(AchievementStat.TrapCrushes, 1);
         private static void OnParried(int count) => Report(AchievementStat.ArrowsParried, count);
         private static void OnChallengeWon() => Report(AchievementStat.ChallengesWon, 1);
+        private static void OnBountyClaimed() => Report(AchievementStat.BountiesClaimed, 1);
         private static void OnBloodOffered() => Report(AchievementStat.BloodOfferings, 1);
         private static void OnTwinCrystals() => Report(AchievementStat.TwinCrystals, 1);
         private static void OnTrapTamed() => Report(AchievementStat.TrapsTamed, 1);
