@@ -42,6 +42,10 @@ namespace IBlameYou.Systems
         }
 
         private SpellCaster caster;
+        private bool burned; // 이번 그물을 불로 태웠다 (빠른 탈출 업적은 A의 연타만 센다)
+
+        // 방금 빠져나온 그물이 불로 탄 것인지 (Escaped를 듣는 쪽이 본다)
+        public static bool LastEscapeBurned { get; private set; }
 
         private void Awake()
         {
@@ -63,6 +67,7 @@ namespace IBlameYou.Systems
             int burn = NetSnareRules.PressesForCast(element);
             if (burn <= 0) return;
             presses += burn;
+            burned = true;
             EffectLibrary.PlayHit(Element.Fire, transform.position + Vector3.up * 0.5f, 0.8f);
             DamageNumbers.ShowText(transform.position + new Vector3(0f, 1.8f, 0f), "그물이 탄다!", new Color(1f, 0.6f, 0.3f), 0.7f);
         }
@@ -73,6 +78,7 @@ namespace IBlameYou.Systems
             active = true;
             startedAt = Time.time;
             presses = 0;
+            burned = false;
             control.Snared = true;
             ShowLook();
             GameAudio.PlaySfx("ArenaLock", 0.5f, 0.1f);
@@ -120,6 +126,7 @@ namespace IBlameYou.Systems
             {
                 GameAudio.PlaySfx("Dash", 0.4f, 0.1f);
                 EffectLibrary.PlayOneShot(transform.position + Vector3.up * 0.5f, null, 12f, NetColor, 0.9f);
+                LastEscapeBurned = burned;
                 Escaped?.Invoke(Time.time - startedAt);
             }
         }
