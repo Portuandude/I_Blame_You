@@ -205,6 +205,7 @@ namespace IBlameYou.Core
                 RunStats.Restore(resume.gold, resume.goldEarned, resume.goldSpent, resume.heartDust, resume.picks, resume.spellCasts);
                 RunStats.RestoreCodex(resume.newRelics, resume.newRelicMask, resume.codexCompleted);
                 RunStats.RestoreFood(resume.foodMaxHealth, resume.foodManaRegen);
+                RunStats.FlawlessClears = System.Math.Max(0, resume.flawlessClears);
                 StageEvents.PostNotice(resume.atStageStart ? $"{StageTitle(stageNumber)} 시작 (시드 {currentRunSeed})" : $"이어하기: 저장한 곳에서 다시 시작 (시드 {currentRunSeed})");
             }
             else
@@ -339,6 +340,7 @@ namespace IBlameYou.Core
                 candyLevels = relics != null ? relics.CandyLevels : 0,
                 foodMaxHealth = RunStats.FoodMaxHealth,
                 foodManaRegen = RunStats.FoodManaRegen,
+                flawlessClears = RunStats.FlawlessClears,
                 lunchReduction = lunch != null ? lunch.SavedReduction : 0f,
                 lunchClearedAt = lunch != null ? lunch.SavedClearedAt : -1
             };
