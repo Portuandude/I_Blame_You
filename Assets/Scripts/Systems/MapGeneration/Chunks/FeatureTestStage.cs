@@ -25,7 +25,7 @@ namespace IBlameYou.Systems
         public const int ShadowArea = 9; // 숨은 발판 방 (청크 번호, 2026-12-08)
         public const int TowerArea = 10; // 버섯 탑 방 (청크 번호)
 
-        public static readonly string[] Names = { "텅 빈 방", "통통 버섯·바람 방", "두 속성 봉인문", "이중 스위치 발판", "등불 순서 방", "거울 룬 방", "바람 상자 방", "상성 금고 방", "떠도는 정령 방", "숨은 발판 방", "버섯 탑 방" };
+        public static readonly string[] Names = { "텅 빈 방 (분출구·종유석)", "통통 버섯·바람 방", "두 속성 봉인문", "이중 스위치 발판", "등불 순서 방", "거울 룬 방", "바람 상자 방", "상성 금고 방", "떠도는 정령 방", "숨은 발판 방", "버섯 탑 방" };
 
         public static StageData Build()
         {
@@ -44,6 +44,7 @@ namespace IBlameYou.Systems
 
                 if (chunk == null) chunk = ChunkGenerator.Fallback(index, kind, 1f, height);
                 if (kind == ChunkKind.ElementGate) MakePairGate(chunk);
+                if (index == 0) AddTrapCorner(chunk); // 물 마법으로 분출구 끄기·마법으로 종유석 떨어뜨리기 시험 (2026-12-08 가안)
                 if (index == BounceArea)
                 {
                     ChunkGenerator.AddBounceLedge(chunk); // 평평한 빈 방 가운데에 버섯 + 높은 선반 + 동전
@@ -57,6 +58,22 @@ namespace IBlameYou.Systems
             }
 
             return stage;
+        }
+
+        // 함정 시험 자리 (2026-12-08): 첫 방 오른쪽에 불 분출구 하나, 그 오른쪽 위에 종유석 하나 (바닥이 평평할 때만).
+        // 분출구는 B의 물 마법으로 끄고, 종유석은 F7로 부른 적을 아래로 데려가 마법으로 떨어뜨려 본다.
+        public const int TrapFlameX = 18;
+        public const int TrapStalactiteX = 25;
+        public const int TrapStalactiteRise = 5; // 동굴 천장 높이 (바닥 + 5~6)
+
+        private static void AddTrapCorner(ChunkData chunk)
+        {
+            int g = chunk.SurfaceAt(TrapFlameX);
+            for (int x = TrapFlameX - 1; x <= TrapStalactiteX + 1; x++)
+                if (chunk.SurfaceAt(x) != g) return;
+            if (g + TrapStalactiteRise >= ChunkData.Height - 1) return;
+            chunk.AddFeature(FeatureKind.FlameJet, TrapFlameX, g);
+            chunk.AddFeature(FeatureKind.Stalactite, TrapStalactiteX, g + TrapStalactiteRise);
         }
 
         // 바람 구멍 시험 자리 (2026-11-14): 오른쪽 벽 쪽 바닥에 환풍구(2칸), 그 왼쪽에 버섯 선반과 같은 높이의 선반 + 동전.
