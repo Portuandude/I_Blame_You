@@ -16,7 +16,7 @@ namespace IBlameYou.Core
         private static readonly StageEnemy[] Monsters = (StageEnemy[])Enum.GetValues(typeof(StageEnemy));
 
         // F7 목록에서 몬스터 뒤에 오는 방 이벤트 시험 (2026-11-14): 시험 맵은 방 격자가 아니라서 매복·저주받은 상자·궁수 탑이 저절로 나오지 않는다.
-        private enum TestEvent { Ambush, CursedChest, ArcherTower, SwiftElite, ToughElite, FrenziedElite, TwinCrystals, BloodAltar } // 정예 변이 셋 (2026-12-07: 시험 맵은 스테이지 1이라 저절로 붙지 않는다), 쌍둥이 수정·피의 제단 (2026-12-08 가안)
+        private enum TestEvent { Ambush, CursedChest, ArcherTower, SwiftElite, ToughElite, FrenziedElite, TwinCrystals, BloodAltar, Bounty, WishingWell, Blessing } // 현상금 표적·소원 우물·출발의 축복 (2026-12-09 가안), 정예 변이 셋 (2026-12-07: 시험 맵은 스테이지 1이라 저절로 붙지 않는다), 쌍둥이 수정·피의 제단 (2026-12-08 가안)
         private static readonly TestEvent[] Events = (TestEvent[])Enum.GetValues(typeof(TestEvent));
         private static int PickCount => Monsters.Length + Events.Length;
         private ArenaZone ambushZone;
@@ -174,6 +174,9 @@ namespace IBlameYou.Core
                 case TestEvent.FrenziedElite: SpawnAffixElite(EliteAffix.Frenzied); break;
                 case TestEvent.TwinCrystals: PlaceTwinCrystals(); break;
                 case TestEvent.BloodAltar: PlaceBloodAltar(); break;
+                case TestEvent.Bounty: SpawnBounty(); break;
+                case TestEvent.WishingWell: PlaceWishingWell(); break;
+                case TestEvent.Blessing: PlaceBlessing(); break;
             }
         }
 
@@ -229,6 +232,71 @@ namespace IBlameYou.Core
             StageEvents.PostNotice("피의 제단을 놓았다 (앞에서 W)");
         }
 
+        // 현상금 표적 시험 (2026-12-09 가안): 앞에 고블린 전사 하나에 왕관. 12초 안에 쓰러뜨리면 골드 (스테이지 1 값)
+        private void SpawnBounty()
+        {
+            var movement = player.GetComponent<PlayerMovement>();
+            float facing = movement != null ? movement.Facing : 1f;
+            var health = spawner(StageEnemy.GoblinWarrior, player.transform.position + new Vector3(facing * 5f, 1f, 0f), enemyRoot);
+            var mark = BountyMark.Attach(health, () => player != null ? player.transform : null, BountyRule.GoldFor(1));
+            StageEvents.PostNotice(mark != null ? $"현상금 표적 소환 ({BountyRule.TimeLimit:0}초 안에 쓰러뜨리기)" : "소환 실패");
+        }
+
+        private int wellCount;
+
+        // 소원 우물 시험 (2026-12-09 가안): 앞 4칸 바닥에 우물. 놓을 때마다 소원이 회복 → 마나 → 대박 → 꽝 차례로 (골드는 진짜로 든다)
+        private void PlaceWishingWell()
+        {
+            var movement = player.GetComponent<PlayerMovement>();
+            float facing = movement != null ? movement.Facing : 1f;
+            float x = Mathf.Floor(player.transform.position.x + facing * 4f) + 0.5f;
+            var ground = GroundAt(x);
+            if (!ground.HasValue)
+            {
+                StageEvents.PostNotice("소원 우물: 놓을 자리가 없다");
+                return;
+            }
+            var outcome = (WishOutcome)(wellCount++ % 4);
+            int cost = WishingWellRule.Cost(1);
+            var spot = new Vector2(x, ground.Value);
+            WishingWell.Create(enemyRoot, spot, cost, false, () => RunStats.Gold - RunGold.InFlight >= cost,
+                () => $"골드가 모자라다 (골드 {cost})", () =>
+                {
+                    if (!RunStats.TrySpendGold(cost, RunGold.InFlight)) return false;
+                    var health = player.GetComponent<HealthSystem>();
+                    var mana = player.GetComponent<ManaSystem>();
+                    if (outcome == WishOutcome.Heal && health != null) health.Heal(health.Max * WishingWellRule.HealRatio);
+                    else if (outcome == WishOutcome.Mana && mana != null) mana.Restore(mana.Max);
+                    else if (outcome == WishOutcome.Jackpot) RunGold.OnCoinPile(player.transform, new Vector3(spot.x, spot.y + 1f, 0f), WishingWellRule.JackpotGold(1));
+                    StageEvents.PostNotice(WishingWellRule.Notice(outcome, 1));
+                    return true;
+                });
+            StageEvents.PostNotice($"소원 우물을 놓았다 (이번 소원: {outcome}, 앞에서 W)");
+        }
+
+        // 출발의 축복 시험 (2026-12-09 가안): 앞 4칸에 석상. 이미 받았으면 이번 스테이지(시험 맵)에서는 더 못 받는다
+        private void PlaceBlessing()
+        {
+            var movement = player.GetComponent<PlayerMovement>();
+            float facing = movement != null ? movement.Facing : 1f;
+            float x = Mathf.Floor(player.transform.position.x + facing * 4f) + 0.5f;
+            var ground = GroundAt(x);
+            if (!ground.HasValue)
+            {
+                StageEvents.PostNotice("출발의 축복: 놓을 자리가 없다");
+                return;
+            }
+            var options = StageBlessingRule.OptionsFor(stage.Seed + Time.frameCount); // 놓을 때마다 다른 셋
+            PromptStone.Create(enemyRoot, new Vector2(x, ground.Value), new Color(1f, 0.85f, 0.45f, 0.85f), () => "[W] 출발의 축복",
+                StageBlessing.Has(player), () => !StageBlessing.Has(player), () => "이번 스테이지 축복은 이미 받았다",
+                () => StageEvents.RaiseChoice(StageBlessingRule.Title, StageBlessingRule.OptionTexts(options), null, result =>
+                {
+                    if (result < 0 || result >= options.Length || StageBlessing.Grant(player, options[result]) == null) return;
+                    StageEvents.PostNotice($"축복을 받았다: {options[result].OptionText}");
+                }));
+            StageEvents.PostNotice("출발의 축복 석상을 놓았다 (앞에서 W)");
+        }
+
         // 정예 변이 시험: 앞에 고블린 대전사를 부르고 변이를 붙인다 (스테이지 배율은 없음)
         private void SpawnAffixElite(EliteAffix affix)
         {
@@ -247,7 +315,10 @@ namespace IBlameYou.Core
             : kind == TestEvent.SwiftElite ? "정예 변이: 날쌘 대전사"
             : kind == TestEvent.ToughElite ? "정예 변이: 단단한 대전사"
             : kind == TestEvent.TwinCrystals ? "이벤트: 쌍둥이 수정 (앞에)"
-            : kind == TestEvent.BloodAltar ? "이벤트: 피의 제단 (앞에)" : "정예 변이: 성난 대전사";
+            : kind == TestEvent.BloodAltar ? "이벤트: 피의 제단 (앞에)"
+            : kind == TestEvent.Bounty ? "이벤트: 현상금 표적 (앞에)"
+            : kind == TestEvent.WishingWell ? "이벤트: 소원 우물 (앞에)"
+            : kind == TestEvent.Blessing ? "이벤트: 출발의 축복 석상 (앞에)" : "정예 변이: 성난 대전사";
 
         private string PickName() =>
             monsterIndex < Monsters.Length ? MonsterName(Monsters[monsterIndex]) : EventName(Events[monsterIndex - Monsters.Length]);
