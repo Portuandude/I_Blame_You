@@ -18,6 +18,16 @@ namespace IBlameYou.Player
         // 맞힌 적 수와 상관없이 휘두르기 한 번에 한 번만 마나를 준다
         public static float ManaFor(int enemiesHit) => enemiesHit > 0 ? MeleeManaGain : 0f;
 
+        // ---- 화살 쳐내기 (2026-12-08 자동 개발 가안) ----
+        // 베기 원 안(투사체 반경 더함)의 적 화살·그물을 없앤다. 쳐내도 맞힌 것처럼 마나를 준다 (ManaFor에 쳐낸 수를 더함).
+        public const float ParryRadiusBonus = 0.15f; // 베기 원보다 조금 넉넉하게 (날아오는 것은 빠르다)
+
+        public static bool Parries(float dx, float dy, float meleeRadius, float projectileRadius)
+        {
+            float r = meleeRadius + ParryRadiusBonus + Math.Max(0f, projectileRadius);
+            return dx * dx + dy * dy <= r * r;
+        }
+
         // ---- 연계 베기 (2026-12-07 자동 개발 가안) ----
         // 벨의 마법(플레이어 마법 피해)이 맞은 지 ComboWindow초 안의 적을 아루가 베면 ComboMultiplier배 + "연계!" — 둘이 같은 적을 노리게 한다.
         public const float ComboWindow = 1.2f;
