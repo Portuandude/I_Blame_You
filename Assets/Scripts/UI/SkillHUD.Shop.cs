@@ -95,12 +95,16 @@ namespace IBlameYou.UI
                 GameAudio.PlaySfx("Switch_Tick", 0.5f);
                 return;
             }
+            int refund = EquipmentShop.Refund(item, current, rate);
             shop.Buy(index, current, gold, out _, rate);
+            if (refund > 0) RunStats.AddGold(refund); // 옛 장비가 더 비쌌으면 남는 판매값을 돌려준다
             shopBuyReadyAt = Time.unscaledTime + ShopBuyGap;
             var old = equip.Equip(item); // 옛 장비는 값에서 이미 깎았다 (판매)
             VillageFlash(EquipmentShop.StockSize + (int)item.Slot); // 새로 낀 장비 줄이 번쩍
             villageMessage = old != null
-                ? $"<color=#7dff8a>{item.Name} 장착 · {old.Name} 판매 (-{cost} G)</color>"
+                ? (refund > 0
+                    ? $"<color=#7dff8a>{item.Name} 장착 · {old.Name} 판매 (+{refund} G)</color>"
+                    : $"<color=#7dff8a>{item.Name} 장착 · {old.Name} 판매 (-{cost} G)</color>")
                 : $"<color=#7dff8a>{item.Name} 장착 (-{cost} G)</color>";
             StageEvents.PostNotice($"장비: {item.Name}");
             GameAudio.PlaySfx("Coin", 0.7f);
