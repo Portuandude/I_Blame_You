@@ -52,6 +52,7 @@ namespace IBlameYou.Systems
         TwinCrystals,   // 쌍둥이 수정을 공명시킴 (2026-12-08, ChunkStreamer.TwinCrystalsSolved)
         BloodOffered,   // 피의 제단에 피를 바침 (2026-12-08, ChunkStreamer.BloodOffered) — "누구 탓" 거리
         ChallengeWon,   // 도전 석판 싸움을 돌파 (2026-12-08, ArenaZone.ChallengeCleared)
+        EchoMissed,     // 메아리 종: 틀린 종을 쳐서 처음부터 (2026-12-08, Puzzles/EchoBellPuzzle.Missed) — "누구 탓" 거리
     }
 
     public struct BanterLine
@@ -380,6 +381,16 @@ namespace IBlameYou.Systems
         {
             new[] { "A:…이겼다.", "B:이번엔. 늘 이기지는 못해." },
         };
+        private static readonly string[][] EchoMissedLines =
+        {
+            new[] { "B:도-미-솔이었잖아! 왜 거길 쳐?", "A:네 마법이 먼저 엉뚱한 데 맞았거든?" },
+            new[] { "A:한 번만 더 들려줘.", "B:악보 돌 쳐. 이번엔 잘 들어." },
+            new[] { "B:…음치구나, 너.", "A:우리 한 몸이야. 그럼 너도 음치야." },
+        };
+        private static readonly string[][] EchoMissedGloomy =
+        {
+            new[] { "A:…종소리가 왜 이렇게 슬프지.", "B:틀려서 그래. 다시 하자." },
+        };
         private static readonly string[][] TrapCrushGloomy =
         {
             new[] { "A:…저렇게 끝나는 거구나.", "B:우리는 아니야. 아직은." },
@@ -469,6 +480,7 @@ namespace IBlameYou.Systems
                 case BanterMoment.ArrowPlugged: return ArrowPluggedLines;
                 case BanterMoment.ArrowParried: return ArrowParriedLines;
                 case BanterMoment.TwinCrystals: return gloomy ? TwinCrystalGloomy : TwinCrystalLines;
+                case BanterMoment.EchoMissed: return gloomy ? EchoMissedGloomy : EchoMissedLines;
                 case BanterMoment.ChallengeWon: return gloomy ? ChallengeWonGloomy : ChallengeWonLines;
                 case BanterMoment.BloodOffered: return gloomy ? BloodOfferedGloomy : BloodOfferedLines;
                 default: return null;
