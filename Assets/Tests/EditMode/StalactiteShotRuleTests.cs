@@ -23,6 +23,10 @@ namespace IBlameYou.Tests
         {
             Assert.GreaterOrEqual(StalactiteShotRule.ZoneWidth, 0.5f);
             Assert.GreaterOrEqual(StalactiteShotRule.ZoneHeight, 0.9f);
+            // 둘레 아래 끝이 매달린 칸 가운데보다 1.5칸 이상 아래 (점프 꼭대기에서 쏜 마법이 닿게), 위 끝은 몸 위 끝 이상
+            Assert.GreaterOrEqual(StalactiteShotRule.ZoneHeight / 2f + StalactiteShotRule.ZoneDrop, 1.5f);
+            Assert.GreaterOrEqual(StalactiteShotRule.ZoneHeight / 2f - StalactiteShotRule.ZoneDrop, 0.45f);
+            Assert.GreaterOrEqual(StalactiteShotRule.LogZoneHeight / 2f - StalactiteShotRule.LogZoneDrop, 0.25f);
             Assert.GreaterOrEqual(StalactiteShotRule.LogZoneWidth, 1.6f);
             Assert.GreaterOrEqual(StalactiteShotRule.LogZoneHeight, 0.5f);
         }
