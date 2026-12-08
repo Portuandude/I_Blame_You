@@ -90,6 +90,7 @@ namespace IBlameYou.Core
             FlameJetTrap.Doused += OnFlameDoused;
             ArrowTrap.Plugged += OnArrowPlugged;
             AruMelee.Parried += OnArrowParried;
+            ChunkStreamer.TwinCrystalsSolved += OnTwinCrystals;
         }
 
         private void OnDisable()
@@ -115,6 +116,7 @@ namespace IBlameYou.Core
             FlameJetTrap.Doused -= OnFlameDoused;
             ArrowTrap.Plugged -= OnArrowPlugged;
             AruMelee.Parried -= OnArrowParried;
+            ChunkStreamer.TwinCrystalsSolved -= OnTwinCrystals;
             if (streamer != null) streamer.RoomEntered -= OnRoomEntered;
         }
 
@@ -327,6 +329,12 @@ namespace IBlameYou.Core
         {
             if (streamer == null || !Allowed) return;
             Request(BanterMoment.FlameDoused, 0.4f);
+        }
+
+        private void OnTwinCrystals()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.TwinCrystals, 0.6f); // 공명 알림·동전이 지나간 뒤
         }
 
         private void OnArrowParried(int count)

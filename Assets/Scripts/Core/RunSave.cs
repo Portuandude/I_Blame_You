@@ -62,6 +62,7 @@ namespace IBlameYou.Core
             public float foodMaxHealth;     // 마을 음식으로 늘어난 최대 체력·마나 재생 배율 (RunStats.Food*)
             public float foodManaRegen;
             public int flawlessClears;      // 이번 판 무피해 돌파 수 (결과 창, 없던 저장은 0 — 버전은 그대로)
+            public int twinCrystals;        // 이번 판 공명시킨 쌍둥이 수정 수 (결과 창, 없던 저장은 0)
             public float lunchReduction;    // 아직 안 끝난 든든한 도시락 (LunchboxGuard): 줄이는 몫, 산 때 돌파 구역 수 (-1 = 없음)
             public int lunchClearedAt = -1;
             public int[] equipment = new int[0]; // 낀 장비 EquipmentId

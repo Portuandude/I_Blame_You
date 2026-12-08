@@ -84,16 +84,19 @@ namespace IBlameYou.Systems
         }
 
         // 보물 고블린 장비 떨굼 (Chunks/TreasureGoblinRule.DropsEquipment): 잡힌 자리 근처 바닥에 장비 하나가 튀어나온다.
-        // 유물 상자 장비와 같은 groundEquipment 기록을 써서, 두고 가면 다시 왔을 때 그 자리에 남아 있다 (보물 고블린 방에는 유물 상자가 없다).
+        // 유물 상자 장비와 같은 groundEquipment 기록을 써서, 두고 가면 다시 왔을 때 그 자리에 남아 있다.
+        // 키는 GoblinGearKey(방): 같은 전투 방에 정예 유물 상자가 있으면 상자 장비가 방 번호 키를 쓰므로, 같은 키면 하나가 덮여 사라지고
+        // 같은 난수(시드·방 번호)로 같은 장비가 두 번 나왔다 (2026-12-08 버그 점검).
         private void DropGoblinEquipment(int index, Vector3 at)
         {
             if (!loaded.TryGetValue(index, out var root) || root == null) return;
             int column = Mathf.FloorToInt(at.x - Origin(index).x);
             var spot = FindStandSpot(index, column) ?? (Vector2)at; // 설 자리를 못 찾으면 쓰러진 자리 그대로
-            var item = IBlameYou.Player.EquipmentOffer.Roll(stage.Seed, index);
-            groundEquipment[index] = item;
+            int key = GoblinGearKey(index);
+            var item = IBlameYou.Player.EquipmentOffer.Roll(stage.Seed, key);
+            groundEquipment[key] = item;
             goblinEquipmentSpots[index] = spot;
-            SpawnEquipment(root, index, spot, item, true);
+            SpawnEquipment(root, key, spot, item, true);
             StageEvents.PostNotice("자루에서 장비가 떨어졌다!");
         }
 
