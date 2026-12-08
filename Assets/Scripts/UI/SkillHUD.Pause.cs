@@ -341,12 +341,14 @@ namespace IBlameYou.UI
             var streamer = pauseMap != null ? pauseMap.Streamer : null;
             if (streamer == null || !streamer.IsRoomMode) return "";
             var tally = streamer.EventTally();
-            if (!tally.Any) return "";
+            int flawless = RunStats.FlawlessClears; // 판 전체 몫 (쉼터를 넘어 이어짐)
+            if (!tally.Any && flawless <= 0) return "";
             var parts = new System.Collections.Generic.List<string>();
             if (tally.AmbushMet > 0) parts.Add(EventPart("매복 돌파", tally.AmbushCleared, tally.AmbushMet));
             if (tally.CursedMet > 0) parts.Add(EventPart("저주 상자 해제", tally.CursedSolved, tally.CursedMet));
             if (tally.GoblinMet > 0) parts.Add(EventPart("보물 고블린", tally.GoblinCaught, tally.GoblinMet));
             if (tally.PuzzleMet > 0) parts.Add(EventPart("퍼즐", tally.PuzzleSolved, tally.PuzzleMet));
+            if (flawless > 0) parts.Add($"<color=#9fffb0>무피해 돌파 {flawless}</color>");
             return string.Join(" · ", parts);
         }
 
