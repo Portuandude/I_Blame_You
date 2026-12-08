@@ -25,6 +25,16 @@ namespace IBlameYou.Tests
         }
 
         [Test]
+        public void Melee_ParryCircleIsSlightlyBiggerThanTheSwing()
+        {
+            float r = AruActionRules.MeleeRadius;
+            Assert.IsTrue(AruActionRules.Parries(r, 0f, r, 0f), "베기 원 끝");
+            Assert.IsTrue(AruActionRules.Parries(r + AruActionRules.ParryRadiusBonus + 0.1f, 0f, r, 0.12f), "화살 반경만큼 더");
+            Assert.IsFalse(AruActionRules.Parries(r + AruActionRules.ParryRadiusBonus + 0.5f, 0f, r, 0.1f));
+            Assert.IsFalse(AruActionRules.Parries(0f, 3f, r, 0.1f), "머리 위 멀리 지나가는 것은 못 쳐냄");
+        }
+
+        [Test]
         public void Melee_ManaOncePerSwing()
         {
             Assert.AreEqual(0f, AruActionRules.ManaFor(0));
