@@ -19,13 +19,13 @@ namespace IBlameYou.Systems
         private static readonly string[] Groups = { "싸움", "탐험", "한 판 최고", "모은 것" };
 
         // 묶음 번호, 값, 이름 (화면 순서)
-        private static readonly int[] GroupOf = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3, 3 };
+        private static readonly int[] GroupOf = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3, 3 };
         private static readonly AchievementStat[] Stats =
         {
             AchievementStat.Kills, AchievementStat.EliteKills, AchievementStat.MidBossKills, AchievementStat.TreasureGoblins,
             AchievementStat.BombsDefused, AchievementStat.NetEscapes,
             AchievementStat.ShamanDrumsStopped, AchievementStat.BurrowsFlushed, AchievementStat.AffixElitesKilled, // 2026-12-07
-            AchievementStat.FlawlessClears, AchievementStat.TrapCrushes, // 2026-12-08
+            AchievementStat.FlawlessClears, AchievementStat.TrapCrushes, AchievementStat.ArrowsParried, AchievementStat.TrapsTamed, // 2026-12-08
             AchievementStat.StageCleared, AchievementStat.PuzzlesSolved, AchievementStat.CursedChests, AchievementStat.Ambushes,
             AchievementStat.RunGold, AchievementStat.Level,
             AchievementStat.SoulStones, AchievementStat.Choices, AchievementStat.SplitChoices,
@@ -35,7 +35,7 @@ namespace IBlameYou.Systems
             "쓰러뜨린 적", "쓰러뜨린 정예", "쓰러뜨린 중간보스", "잡은 보물 고블린",
             "물로 끈 폭탄 도화선", "빠져나온 코볼트 그물",
             "불로 멎게 한 주술사 북", "물로 끌어낸 땅굴 코볼트", "쓰러뜨린 변이 정예",
-            "피해 없이 돌파한 구역", "종유석·통나무로 쓰러뜨린 적",
+            "피해 없이 돌파한 구역", "종유석·통나무로 쓰러뜨린 적", "쳐낸 화살·그물", "끄고 막은 함정",
             "가장 멀리 돌파한 곳", "푼 퍼즐 방", "이긴 저주 상자", "돌파한 매복 방",
             "모은 골드", "오른 레벨",
             "쌓은 영혼석", "둘이 끝까지 고른 선택지", "그중 룰렛이 정한 것",

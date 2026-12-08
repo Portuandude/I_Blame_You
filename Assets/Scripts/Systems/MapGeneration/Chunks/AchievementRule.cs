@@ -40,6 +40,8 @@ namespace IBlameYou.Systems
         ComboStrikes,         // 아루 연계 베기(벨 마법이 막 맞은 적을 벰) 횟수 (누적, 2026-12-07)
         FlawlessClears,       // 피해 없이 돌파한 전투 구역 (누적, 2026-12-08 FlawlessClearRule)
         TrapCrushes,          // 떨어진 종유석·통나무로 쓰러뜨린 적 (누적, 2026-12-08 StalactiteShotRule)
+        ArrowsParried,        // 아루 베기로 쳐낸 적 화살·그물 (누적, 2026-12-08)
+        TrapsTamed,           // 물로 끈 분출구 + 흙으로 막은 화살 발사대 (누적, 2026-12-08)
     }
 
     public enum AchievementId
@@ -68,6 +70,7 @@ namespace IBlameYou.Systems
         InSync,      // 2026-12-07 연계 베기
         Untouched,   // 2026-12-08 무피해 돌파
         HeadsUp,     // 2026-12-08 종유석·통나무로 쓰러뜨림
+        Swordsman,   // 2026-12-08 화살 쳐내기
     }
 
     public struct AchievementDefinition
@@ -138,6 +141,7 @@ namespace IBlameYou.Systems
             new AchievementDefinition(AchievementId.InSync, "찰떡 호흡", "벨의 마법이 막 맞은 적을 아루가 베는 연계를 50번 한다", AchievementStat.ComboStrikes, 50, "IBY_COMBO_50"),
             new AchievementDefinition(AchievementId.Untouched, "털끝 하나 안 다침", "전투 구역을 피해 없이 10번 돌파한다", AchievementStat.FlawlessClears, 10, "IBY_FLAWLESS_10"),
             new AchievementDefinition(AchievementId.HeadsUp, "머리 조심", "떨어지는 종유석이나 통나무로 적을 10마리 쓰러뜨린다", AchievementStat.TrapCrushes, 10, "IBY_CRUSH_10"),
+            new AchievementDefinition(AchievementId.Swordsman, "화살도 베는 검", "아루의 베기로 날아오는 화살·그물을 30번 쳐낸다", AchievementStat.ArrowsParried, 30, "IBY_PARRY_30"),
             new AchievementDefinition(AchievementId.RichRun, "부자 마법사", "한 판에 골드 500을 모은다", AchievementStat.RunGold, 500, "IBY_GOLD_500"),
             new AchievementDefinition(AchievementId.Level10, "한창 크는 중", "한 판에 레벨 10에 오른다", AchievementStat.Level, 10, "IBY_LEVEL_10"),
             new AchievementDefinition(AchievementId.Scholar, "아카데미 우등생", $"아카데미 마법 {AcademyTotal}개를 모두 배운다", AchievementStat.SpellsLearned, AcademyTotal, "IBY_ACADEMY_ALL"),
@@ -168,7 +172,8 @@ namespace IBlameYou.Systems
             || stat == AchievementStat.FadingLanternsSolved || stat == AchievementStat.ShamanDrumsStopped
             || stat == AchievementStat.BurrowsFlushed || stat == AchievementStat.AffixElitesKilled
             || stat == AchievementStat.BatsShotDownAloft || stat == AchievementStat.ComboStrikes
-            || stat == AchievementStat.FlawlessClears || stat == AchievementStat.TrapCrushes;
+            || stat == AchievementStat.FlawlessClears || stat == AchievementStat.TrapCrushes
+            || stat == AchievementStat.ArrowsParried || stat == AchievementStat.TrapsTamed;
 
         public const float QuickNetSeconds = 2f; // "번개 발버둥": 그물 5초 중 A가 연타해 이 안에 빠져나옴
 
