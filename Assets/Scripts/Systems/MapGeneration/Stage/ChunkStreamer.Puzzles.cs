@@ -41,7 +41,7 @@ namespace IBlameYou.Systems
             var chestAt = chest ?? mural;
             IBlameYou.Puzzles.LanternPuzzle.Create(root, specs, mural, solved, () =>
             {
-                solvedPuzzles.Add(index);
+                if (!solvedPuzzles.Add(index)) return; // 한 번만 (보상 두 번 막기, 버그 점검 2026-12-08)
                 IBlameYou.Core.RunStats.AddHeartDust(HeartDustRule.Puzzle); // 퍼즐을 풀면 영혼석
                 if (root != null) SpawnRelicChest(root, index, chestAt, true);
             }, mirror, LanternFadeRule.FadeSeconds(chunk.Stage), () => rooms == null || currentRoom == index); // 스테이지 3부터 꺼지는 등불 (가안), 방 밖에서는 시간 멈춤
@@ -72,7 +72,7 @@ namespace IBlameYou.Systems
             var chestAt = chest ?? mural;
             IBlameYou.Puzzles.WispPuzzle.Create(root, specs, mural, solved, () =>
             {
-                solvedPuzzles.Add(index);
+                if (!solvedPuzzles.Add(index)) return; // 한 번만 (보상 두 번 막기, 버그 점검 2026-12-08)
                 IBlameYou.Core.RunStats.AddHeartDust(HeartDustRule.Puzzle); // 퍼즐을 풀면 영혼석
                 if (root != null) SpawnRelicChest(root, index, chestAt, true);
             }, WispPuzzleRules.PeriodFor(chunk.Stage));
@@ -107,7 +107,7 @@ namespace IBlameYou.Systems
                 () =>
                 {
                     gateSteps.Remove(index);
-                    solvedPuzzles.Add(index);
+                    if (!solvedPuzzles.Add(index)) return; // 한 번만 (버그 점검 2026-12-08)
                     IBlameYou.Core.RunStats.AddHeartDust(HeartDustRule.Puzzle); // 퍼즐을 풀면 영혼석
                     if (root != null) SpawnRelicChest(root, index, chestAt, true);
                 }, CounterPuzzleRules.HintAfterWrongFor(chunk.Stage)); // 스테이지 3부터 힌트가 늦게 (가안)

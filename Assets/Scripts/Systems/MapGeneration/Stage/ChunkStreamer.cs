@@ -60,6 +60,7 @@ namespace IBlameYou.Systems
         private List<RoomGeometry> geometries;
         private int currentRoom;
         private float doorReadyTime;
+        private HealthSystem playerHealthCache; // 문 검사용 (쓰러진 몸은 방을 옮기지 않음)
         private bool reapplyCameraBounds; // 떠난 방의 잠긴 전투 구역이 프레임 끝에 사라지며 옛 카메라 영역을 되돌려 놓는 경우 대비
         private readonly HashSet<int> visitedRooms = new HashSet<int>();
 
@@ -141,6 +142,7 @@ namespace IBlameYou.Systems
         public void SetPlayer(Transform target)
         {
             player = target;
+            playerHealthCache = null;
             if (rooms != null) EnterRoom(currentRoom);
             Refresh();
         }
@@ -596,6 +598,10 @@ namespace IBlameYou.Systems
         private void CheckDoors()
         {
             if (Time.time < doorReadyTime) return;
+            // 쓰러진 몸이 밀려 문을 지나거나, 문이 닫힌 전투 중(순간이동·대시로 문을 빠져나감)에는 옮기지 않는다 (버그 점검 2026-12-08)
+            if (ArenaZone.Current != null) return;
+            if (playerHealthCache == null && player != null) playerHealthCache = player.GetComponent<HealthSystem>();
+            if (playerHealthCache != null && playerHealthCache.IsDead) return;
             var room = rooms.Rooms[currentRoom];
             var local = (Vector2)player.position - Origin(currentRoom);
             bool inHole = local.x >= RoomShaper.HoleX0 && local.x <= RoomShaper.HoleX1 + 1f;
