@@ -447,8 +447,8 @@ namespace IBlameYou.Systems
                 floor = new Vector2(origin.x + RoomShaper.ShaftPairChestX + 0.5f, origin.y + RoomShaper.ShaftGround);
             if (IsCursedChestRoom(index)) PlaceCursedChest(root, index);
             PlaceWarpStone(root, index); // 시작 방·마을·회복 샘 (ChunkStreamer.Warp, 가안)
-            if (goblinEquipmentSpots.TryGetValue(index, out var goblinSpot) && groundEquipment.TryGetValue(index, out var goblinLeft))
-                SpawnEquipment(root, index, goblinSpot, goblinLeft, false); // 보물 고블린이 떨군 장비를 두고 갔다가 다시 온 경우
+            if (goblinEquipmentSpots.TryGetValue(index, out var goblinSpot) && groundEquipment.TryGetValue(GoblinGearKey(index), out var goblinLeft))
+                SpawnEquipment(root, GoblinGearKey(index), goblinSpot, goblinLeft, false); // 보물 고블린이 떨군 장비를 두고 갔다가 다시 온 경우
             if (room.Kind == RoomKind.Treasure) SpawnRelicChest(root, index, floor, false);
             else if (room.Kind == RoomKind.Spring) SpawnReward(root, index, floor, false);
             else if (room.Kind == RoomKind.Village)
