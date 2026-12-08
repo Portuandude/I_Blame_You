@@ -342,13 +342,15 @@ namespace IBlameYou.UI
             if (streamer == null || !streamer.IsRoomMode) return "";
             var tally = streamer.EventTally();
             int flawless = RunStats.FlawlessClears; // 판 전체 몫 (쉼터를 넘어 이어짐)
-            if (!tally.Any && flawless <= 0) return "";
+            int crystals = RunStats.TwinCrystals; // 판 전체 몫 (쌍둥이 수정 가안)
+            if (!tally.Any && flawless <= 0 && crystals <= 0) return "";
             var parts = new System.Collections.Generic.List<string>();
             if (tally.AmbushMet > 0) parts.Add(EventPart("매복 돌파", tally.AmbushCleared, tally.AmbushMet));
             if (tally.CursedMet > 0) parts.Add(EventPart("저주 상자 해제", tally.CursedSolved, tally.CursedMet));
             if (tally.GoblinMet > 0) parts.Add(EventPart("보물 고블린", tally.GoblinCaught, tally.GoblinMet));
             if (tally.PuzzleMet > 0) parts.Add(EventPart("퍼즐", tally.PuzzleSolved, tally.PuzzleMet));
             if (flawless > 0) parts.Add($"<color=#9fffb0>무피해 돌파 {flawless}</color>");
+            if (crystals > 0) parts.Add($"<color=#bff2f2>쌍둥이 수정 {crystals}</color>");
             return string.Join(" · ", parts);
         }
 
