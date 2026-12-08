@@ -7,6 +7,7 @@ namespace IBlameYou.Systems
     // 쏘기 직전 발사대가 붉게 깜빡여 예고한다. 예고가 시작되면 "끼릭" 소리(TrapWarn)가 나고,
     // 예고 동안 화살이 날아갈 줄을 따라 옅은 붉은 점선이 깜빡인다 (벽에 막히면 거기까지).
     // 쏜 화살은 고블린 궁수 화살과 같은 연출을 쓴다 (꼬리·스침 소리·벽에 박힘·나무 조각, GoblinArrowFx).
+    // 땅 마법이 앞을 지나가면 흙으로 막혀 잠깐 쏘지 않는다 (2026-12-08 가안, ArrowTrapPlugRule, 몸이 흙색).
     public class ArrowTrap : MonoBehaviour
     {
         private const float Interval = 2.6f;
@@ -30,6 +31,8 @@ namespace IBlameYou.Systems
         private float nextLookup;          // 플레이어를 못 찾았을 때 다시 찾는 시각 (매 프레임 씬 검색하지 않게, Stalactite와 같음)
         private const float LookupInterval = 0.5f;
         private bool warned;
+        private float pluggedUntil = -1f; // 땅 마법으로 막힌 동안 (ArrowTrapPlugRule)
+        private static readonly Color PluggedColor = new Color(0.55f, 0.4f, 0.22f);
 
         // 지금 예고 중인(곧 쏘는) 발사대. 화면 밖이면 HUD가 가장자리에 "!"를 띄운다 (SkillHUD.EnemyGuide.cs DrawAimWarnings).
         public static readonly HashSet<ArrowTrap> Warning = new HashSet<ArrowTrap>();
@@ -49,6 +52,15 @@ namespace IBlameYou.Systems
             trap.body.flipX = trap.direction > 0f;
             trap.baseColor = trap.body.color;
             trap.timer = Interval * 0.6f;
+
+            // 땅 마법을 받는 앞 둘레 (벽 면 밖으로 나오게)
+            var zoneGo = new GameObject("PlugZone");
+            zoneGo.transform.SetParent(go.transform, false);
+            var zone = zoneGo.AddComponent<BoxCollider2D>();
+            zone.isTrigger = true;
+            zone.size = new Vector2(ArrowTrapPlugRule.ZoneReach, ArrowTrapPlugRule.ZoneHeight);
+            zone.offset = new Vector2(trap.direction * ArrowTrapPlugRule.ZoneReach / 2f, 0f);
+            zoneGo.AddComponent<ArrowTrapPlugZone>().Trap = trap;
             return trap;
         }
 
@@ -70,6 +82,14 @@ namespace IBlameYou.Systems
                 if (movement == null) return;
                 player = movement.transform;
                 playerHealth = movement.GetComponent<HealthSystem>();
+            }
+
+            if (ArrowTrapPlugRule.Plugged(pluggedUntil, Time.time))
+            {
+                timer = Mathf.Min(timer, Interval - WarnTime - 0.3f); // 뚫리면 예고부터
+                body.color = PluggedColor;
+                SetWarning(false);
+                return;
             }
 
             if (!InRange())
@@ -99,6 +119,18 @@ namespace IBlameYou.Systems
                 SetWarning(false);
                 Fire();
             }
+        }
+
+        // 땅 마법이 앞을 지나감 (ArrowTrapPlugZone). 예고 중이면 바로 멈추고, 막힌 시간을 처음부터 다시 잰다.
+        public void Plug(Element element)
+        {
+            if (!ArrowTrapPlugRule.Plugs(element == Element.Earth)) return;
+            bool fresh = !ArrowTrapPlugRule.Plugged(pluggedUntil, Time.time);
+            pluggedUntil = Time.time + ArrowTrapPlugRule.PlugSeconds;
+            timer = Mathf.Min(timer, Interval - WarnTime - 0.3f);
+            SetWarning(false);
+            body.color = PluggedColor;
+            if (fresh && CameraNear()) GameAudio.PlaySfx("StoneCrack", 0.5f);
         }
 
         // 예고 시작·끝. 시작할 때 소리와 점선을 만든다 (발판이 움직이거나 벽이 무너질 수 있으니 매번 다시 잰다).
