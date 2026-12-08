@@ -537,15 +537,19 @@ namespace IBlameYou.Systems
         // 바람 상자는 2026-11-22, 상성 금고는 2026-12-06, 떠도는 정령은 2026-12-07에 더했다 (더할 때마다 시드마다 고르는 퍼즐은 바뀐다).
         // 숨은 발판은 2026-12-08 (가안)에 더했다 (시드 % 6).
         public static readonly ChunkKind[] SecondPuzzles = { ChunkKind.LanternPuzzle, ChunkKind.MirrorPuzzle, ChunkKind.WindBoxPuzzle, ChunkKind.CounterPuzzle, ChunkKind.WispPuzzle, ChunkKind.ShadowStepPuzzle };
-        public static ChunkKind DeductionPuzzle(int seed) => SecondPuzzles[DeductionIndex(seed)];
-        private static int DeductionIndex(int seed) => ((seed % SecondPuzzles.Length) + SecondPuzzles.Length) % SecondPuzzles.Length;
+        // 숨은 발판 가안을 끄면(DraftFeatures) 그 전 다섯 종류만 돈다 (시드 % 5, 예전 고름 그대로).
+        private static readonly ChunkKind[] PuzzlesBeforeShadowStep = { ChunkKind.LanternPuzzle, ChunkKind.MirrorPuzzle, ChunkKind.WindBoxPuzzle, ChunkKind.CounterPuzzle, ChunkKind.WispPuzzle };
+        private static ChunkKind[] PuzzlePool => DraftFeatures.On(DraftFeature.ShadowStepPuzzle) ? SecondPuzzles : PuzzlesBeforeShadowStep;
+        public static ChunkKind DeductionPuzzle(int seed) { var pool = PuzzlePool; return pool[DeductionIndex(seed, pool.Length)]; }
+        private static int DeductionIndex(int seed, int n) => ((seed % n) + n) % n;
 
         // 첫 퍼즐 방 종류 (2026-12-06): 둘째와 다른 추리 퍼즐 중 하나. 시드를 섞어 고른다 (배치 난수열을 쓰지 않음).
         public static ChunkKind FirstPuzzle(int seed)
         {
-            int n = SecondPuzzles.Length;
+            var pool = PuzzlePool;
+            int n = pool.Length;
             int skip = 1 + (int)(unchecked((uint)seed * 2246822519u) >> 16) % (n - 1);
-            return SecondPuzzles[(DeductionIndex(seed) + skip) % n];
+            return pool[(DeductionIndex(seed, n) + skip) % n];
         }
 
         // 이중 스위치 발판 앞 구간 (2026-12-06): 일반 전투 방(좌우 방) 하나의 들어오는 문 쪽 앞 구간(0번)을 이중 스위치 발판으로 바꾼다.

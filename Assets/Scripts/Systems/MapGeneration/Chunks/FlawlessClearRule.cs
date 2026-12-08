@@ -16,6 +16,6 @@ namespace IBlameYou.Systems
 
         // damageTakenDuring: 문이 닫힌 뒤 받은 피해. 보스 구역·적이 없던 구역은 받지 않는다.
         public static bool Earns(float damageTakenDuring, bool bossFight, int enemyCount) =>
-            !bossFight && enemyCount > 0 && !(damageTakenDuring > DamageEpsilon) && !float.IsNaN(damageTakenDuring);
+            DraftFeatures.On(DraftFeature.FlawlessGold) && !bossFight && enemyCount > 0 && !(damageTakenDuring > DamageEpsilon) && !float.IsNaN(damageTakenDuring);
     }
 }

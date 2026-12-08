@@ -8,7 +8,7 @@ namespace IBlameYou.Systems
     public static class WarpStoneRule
     {
         public static bool IsWarpRoom(RoomKind kind) =>
-            kind == RoomKind.Start || kind == RoomKind.Village || kind == RoomKind.Spring;
+            DraftFeatures.On(DraftFeature.WarpStones) && (kind == RoomKind.Start || kind == RoomKind.Village || kind == RoomKind.Spring);
 
         // 지금 방(current)에서 W를 누르면 갈 곳: 가 본 워프 방(warpRooms 중 visited) 가운데 current 다음 번호, 끝이면 처음으로.
         // 갈 곳이 없으면(가 본 다른 워프 방 없음) -1. warpRooms는 오름차순이 아니어도 된다.
