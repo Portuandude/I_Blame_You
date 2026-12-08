@@ -48,6 +48,7 @@ namespace IBlameYou.Systems
         TrapCrush,      // 떨어진 종유석·통나무가 적을 쓰러뜨림 (2026-12-08, Traps/Stalactite.EnemyCrushed)
         FlameDoused,    // 물 마법으로 분출구 불을 끔 (2026-12-08, Traps/FlameJetTrap.Doused)
         ArrowPlugged,   // 땅 마법으로 화살 발사대를 막음 (2026-12-08, Traps/ArrowTrap.Plugged)
+        ArrowParried,   // 아루 베기로 화살·그물을 쳐냄 (2026-12-08, Player/AruMelee.Parried)
     }
 
     public struct BanterLine
@@ -341,6 +342,11 @@ namespace IBlameYou.Systems
             new[] { "B:구멍에 흙 한 줌. 끝.", "A:…처음부터 그렇게 하지 그랬어." },
             new[] { "A:화살 안 나온다!", "B:5초야. 서둘러." },
         };
+        private static readonly string[][] ArrowParriedLines =
+        {
+            new[] { "A:봤어? 화살을 베었어!", "B:운이야. 다음엔 그냥 피해." },
+            new[] { "B:…방금 그거 일부러 한 거야?", "A:당연하지. (아마도)" },
+        };
         private static readonly string[][] TrapCrushGloomy =
         {
             new[] { "A:…저렇게 끝나는 거구나.", "B:우리는 아니야. 아직은." },
@@ -428,6 +434,7 @@ namespace IBlameYou.Systems
                 case BanterMoment.TrapCrush: return gloomy ? TrapCrushGloomy : TrapCrushLines;
                 case BanterMoment.FlameDoused: return FlameDousedLines;
                 case BanterMoment.ArrowPlugged: return ArrowPluggedLines;
+                case BanterMoment.ArrowParried: return ArrowParriedLines;
                 default: return null;
             }
         }
