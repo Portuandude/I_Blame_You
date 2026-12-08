@@ -8,7 +8,7 @@ using GUI = IBlameYou.Net.NetGUI; // HUD를 온라인 친구 화면에도 (Net/N
 namespace IBlameYou.UI
 {
     // 마을 창 (Docs/EquipmentDesign.md 9~10절): 마을 건물(Stage/VillageBuilding) 앞에서 W를 톡 / ↑를 누르면 열린다.
-    // 식당: 음식 5가지를 골드로 산다 (한 방문에 종류별 한 번, Data/VillageFood.cs). 1~5 또는 클릭으로 사고, Esc·W·↑·닫기로 닫는다.
+    // 식당: 음식 5가지 + 오늘의 특식(스테이지마다 하나, 이번 스테이지 동안 능력치)을 골드로 산다 (한 방문에 종류별 한 번, Data/VillageFood.cs). 1~6 또는 클릭으로 사고, Esc·W·↑·닫기로 닫는다.
     // 키보드: ↓·S로 고르기 시작(첫 줄 금색 테두리) → ↑↓·W/S로 옮기고 Enter·Space로 산다. 고르는 중엔 W·↑가 위로 옮기기라 Esc로 닫는다.
     // 장비 상점은 SkillHUD.Shop.cs. 유물 창·장비 카드와 같은 방식으로 게임을 멈추고 조작을 잠근다.
     public partial class SkillHUD
@@ -35,8 +35,29 @@ namespace IBlameYou.UI
         private float villageGoldPopAt = -9f;
         private float villageGoldShakeAt = -9f;
 
-        private static readonly KeyCode[] VillageNumberKeys = { KeyCode.Alpha1, KeyCode.Alpha2, KeyCode.Alpha3, KeyCode.Alpha4, KeyCode.Alpha5 };
-        private static readonly KeyCode[] VillageNumpadKeys = { KeyCode.Keypad1, KeyCode.Keypad2, KeyCode.Keypad3, KeyCode.Keypad4, KeyCode.Keypad5 };
+        private static readonly KeyCode[] VillageNumberKeys = { KeyCode.Alpha1, KeyCode.Alpha2, KeyCode.Alpha3, KeyCode.Alpha4, KeyCode.Alpha5, KeyCode.Alpha6 };
+        private static readonly KeyCode[] VillageNumpadKeys = { KeyCode.Keypad1, KeyCode.Keypad2, KeyCode.Keypad3, KeyCode.Keypad4, KeyCode.Keypad5, KeyCode.Keypad6 };
+
+        // 식당 메뉴판: 기본 다섯 + 이 스테이지의 오늘의 특식 (VillageFood.MenuFor, 2026-12-08 가안). 스테이지 시드가 바뀔 때만 새로 만든다.
+        private FoodInfo[] restaurantMenu;
+        private int restaurantMenuSeed;
+
+        private FoodInfo[] RestaurantMenu
+        {
+            get
+            {
+                int seed = StageEvents.StageSeed;
+                if (restaurantMenu == null || restaurantMenuSeed != seed)
+                {
+                    restaurantMenu = VillageFood.MenuFor(seed);
+                    restaurantMenuSeed = seed;
+                }
+                return restaurantMenu;
+            }
+        }
+
+        // 이번 스테이지에 오늘의 특식을 이미 먹었는지 (효과가 플레이어에 붙어 있음)
+        private bool SpecialEaten => health != null && StageMeal.Has(health.gameObject);
 
         private void InitializeVillage()
         {
@@ -111,18 +132,19 @@ namespace IBlameYou.UI
                 return true;
             }
 
-            for (int i = 0; i < VillageFood.Count && i < VillageNumberKeys.Length; i++)
+            var menu = RestaurantMenu;
+            for (int i = 0; i < menu.Length && i < VillageNumberKeys.Length; i++)
                 if (Input.GetKeyDown(VillageNumberKeys[i]) || Input.GetKeyDown(VillageNumpadKeys[i]))
                 {
-                    BuyFood(VillageFood.All[i]);
+                    BuyFood(menu[i]);
                     return true;
                 }
 
-            if (!VillageKeysReady || UpdateVillageRowKeys(VillageFood.Count)) return true;
+            if (!VillageKeysReady || UpdateVillageRowKeys(menu.Length)) return true;
             if (VillageConfirmKey)
             {
                 GameAudio.PlaySfx("UiClick", 0.7f, 0.04f); // 마우스로 누를 때와 같은 소리
-                BuyFood(VillageFood.All[Mathf.Clamp(villageRow, 0, VillageFood.Count - 1)]);
+                BuyFood(menu[Mathf.Clamp(villageRow, 0, menu.Length - 1)]);
             }
             return true;
         }
@@ -183,11 +205,13 @@ namespace IBlameYou.UI
                 return;
             }
             float rate = VillagePriceRate;
-            var check = restaurantVisit.Check(food.Id, SpendableGold, HealthFull, ManaFull, rate);
+            var check = restaurantVisit.Check(food.Id, SpendableGold, HealthFull, ManaFull, rate, SpecialEaten);
             if (check != FoodBuyCheck.Ok)
             {
                 if (check == FoodBuyCheck.NotEnoughGold) VillageGoldShake();
-                villageMessage = $"<color=#ff9a6b>{BuyCheckText(check)}</color>";
+                villageMessage = food.IsSpecial && check == FoodBuyCheck.AlreadyBought
+                    ? "<color=#ff9a6b>특식은 한 스테이지에 한 번이에요</color>"
+                    : $"<color=#ff9a6b>{BuyCheckText(check)}</color>";
                 GameAudio.PlaySfx("Switch_Tick", 0.5f); // 안 됨: 짧은 똑딱
                 return;
             }
@@ -202,8 +226,9 @@ namespace IBlameYou.UI
             }
             restaurantVisit.TryBuy(food.Id, price, false, false, rate); // 위에서 이미 확인함: 기록만
             ApplyFood(food);
-            for (int i = 0; i < VillageFood.Count; i++)
-                if (VillageFood.All[i].Id == food.Id) VillageFlash(i);
+            var menu = RestaurantMenu;
+            for (int i = 0; i < menu.Length; i++)
+                if (menu[i].Id == food.Id) VillageFlash(i);
             villageMessage = $"<color=#7dff8a>{food.Name}: {food.Describe()}</color>";
             GameAudio.PlaySfx("Coin", 0.7f);
             GameAudio.PlaySfx("Pickup", 0.6f);
@@ -236,6 +261,9 @@ namespace IBlameYou.UI
                     break;
                 case FoodEffect.DamageCut:
                     LunchboxGuard.Grant(health.gameObject, food.Value);
+                    break;
+                case FoodEffect.StageBuff:
+                    StageMeal.Grant(health.gameObject, food); // 오늘의 특식: 이번 스테이지 동안
                     break;
             }
             StageEvents.PostNotice($"{food.Name} 냠!");
@@ -313,7 +341,8 @@ namespace IBlameYou.UI
                 return;
             }
 
-            int count = VillageFood.Count;
+            var menu = RestaurantMenu;
+            int count = menu.Length;
             const float rowHeight = 46f;
             float width = Mathf.Min(560f, Screen.width - 32f);
             float height = 112f + count * rowHeight + 70f;
@@ -327,22 +356,23 @@ namespace IBlameYou.UI
             GUI.Label(new Rect(rect.x, rect.y + 10f, rect.width, 34f), "식당", big);
             DrawVillageGold(rect);
             GUI.Label(new Rect(rect.x + 20f, rect.y + 46f, rect.width - 40f, 22f),
-                RestaurantServes ? $"한 번 들를 때 종류별 한 그릇 · {VillageKeysHint("1~5")}" : $"<color=#ff9a6b>{ReputationRule.RestaurantRefusal}</color>",
+                RestaurantServes ? $"한 번 들를 때 종류별 한 그릇 · 특식은 스테이지마다 하나 · {VillageKeysHint("1~6")}" : $"<color=#ff9a6b>{ReputationRule.RestaurantRefusal}</color>",
                 smallCenter);
 
-            bool healthFull = HealthFull, manaFull = ManaFull;
+            bool healthFull = HealthFull, manaFull = ManaFull, specialEaten = SpecialEaten;
             float rate = VillagePriceRate;
             bool serves = RestaurantServes;
             float y = rect.y + 80f;
             for (int i = 0; i < count; i++)
             {
-                var food = VillageFood.All[i];
-                var check = restaurantVisit.Check(food.Id, SpendableGold, healthFull, manaFull, rate);
+                var food = menu[i];
+                var check = restaurantVisit.Check(food.Id, SpendableGold, healthFull, manaFull, rate, specialEaten);
                 var row = new Rect(rect.x + 20f, y, rect.width - 40f, rowHeight - 6f);
                 GUI.Box(row, GUIContent.none, panel);
                 DrawVillageRowFlash(row, i);
                 if (villageKeyboard && i == villageRow) CuteButton.DrawSelection(row);
                 string name = check == FoodBuyCheck.Ok ? $"<b>{food.Name}</b>" : $"<color=#8a8a8a><b>{food.Name}</b></color>";
+                if (food.IsSpecial) name = $"<color=#ffd76b>오늘의 특식</color> {name}";
                 string desc = check == FoodBuyCheck.AlreadyBought ? "<color=#8a8a8a>다 먹었어요</color>" : food.Describe();
                 var icon = FoodIcon(food.Id);
                 if (icon != null)
