@@ -73,6 +73,7 @@ namespace IBlameYou.Enemies
                 case Phase.Warn:
                     velocity = Vector2.zero;
                     if (bodyRenderer != null) bodyRenderer.color = Mathf.Repeat(Time.time * 10f, 1f) < 0.5f ? WarnColor : baseColor;
+                    if (IsStunned) { Enter(Phase.Hover); break; } // 예고 중 맞아 경직되면 내리꽂기를 접는다 (버그 점검 2026-12-08)
                     if (phaseTime >= ForestBatRule.SwoopWarn) BeginSwoop();
                     break;
                 case Phase.Swoop:
@@ -120,6 +121,8 @@ namespace IBlameYou.Enemies
 
         private void Enter(Phase next)
         {
+            // 예고 깜빡임 도중 다른 단계로 빠지면(플레이어가 쓰러짐·경직) 몸 색을 되돌린다 (버그 점검 2026-12-08)
+            if (phase == Phase.Warn && next != Phase.Warn && bodyRenderer != null) bodyRenderer.color = baseColor;
             phase = next;
             phaseTime = 0f;
         }
@@ -133,9 +136,14 @@ namespace IBlameYou.Enemies
             if (rightWing != null) rightWing.localScale = s;
         }
 
-        private static Vector2 PlayerCenter(Transform target)
+        private Transform cachedTarget;
+        private Collider2D cachedTargetBody;
+
+        // 매 프레임 GetComponent를 부르지 않게 목표가 바뀔 때만 몸 판정을 찾는다 (버그 점검 2026-12-08)
+        private Vector2 PlayerCenter(Transform target)
         {
-            var body = target.GetComponent<Collider2D>();
+            if (target != cachedTarget) { cachedTarget = target; cachedTargetBody = target.GetComponent<Collider2D>(); }
+            var body = cachedTargetBody;
             return body != null ? (Vector2)body.bounds.center : (Vector2)target.position + Vector2.up * 0.5f;
         }
     }
