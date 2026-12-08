@@ -29,6 +29,14 @@ namespace IBlameYou.Systems
             return CursedChestRule.IsCursedChestShaft(seed, room.Index, depth);
         }
 
+        // 쌍둥이 수정 (2026-12-08 가안, TwinCrystalRule): 좌우 전투 방 가운데. 보물 고블린·저주 상자 방과 겹치지 않는다 (상자도 방 가운데).
+        public static bool IsTwinCrystalRoom(int seed, RoomData room)
+        {
+            if (room == null || !IsEventRoom(room) || room.IsVertical) return false;
+            if (IsTreasureGoblinRoom(seed, room) || IsCursedChestRoom(seed, room)) return false;
+            return TwinCrystalRule.IsCrystalRoom(seed, room.Index, Depth(room), true);
+        }
+
         // 2026-11-14 사람 결정으로 방 격자에 이동 방이 없어져, 방 이벤트는 일반 전투 방에 나온다 (옛 이동 방과 같은 규칙).
         // 좌우 전투 방: 저주 상자는 방 가운데(앞 구간) 바닥이라 전투 구역 밖. 세로 전투 방: 바닥이 전투 구역이라 먼저 전투가 끝난 뒤 상자를 연다.
         public static bool IsEventRoom(RoomData room) => room.Kind == RoomKind.Travel || room.Kind == RoomKind.Combat;
