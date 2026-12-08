@@ -36,6 +36,7 @@ namespace IBlameYou.UI
         private static readonly Color CoinColor = new Color(1f, 0.82f, 0.25f);      // 동전 무더기 점 (금색)
         private static readonly Color CurseColor = new Color(0.66f, 0.4f, 0.98f);   // 저주받은 상자 점 (보라, CursedChest와 같은 색)
         private static readonly Color GoblinColor = new Color(1f, 0.93f, 0.55f);    // 보물 고블린 점 (밝은 금색, 깜빡임)
+        private static readonly Color WarpColor = new Color(0.78f, 0.62f, 1f);      // 워프석 마름모 (연보라, 워프 고리와 같은 색)
         private static readonly Color GearColor = new Color(0.55f, 0.85f, 1f);      // 바닥에 남은 장비 점 (하늘색, 보물 고블린이 떨군 것)
         private static readonly Color PuzzleColor = new Color(1f, 0.6f, 0.25f);     // 안 푼 추리 퍼즐 방 점 (등불 주황, 풀고 상자를 열면 사라짐)
         private static readonly Color VillageColor = new Color(1f, 0.63f, 0.48f);   // 살구색 (NPC 마을, #ffa07a)
@@ -550,6 +551,13 @@ namespace IBlameYou.UI
                     }
                 }
 
+                // 워프석이 선 방 (2026-12-08 가안): 방 칸 아래 가운데에 작은 연보라 마름모 (네 모서리는 다른 표시가 쓴다)
+                if (streamer.HasWarpStone(room.Index))
+                {
+                    float d = Mathf.Max(4f, body.width * 0.24f);
+                    DrawDiamond(new Vector2(body.center.x, body.yMax - 1f - d * 0.6f), d, WarpColor);
+                }
+
                 // 방 이벤트 점 (2026-11-14): 방 칸 왼쪽 아래 (오른쪽 아래는 체크·자물쇠, 위는 룬·동전). 들어가 본 방만.
                 // 저주받은 상자(유물을 아직 안 골랐으면 보라) · 보물 고블린(살아 있는 동안 밝은 금색으로 깜빡임) · 고블린이 떨군 장비(하늘색) · 안 푼 퍼즐(주황)
                 if (streamer.HasVisited(room.Index))
@@ -652,6 +660,17 @@ namespace IBlameYou.UI
                 case RoomKind.Village: return art.Village;
                 default: return null;
             }
+        }
+
+        // 작은 마름모 (테두리 한 겹 + 속). 45도 돌린 Fill — GUI 행렬을 잠깐 돌렸다가 되돌린다.
+        private static void DrawDiamond(Vector2 center, float size, Color color)
+        {
+            var previous = GUI.matrix;
+            GUIUtility.RotateAroundPivot(45f, center);
+            float half = size * 0.5f, o = Mathf.Max(1f, size * 0.18f);
+            Fill(new Rect(center.x - half - o, center.y - half - o, size + o * 2f, size + o * 2f), Frame);
+            Fill(new Rect(center.x - half, center.y - half, size, size), color);
+            GUI.matrix = previous;
         }
 
         private static void DrawTile(Rect rect, Color color)
