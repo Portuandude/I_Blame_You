@@ -391,6 +391,13 @@ namespace IBlameYou.Systems
                         arenaZone.WallArchers = ambush && RoomShaper.IsWallArcherAmbush(stage.Seed, rooms.Rooms[index]);
                         arenaZone.Burrow = ambush && !arenaZone.WallArchers && AmbushRule.IsBurrow(stage.Seed, index);
                         arenaZone.Mixed = arenaZone.Burrow && AmbushRule.IsMixed(stage.Seed, index, RoomDepth(index)); // 깊은 방: 땅속·천장 번갈아
+                        // 현상금 표적 (2026-12-09 가안, BountyRule): 일반 전투 구역 몇 곳은 적 하나에 왕관 — 제한 시간 안에 쓰러뜨리면 골드
+                        if (rooms != null && !boss && !midBoss && !clearedArenas.Contains(index)
+                            && BountyRule.IsBountyZone(stage.Seed, index, RoomDepth(index), true, arenaSpawns.Count))
+                        {
+                            arenaZone.BountyTarget = BountyRule.PickTarget(stage.Seed, index, arenaSpawns.Count);
+                            arenaZone.BountyGold = BountyRule.GoldFor(IBlameYou.Core.GameSession.Stage);
+                        }
                         // 돌파했지만 보상을 줍지 않고 떠났던 구역이면 다시 왔을 때 보상을 그대로 둔다.
                         if (midBoss && clearedArenas.Contains(index))
                             SpawnRelicChest(root, index, rewardPosition, false); // 회복은 처치 순간에 이미 받았다
@@ -418,6 +425,7 @@ namespace IBlameYou.Systems
             LoadCounterPuzzle(index, root, chunk, ox, oy);
             LoadWispPuzzle(index, root, chunk, ox, oy);
             LoadShadowStepPuzzle(index, root, chunk, ox, oy);
+            LoadEchoBellPuzzle(index, root, chunk, ox, oy);
             if (rooms != null) LoadRoomExtras(index, root, origin);
         }
 
@@ -447,6 +455,10 @@ namespace IBlameYou.Systems
                 floor = new Vector2(origin.x + RoomShaper.ShaftPairChestX + 0.5f, origin.y + RoomShaper.ShaftGround);
             if (IsCursedChestRoom(index)) PlaceCursedChest(root, index);
             PlaceTwinCrystals(root, index); // 쌍둥이 수정 (ChunkStreamer.Crystals, 가안)
+            PlaceBloodAltar(root, index); // 피의 제단 (ChunkStreamer.Altar, 가안)
+            PlaceChallengeTablet(root, index); // 도전 석판 (ChunkStreamer.Challenge, 가안)
+            PlaceWishingWell(root, index); // 소원 우물 (ChunkStreamer.Well, 가안)
+            PlaceBlessingStatue(root, index); // 출발의 축복 석상 (ChunkStreamer.Blessing, 가안)
             PlaceWarpStone(root, index); // 시작 방·마을·회복 샘 (ChunkStreamer.Warp, 가안)
             if (goblinEquipmentSpots.TryGetValue(index, out var goblinSpot) && groundEquipment.TryGetValue(GoblinGearKey(index), out var goblinLeft))
                 SpawnEquipment(root, GoblinGearKey(index), goblinSpot, goblinLeft, false); // 보물 고블린이 떨군 장비를 두고 갔다가 다시 온 경우

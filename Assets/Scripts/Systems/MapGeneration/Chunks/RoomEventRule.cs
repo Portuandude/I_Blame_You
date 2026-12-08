@@ -37,6 +37,31 @@ namespace IBlameYou.Systems
             return TwinCrystalRule.IsCrystalRoom(seed, room.Index, Depth(room), true);
         }
 
+        // 피의 제단 (2026-12-08 가안, BloodAltarRule): 좌우 전투 방 가운데. 다른 방 이벤트(쌍둥이 수정 포함)와 겹치지 않는다.
+        public static bool IsBloodAltarRoom(int seed, RoomData room)
+        {
+            if (room == null || !IsEventRoom(room) || room.IsVertical) return false;
+            if (IsTreasureGoblinRoom(seed, room) || IsCursedChestRoom(seed, room) || IsTwinCrystalRoom(seed, room)) return false;
+            return BloodAltarRule.IsAltarRoom(seed, room.Index, Depth(room), true);
+        }
+
+        // 도전 석판 (2026-12-08 가안, ChallengeTabletRule): 좌우 일반 전투 방(정예 아님) 가운데. 같은 가운데 자리를 쓰는 저주 상자·피의 제단과는 겹치지 않는다.
+        // 쌍둥이 수정(가운데 ±4칸)·보물 고블린(도망 다님)과는 함께 나올 수 있다 (좌우 전투 방이 판마다 2개 안팎뿐이라 다 나누면 거의 안 나온다).
+        public static bool IsChallengeTabletRoom(int seed, RoomData room)
+        {
+            if (room == null || room.Kind != RoomKind.Combat || room.Chunk != ChunkKind.Arena || room.IsVertical) return false;
+            if (IsCursedChestRoom(seed, room) || IsBloodAltarRoom(seed, room)) return false;
+            return ChallengeTabletRule.IsTabletRoom(seed, room.Index, Depth(room), true);
+        }
+
+        // 소원 우물 (2026-12-09 가안, WishingWellRule): 세로 전투 방 바닥. 보물 고블린·저주 상자 방과는 겹치지 않는다.
+        public static bool IsWishingWellRoom(int seed, RoomData room)
+        {
+            if (room == null || room.Kind != RoomKind.Combat || !room.IsVertical) return false;
+            if (IsTreasureGoblinRoom(seed, room) || IsCursedChestRoom(seed, room)) return false;
+            return WishingWellRule.IsWellRoom(seed, room.Index, Depth(room), true);
+        }
+
         // 2026-11-14 사람 결정으로 방 격자에 이동 방이 없어져, 방 이벤트는 일반 전투 방에 나온다 (옛 이동 방과 같은 규칙).
         // 좌우 전투 방: 저주 상자는 방 가운데(앞 구간) 바닥이라 전투 구역 밖. 세로 전투 방: 바닥이 전투 구역이라 먼저 전투가 끝난 뒤 상자를 연다.
         public static bool IsEventRoom(RoomData room) => room.Kind == RoomKind.Travel || room.Kind == RoomKind.Combat;

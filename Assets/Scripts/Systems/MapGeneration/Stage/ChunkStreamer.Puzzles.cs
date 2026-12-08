@@ -114,6 +114,40 @@ namespace IBlameYou.Systems
             if (solved) SpawnRelicChest(root, index, chestAt, false);
         }
 
+        // 퍼즐 방 "메아리 종" (2026-12-08 가안, Chunks/EchoBellRules): 종 넷 + 가락 + 악보 돌. 가락을 따라 치면 상자 자리에 유물 상자.
+        private void LoadEchoBellPuzzle(int index, Transform root, ChunkData chunk, float ox, float oy)
+        {
+            if (chunk.Kind != ChunkKind.EchoBellPuzzle) return;
+            var bells = new Vector2[EchoBellRules.BellCount];
+            int bellCount = 0;
+            var notes = new SortedDictionary<int, int>();
+            Vector2 mural = Vector2.zero;
+            Vector2? chest = null;
+            foreach (var f in chunk.Features)
+            {
+                if (f.Kind == FeatureKind.EchoBell && f.Direction >= 0 && f.Direction < bells.Length)
+                {
+                    bells[f.Direction] = new Vector2(ox + f.X + 0.5f, oy + f.Y);
+                    bellCount++;
+                }
+                else if (f.Kind == FeatureKind.EchoNote) notes[f.X] = f.Direction;
+                else if (f.Kind == FeatureKind.EchoMural) mural = new Vector2(ox + f.X + 0.5f, oy + f.Y);
+                else if (f.Kind == FeatureKind.PuzzleChest) chest = new Vector2(ox + f.X + 0.5f, oy + f.Y);
+            }
+            if (bellCount < EchoBellRules.BellCount || notes.Count == 0) return;
+
+            bool solved = solvedPuzzles.Contains(index);
+            var chestAt = chest ?? mural;
+            IBlameYou.Puzzles.EchoBellPuzzle.Create(root, bells, new List<int>(notes.Values), mural, solved, () =>
+            {
+                if (!solvedPuzzles.Add(index)) return; // 한 번만
+                IBlameYou.Core.RunStats.AddHeartDust(HeartDustRule.Puzzle); // 퍼즐을 풀면 영혼석
+                StageEvents.PostNotice("종소리가 메아리친다!");
+                if (root != null) SpawnRelicChest(root, index, chestAt, true);
+            });
+            if (solved) SpawnRelicChest(root, index, chestAt, false);
+        }
+
         // 퍼즐 방 "숨은 발판" (2026-12-08 가안, Chunks/ShadowStepRules): 숨은 한쪽 발판 셋 + 선반 위 트리거 + 유물 상자.
         // 상자는 처음부터 선반 위에 있고(오르면 연다), 선반에 오르면 푼 것으로 친다 (영혼석 + 결과 창 퍼즐 N/M).
         private void LoadShadowStepPuzzle(int index, Transform root, ChunkData chunk, float ox, float oy)

@@ -131,7 +131,7 @@ namespace IBlameYou.Tests
         public void WindBoxRoomsAppearInLayouts()
         {
             int found = 0;
-            for (int seed = 0; seed < 30 && found < 5; seed++)
+            for (int seed = 0; seed < 40 && found < 5; seed++) // 퍼즐 7종 (2026-12-08 메아리 종): 시드 % 7
             {
                 if (RoomLayout.DeductionPuzzle(seed) != ChunkKind.WindBoxPuzzle) continue;
                 var layout = RoomLayout.Generate(seed, 20f * 60f);

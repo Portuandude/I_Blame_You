@@ -173,6 +173,32 @@ namespace IBlameYou.Systems
             chunk.AddFeature(FeatureKind.PuzzleChest, ledgeX0 + (right ? 1 : 2), ledgeRow); // 장비는 상자 오른쪽 1.6칸 (선반 안)
         }
 
+        // 퍼즐 방 "메아리 종" (2026-12-08 가안, EchoBellRules): 등불 순서 방과 같은 평지 + 발판 둘. 종 넷(낮은 종 = 베기, 높은 종 = 마법),
+        // 가락(EchoNote 음들), 오른쪽 끝 악보 돌, 가운데 상자 자리. 종·돌은 몸이 없어 검증기는 보지 않는다 (못 풀어도 지나감).
+        private static void BuildEchoBellPuzzle(ChunkData chunk, int[] heights, Random rng)
+        {
+            int ground = chunk.EntryHeight;
+            Flat(heights, ground);
+            ApplyHeights(chunk, heights);
+            AddEchoBellPuzzle(chunk, ground, rng);
+        }
+
+        private static void AddEchoBellPuzzle(ChunkData chunk, int ground, Random rng)
+        {
+            chunk.SetRow(LanternMidPlatformX0, LanternMidPlatformX1, ground + LanternMidRise - 1, StageTile.Platform);
+            chunk.SetRow(LanternHighPlatformX0, LanternHighPlatformX1, ground + LanternHighRise - 1, StageTile.Platform);
+            for (int bell = 0; bell < EchoBellRules.BellCount; bell++)
+                chunk.Features.Add(new ChunkFeature
+                {
+                    Kind = FeatureKind.EchoBell, X = EchoBellRules.BellX[bell], Y = ground + EchoBellRules.BellRise[bell], Width = 1, Direction = bell
+                });
+            var melody = EchoBellRules.Melody(rng);
+            for (int i = 0; i < melody.Length; i++)
+                chunk.Features.Add(new ChunkFeature { Kind = FeatureKind.EchoNote, X = i, Y = ground, Width = 1, Direction = melody[i] });
+            chunk.AddFeature(FeatureKind.EchoMural, EchoBellRules.MuralX, ground);
+            chunk.AddFeature(FeatureKind.PuzzleChest, EchoBellRules.ChestX, ground);
+        }
+
         // 퍼즐 방 "상성 금고" (2026-12-06, Docs/PuzzleRoomDesign.md 2절 5번). 한쪽(시드)에 선반 위 금고: 바닥 위로 뜬 단단한 바닥·뒷벽·지붕 안에
         // 유물 상자 자리가 있고, 앞을 봉인문(CounterGate)이 막는다. 문의 두 문양은 "막는 속성"이고, 여는 것은 그 속성을 이기는 마법이다
         // (물 > 불 > 무 > 바람 > 땅 > 물, CounterPuzzleRules). 반대쪽 벽에는 상성 고리 벽화(CounterMural)가 단서로 걸린다.

@@ -707,7 +707,7 @@ namespace IBlameYou.Enemies
         private IEnumerator Glow()
         {
             lastGlow = Time.time;
-            Health.Drain(Mathf.Min(Health.Max * GlowHealthRatio, Health.Current - 1f));
+            Health.Drain(Mathf.Max(0f, Mathf.Min(Health.Max * GlowHealthRatio, Health.Current - 1f))); // 체력 1 아래면 깎지 않음 (버그 점검 LOW)
             Say("발광!", GlowTint);
             StageEvents.PostNotice($"{DisplayName}이(가) 빛나기 시작했다!");
             motion = Motion.Hold;

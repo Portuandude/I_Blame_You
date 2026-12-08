@@ -50,6 +50,13 @@ namespace IBlameYou.Systems
         ArrowPlugged,   // 땅 마법으로 화살 발사대를 막음 (2026-12-08, Traps/ArrowTrap.Plugged)
         ArrowParried,   // 아루 베기로 화살·그물을 쳐냄 (2026-12-08, Player/AruMelee.Parried)
         TwinCrystals,   // 쌍둥이 수정을 공명시킴 (2026-12-08, ChunkStreamer.TwinCrystalsSolved)
+        BloodOffered,   // 피의 제단에 피를 바침 (2026-12-08, ChunkStreamer.BloodOffered) — "누구 탓" 거리
+        ChallengeWon,   // 도전 석판 싸움을 돌파 (2026-12-08, ArenaZone.ChallengeCleared)
+        BountyClaimed,  // 현상금 표적을 제때 쓰러뜨림 (2026-12-09, BountyMark.Claimed)
+        WishDud,        // 소원 우물이 꽝 (2026-12-09, ChunkStreamer.WishMade) — "누구 탓" 거리
+        WishJackpot,    // 소원 우물 대박 (2026-12-09, ChunkStreamer.WishMade)
+        ElementReaction, // 속성 반응이 처음 터짐 (2026-12-09, ElementReactions.Reacted, 방마다 한 번쯤)
+        EchoMissed,     // 메아리 종: 틀린 종을 쳐서 처음부터 (2026-12-08, Puzzles/EchoBellPuzzle.Missed) — "누구 탓" 거리
     }
 
     public struct BanterLine
@@ -358,6 +365,63 @@ namespace IBlameYou.Systems
         {
             new[] { "B:…같이 울리네. 한 몸이라서.", "A:그 말 좀 그만해." },
         };
+        private static readonly string[][] BloodOfferedLines =
+        {
+            new[] { "A:야! 누가 바치자고 했어?!", "B:W 누른 건 너잖아." },
+            new[] { "B:유물이 좋아야 할 텐데.", "A:안 좋으면 네 탓이야." },
+            new[] { "A:어지러워…", "B:한 몸이라 나도 어지럽거든." },
+        };
+        private static readonly string[][] BloodOfferedGloomy =
+        {
+            new[] { "B:…피 냄새가 익숙해지면 안 되는데.", "A:그러니까 빨리 가자." },
+        };
+        private static readonly string[][] ChallengeWonLines =
+        {
+            new[] { "A:봤지? 도전하길 잘했잖아!", "B:도전한다고 고른 건 나야." },
+            new[] { "B:…생각보다 단단했어.", "A:그래도 골드는 두둑하다!" },
+            new[] { "A:다음 석판도 하자!", "B:체력 보고 말해." },
+        };
+        private static readonly string[][] BountyLines =
+        {
+            new[] { "A:왕관 녀석 잡았다!", "B:골드 줍는 건 내가 할게." },
+            new[] { "B:시간 안에 끝냈네.", "A:내 칼이 빨랐지!" },
+            new[] { "A:현상금은 반반이다?", "B:우린 지갑도 하나야." },
+        };
+        private static readonly string[][] WishDudLines =
+        {
+            new[] { "A:…방금 그거 우리 골드였지?", "B:던지자고 한 건 너야." },
+            new[] { "B:소원을 뭐라고 빌었는데?", "A:…골드 더 많이." },
+            new[] { "A:우물이 먹튀했어!", "B:우물 탓이 아니라 네 탓이야." },
+        };
+        private static readonly string[][] WishJackpotLines =
+        {
+            new[] { "A:봐! 우물이 돈을 뱉었어!", "B:…한 번 더 던지면 안 되나?" },
+            new[] { "B:이번엔 내 소원이 이긴 거야.", "A:내 동전이었거든?" },
+        };
+        private static readonly string[][] ElementReactionLines =
+        {
+            new[] { "A:방금 뭐야, 펑 했어!", "B:물 다음에 불. 과학이야." },
+            new[] { "B:젖은 데에 흙을 부으면 진흙이지.", "A:…그건 나도 알아." },
+            new[] { "A:불이 옆 녀석한테 옮겨 붙었어!", "B:바람이 좀 도와줬지." },
+        };
+        private static readonly string[][] BountyGloomy =
+        {
+            new[] { "B:…누가 저 녀석에게 값을 매긴 걸까.", "A:생각하지 마. 줍기나 하자." },
+        };
+        private static readonly string[][] ChallengeWonGloomy =
+        {
+            new[] { "A:…이겼다.", "B:이번엔. 늘 이기지는 못해." },
+        };
+        private static readonly string[][] EchoMissedLines =
+        {
+            new[] { "B:도-미-솔이었잖아! 왜 거길 쳐?", "A:네 마법이 먼저 엉뚱한 데 맞았거든?" },
+            new[] { "A:한 번만 더 들려줘.", "B:악보 돌 쳐. 이번엔 잘 들어." },
+            new[] { "B:…음치구나, 너.", "A:우리 한 몸이야. 그럼 너도 음치야." },
+        };
+        private static readonly string[][] EchoMissedGloomy =
+        {
+            new[] { "A:…종소리가 왜 이렇게 슬프지.", "B:틀려서 그래. 다시 하자." },
+        };
         private static readonly string[][] TrapCrushGloomy =
         {
             new[] { "A:…저렇게 끝나는 거구나.", "B:우리는 아니야. 아직은." },
@@ -447,6 +511,13 @@ namespace IBlameYou.Systems
                 case BanterMoment.ArrowPlugged: return ArrowPluggedLines;
                 case BanterMoment.ArrowParried: return ArrowParriedLines;
                 case BanterMoment.TwinCrystals: return gloomy ? TwinCrystalGloomy : TwinCrystalLines;
+                case BanterMoment.EchoMissed: return gloomy ? EchoMissedGloomy : EchoMissedLines;
+                case BanterMoment.ChallengeWon: return gloomy ? ChallengeWonGloomy : ChallengeWonLines;
+                case BanterMoment.BountyClaimed: return gloomy ? BountyGloomy : BountyLines;
+                case BanterMoment.WishDud: return WishDudLines;
+                case BanterMoment.WishJackpot: return WishJackpotLines;
+                case BanterMoment.ElementReaction: return ElementReactionLines;
+                case BanterMoment.BloodOffered: return gloomy ? BloodOfferedGloomy : BloodOfferedLines;
                 default: return null;
             }
         }

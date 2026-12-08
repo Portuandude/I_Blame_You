@@ -183,7 +183,8 @@ namespace IBlameYou.Enemies
             {
                 var targetHealth = hit.GetComponentInParent<HealthSystem>();
                 if (targetHealth == null || !struck.Add(targetHealth)) continue;
-                if (!StrikePlayer(targetHealth)) continue;
+                bool dodged = targetHealth.IsInvulnerable; // 대쉬·순간이동 무적으로 피했으면 맞은 불꽃 대신 헛스윙 먼지 (버그 점검 LOW)
+                if (!StrikePlayer(targetHealth) || dodged) continue;
                 connected = true;
                 // 맞힌 자리: 판정 상자 안에서 플레이어 몸에 가장 가까운 점
                 Vector2 contact = hit.bounds.ClosestPoint(center);

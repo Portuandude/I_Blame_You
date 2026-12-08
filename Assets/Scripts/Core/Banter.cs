@@ -91,6 +91,12 @@ namespace IBlameYou.Core
             ArrowTrap.Plugged += OnArrowPlugged;
             AruMelee.Parried += OnArrowParried;
             ChunkStreamer.TwinCrystalsSolved += OnTwinCrystals;
+            ChunkStreamer.BloodOffered += OnBloodOffered;
+            ArenaZone.ChallengeCleared += OnChallengeWon;
+            BountyMark.Claimed += OnBountyClaimed;
+            ChunkStreamer.WishMade += OnWishMade;
+            ElementReactions.Reacted += OnElementReaction;
+            IBlameYou.Puzzles.EchoBellPuzzle.Missed += OnEchoMissed;
         }
 
         private void OnDisable()
@@ -117,6 +123,12 @@ namespace IBlameYou.Core
             ArrowTrap.Plugged -= OnArrowPlugged;
             AruMelee.Parried -= OnArrowParried;
             ChunkStreamer.TwinCrystalsSolved -= OnTwinCrystals;
+            ChunkStreamer.BloodOffered -= OnBloodOffered;
+            ArenaZone.ChallengeCleared -= OnChallengeWon;
+            BountyMark.Claimed -= OnBountyClaimed;
+            ChunkStreamer.WishMade -= OnWishMade;
+            ElementReactions.Reacted -= OnElementReaction;
+            IBlameYou.Puzzles.EchoBellPuzzle.Missed -= OnEchoMissed;
             if (streamer != null) streamer.RoomEntered -= OnRoomEntered;
         }
 
@@ -335,6 +347,43 @@ namespace IBlameYou.Core
         {
             if (streamer == null || !Allowed) return;
             Request(BanterMoment.TwinCrystals, 0.6f); // 공명 알림·동전이 지나간 뒤
+        }
+
+        private void OnEchoMissed()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.EchoMissed, 1.0f); // 가락을 다시 들려주는 동안
+        }
+
+        private void OnChallengeWon()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.ChallengeWon, 0.6f);
+        }
+
+        private void OnElementReaction(ElementReaction reaction)
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.ElementReaction, 0.7f); // 스테이지에 한 번 (BanterRule.ShouldSpeak)
+        }
+
+        private void OnWishMade(WishOutcome outcome)
+        {
+            if (streamer == null || !Allowed) return;
+            if (outcome == WishOutcome.Dud) Request(BanterMoment.WishDud, 0.8f); // 꽝 알림 뒤 "누구 탓"
+            else if (outcome == WishOutcome.Jackpot) Request(BanterMoment.WishJackpot, 0.8f);
+        }
+
+        private void OnBountyClaimed()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.BountyClaimed, 0.5f);
+        }
+
+        private void OnBloodOffered()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.BloodOffered, 0.5f);
         }
 
         private void OnArrowParried(int count)

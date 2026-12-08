@@ -38,6 +38,7 @@ namespace IBlameYou.Player
 
         private void Update()
         {
+            if (Time.timeScale <= 0f) return; // 일시정지·창이 떠 있는 동안 클릭으로 베지 않게 (버그 점검 2026-12-09)
             if (!RoleInput.MeleeDown(control)) return;
             if (health == null || health.IsDead) return;
             if (movement != null && movement.IsDashing) return;
@@ -64,6 +65,7 @@ namespace IBlameYou.Player
             touchedDevices.Clear();
             for (int i = 0; i < overlaps.Count; i++)
             {
+                if (BehindWall(overlaps[i], center)) continue; // 얇은 벽 너머 적·장치는 베지 않는다 (버그 점검 2026-12-09)
                 var device = overlaps[i].GetComponent<IMeleeTouchReceiver>(); // 쌍둥이 수정 등 베기로 건드리는 장치 (적 아님, 마나 없음)
                 if (device != null)
                 {
@@ -73,6 +75,7 @@ namespace IBlameYou.Player
                 var target = overlaps[i].GetComponentInParent<HealthSystem>();
                 if (target == null || target == health || target.IsDead || !struck.Add(target)) continue;
                 if (target.GetComponent<EnemyController>() == null) { struck.Remove(target); continue; }
+                if (target.IsInvulnerable) { struck.Remove(target); continue; } // 무적(등장·보스 연출)인 적: 마나·연계 없음 (버그 점검 2026-12-09)
                 bool combo = IBlameYou.Systems.DraftFeatures.On(IBlameYou.Systems.DraftFeature.ComboStrike) && AruActionRules.IsCombo(Time.time, target.LastPlayerMagicTime); // 벨 마법이 막 맞은 적 (연계 베기, 가안)
                 DamageCalculator.Strike(stats, target, DamageKind.Physical, Element.Neutral,
                     AruActionRules.MeleeMultiplier * (combo ? AruActionRules.ComboMultiplier : 1f));
@@ -100,6 +103,25 @@ namespace IBlameYou.Player
             if (gain > 0f && mana != null) mana.Restore(gain);
             Swung?.Invoke(struck.Count);
             if (combos > 0) ComboStruck?.Invoke(combos);
+        }
+
+        private static int groundMask = -1;
+
+        // 눈높이에서 맞은 자리까지 땅(벽) 충돌체가 가로막는지. 한쪽 통과 발판(effector)·트리거는 막지 않는다
+        private bool BehindWall(Collider2D other, Vector2 center)
+        {
+            if (other == null) return true;
+            if (groundMask < 0)
+            {
+                int layer = LayerMask.NameToLayer("Ground");
+                groundMask = layer >= 0 ? 1 << layer : 0;
+            }
+            if (groundMask == 0) return false;
+            Vector2 eye = (Vector2)transform.position + Vector2.up * 0.5f;
+            // 맞은 자리를 몸 가운데 쪽으로 조금 당겨 바닥 표면에 닿은 끝점이 "땅에 막힘"으로 잡히지 않게
+            Vector2 point = Vector2.MoveTowards(other.bounds.ClosestPoint(center), other.bounds.center, 0.2f);
+            var hit = Physics2D.Linecast(eye, point, groundMask);
+            return hit.collider != null && hit.collider != other && !hit.collider.isTrigger && !hit.collider.usedByEffector;
         }
     }
 }

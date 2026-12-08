@@ -47,6 +47,20 @@ namespace IBlameYou.Systems
 
         public int BurnStacks => burnStacks;
         public bool IsWet => wetRemaining > 0f;
+        public bool IsBurning => burnStacks > 0;
+
+        // 속성 반응 (ElementReactions, 2026-12-09 가안): 젖음을 날린다 (증기·진흙)
+        public void ConsumeWet() => ClearWet();
+
+        // 속성 반응 진흙 늪: 확률 없이 경직 (경직 면역이면 false)
+        public bool ForceStun(float duration)
+        {
+            if (hitStun == null || hitStun.Immune || health == null || health.IsDead) return false;
+            hitStun.Apply(duration);
+            stunRemaining = Mathf.Max(stunRemaining, duration);
+            Announce("경직", StunColor);
+            return true;
+        }
 
         // 머리 위 아이콘(StatusIconBar)이 쓰는 남은 시간 비율 (1 = 방금 걸림, 0 = 끝).
         public float BurnFraction => burnStacks > 0 ? Mathf.Clamp01(burnRemaining / BurnDuration) : 0f;

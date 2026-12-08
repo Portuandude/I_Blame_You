@@ -534,7 +534,11 @@ namespace IBlameYou.Player
                 bool shackle = spell.DebuffAlways && spell.Debuff == StatusDebuff.Wet;
                 float wetSlow = shackle ? ShackleRules.Slow(IsStrong(target)) : StatusEffects.WetSlow;
                 if (!projectile.LastHitBlocked) // 무적(대시·순간이동 등)이라 피해가 막혔으면 상태이상도 막힌다 (버그 점검 2026-11-24)
-                    StatusEffects.TryApply(target, spell.Debuff, stats, spell.DebuffAlways, wetSlow);
+                {
+                    // 속성 반응 (가안): 이미 걸린 젖음·화상을 보고 먼저. 진흙 늪이면 경직이 이미 걸렸다
+                    if (ElementReactions.Trigger(target, spell.Element, stats) != ElementReaction.Mud)
+                        StatusEffects.TryApply(target, spell.Debuff, stats, spell.DebuffAlways, wetSlow);
+                }
             };
             projectile.Impact = point =>
             {
@@ -570,6 +574,7 @@ namespace IBlameYou.Player
                 {
                     EffectLibrary.PlayHit(Element.Earth, HitPoint(health));
                     ScreenFlash.Pulse();
+                    if (ElementReactions.Trigger(health, Element.Earth, stats) == ElementReaction.Mud) return; // 진흙 늪 (가안): 이미 경직이 걸렸다
                     StatusEffects.TryApply(health, spell.Debuff, stats);
                 }, EffectLibrary.SpellArt(spell.Art, true), spell.ArtLead);
         }
@@ -634,7 +639,9 @@ namespace IBlameYou.Player
             go.AddComponent<FireWall>().Begin(stats, spell.Radius, spell.DamageMultiplier * power, spell.Duration, (health, first) =>
             {
                 EffectLibrary.PlayHit(Element.Fire, HitPoint(health), 0.6f);
-                if (first) StatusEffects.TryApply(health, spell.Debuff, stats, true);
+                if (!first) return;
+                ElementReactions.Trigger(health, Element.Fire, stats); // 속성 반응 (가안): 젖은 적이 불벽에 처음 닿으면 증기 폭발
+                StatusEffects.TryApply(health, spell.Debuff, stats, true);
             }, spell.AtCursor, spell.Height > 0f ? spell.Height : FireWall.WallHeight, EffectLibrary.SpellArt(spell.Art, !spell.AtCursor));
         }
 

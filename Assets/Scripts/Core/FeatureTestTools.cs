@@ -16,7 +16,7 @@ namespace IBlameYou.Core
         private static readonly StageEnemy[] Monsters = (StageEnemy[])Enum.GetValues(typeof(StageEnemy));
 
         // F7 목록에서 몬스터 뒤에 오는 방 이벤트 시험 (2026-11-14): 시험 맵은 방 격자가 아니라서 매복·저주받은 상자·궁수 탑이 저절로 나오지 않는다.
-        private enum TestEvent { Ambush, CursedChest, ArcherTower, SwiftElite, ToughElite, FrenziedElite } // 정예 변이 셋 (2026-12-07: 시험 맵은 스테이지 1이라 저절로 붙지 않는다)
+        private enum TestEvent { Ambush, CursedChest, ArcherTower, SwiftElite, ToughElite, FrenziedElite, TwinCrystals, BloodAltar, Bounty, WishingWell, Blessing } // 현상금 표적·소원 우물·출발의 축복 (2026-12-09 가안), 정예 변이 셋 (2026-12-07: 시험 맵은 스테이지 1이라 저절로 붙지 않는다), 쌍둥이 수정·피의 제단 (2026-12-08 가안)
         private static readonly TestEvent[] Events = (TestEvent[])Enum.GetValues(typeof(TestEvent));
         private static int PickCount => Monsters.Length + Events.Length;
         private ArenaZone ambushZone;
@@ -172,7 +172,129 @@ namespace IBlameYou.Core
                 case TestEvent.SwiftElite: SpawnAffixElite(EliteAffix.Swift); break;
                 case TestEvent.ToughElite: SpawnAffixElite(EliteAffix.Tough); break;
                 case TestEvent.FrenziedElite: SpawnAffixElite(EliteAffix.Frenzied); break;
+                case TestEvent.TwinCrystals: PlaceTwinCrystals(); break;
+                case TestEvent.BloodAltar: PlaceBloodAltar(); break;
+                case TestEvent.Bounty: SpawnBounty(); break;
+                case TestEvent.WishingWell: PlaceWishingWell(); break;
+                case TestEvent.Blessing: PlaceBlessing(); break;
             }
+        }
+
+        // 쌍둥이 수정 시험 (2026-12-08 가안): 앞 3칸·9칸 바닥 위에 수정 둘. 공명하면 골드·마나 (스테이지 1 값)
+        private void PlaceTwinCrystals()
+        {
+            var movement = player.GetComponent<PlayerMovement>();
+            float facing = movement != null ? movement.Facing : 1f;
+            float x0 = Mathf.Floor(player.transform.position.x + facing * 3f) + 0.5f;
+            float x1 = Mathf.Floor(player.transform.position.x + facing * 9f) + 0.5f;
+            var g0 = GroundAt(x0);
+            var g1 = GroundAt(x1);
+            if (!g0.HasValue || !g1.HasValue)
+            {
+                StageEvents.PostNotice("쌍둥이 수정: 놓을 자리가 없다");
+                return;
+            }
+            TwinCrystal.Create(enemyRoot, new Vector2(x0, g0.Value), new Vector2(x1, g1.Value), center =>
+            {
+                int gold = RunGold.OnCoinPile(player.transform, center, TwinCrystalRule.GoldFor(1));
+                var mana = player.GetComponent<ManaSystem>();
+                if (mana != null) mana.Restore(TwinCrystalRule.ManaReward);
+                StageEvents.PostNotice($"수정이 공명했다! 골드 +{gold} · 마나 +{TwinCrystalRule.ManaReward:0}");
+            });
+            StageEvents.PostNotice("쌍둥이 수정을 놓았다 (하나는 베기, 하나는 마법으로 0.8초 안에)");
+        }
+
+        private int altarCount;
+
+        // 피의 제단 시험 (2026-12-08 가안): 앞 4칸 바닥에 제단. W로 체력 25%를 바치면 유물 상자
+        private void PlaceBloodAltar()
+        {
+            var movement = player.GetComponent<PlayerMovement>();
+            float facing = movement != null ? movement.Facing : 1f;
+            float x = Mathf.Floor(player.transform.position.x + facing * 4f) + 0.5f;
+            var ground = GroundAt(x);
+            if (!ground.HasValue)
+            {
+                StageEvents.PostNotice("피의 제단: 놓을 자리가 없다");
+                return;
+            }
+            var spot = new Vector2(x, ground.Value);
+            int offerIndex = 2000 + altarCount++; // 유물 후보가 매번 달라지게
+            var health = player.GetComponent<HealthSystem>();
+            BloodAltar.Create(enemyRoot, spot, () => health != null ? BloodAltarRule.Cost(health.Max) : 0f, () =>
+            {
+                if (health == null || health.IsDead || !BloodAltarRule.CanOffer(health.Current, health.Max)) return false;
+                health.Drain(BloodAltarRule.Cost(health.Max));
+                RelicChest.Create(enemyRoot, spot, stage.Seed, offerIndex, true, null);
+                StageEvents.PostNotice("피를 바쳤다. 제단이 유물을 내놓는다...");
+                return true;
+            });
+            StageEvents.PostNotice("피의 제단을 놓았다 (앞에서 W)");
+        }
+
+        // 현상금 표적 시험 (2026-12-09 가안): 앞에 고블린 전사 하나에 왕관. 12초 안에 쓰러뜨리면 골드 (스테이지 1 값)
+        private void SpawnBounty()
+        {
+            var movement = player.GetComponent<PlayerMovement>();
+            float facing = movement != null ? movement.Facing : 1f;
+            var health = spawner(StageEnemy.GoblinWarrior, player.transform.position + new Vector3(facing * 5f, 1f, 0f), enemyRoot);
+            var mark = BountyMark.Attach(health, () => player != null ? player.transform : null, BountyRule.GoldFor(1));
+            StageEvents.PostNotice(mark != null ? $"현상금 표적 소환 ({BountyRule.TimeLimit:0}초 안에 쓰러뜨리기)" : "소환 실패");
+        }
+
+        private int wellCount;
+
+        // 소원 우물 시험 (2026-12-09 가안): 앞 4칸 바닥에 우물. 놓을 때마다 소원이 회복 → 마나 → 대박 → 꽝 차례로 (골드는 진짜로 든다)
+        private void PlaceWishingWell()
+        {
+            var movement = player.GetComponent<PlayerMovement>();
+            float facing = movement != null ? movement.Facing : 1f;
+            float x = Mathf.Floor(player.transform.position.x + facing * 4f) + 0.5f;
+            var ground = GroundAt(x);
+            if (!ground.HasValue)
+            {
+                StageEvents.PostNotice("소원 우물: 놓을 자리가 없다");
+                return;
+            }
+            var outcome = (WishOutcome)(wellCount++ % 4);
+            int cost = WishingWellRule.Cost(1);
+            var spot = new Vector2(x, ground.Value);
+            WishingWell.Create(enemyRoot, spot, cost, false, () => RunStats.Gold - RunGold.InFlight >= cost,
+                () => $"골드가 모자라다 (골드 {cost})", () =>
+                {
+                    if (!RunStats.TrySpendGold(cost, RunGold.InFlight)) return false;
+                    var health = player.GetComponent<HealthSystem>();
+                    var mana = player.GetComponent<ManaSystem>();
+                    if (outcome == WishOutcome.Heal && health != null) health.Heal(health.Max * WishingWellRule.HealRatio);
+                    else if (outcome == WishOutcome.Mana && mana != null) mana.Restore(mana.Max);
+                    else if (outcome == WishOutcome.Jackpot) RunGold.OnCoinPile(player.transform, new Vector3(spot.x, spot.y + 1f, 0f), WishingWellRule.JackpotGold(1));
+                    StageEvents.PostNotice(WishingWellRule.Notice(outcome, 1));
+                    return true;
+                });
+            StageEvents.PostNotice($"소원 우물을 놓았다 (이번 소원: {outcome}, 앞에서 W)");
+        }
+
+        // 출발의 축복 시험 (2026-12-09 가안): 앞 4칸에 석상. 이미 받았으면 이번 스테이지(시험 맵)에서는 더 못 받는다
+        private void PlaceBlessing()
+        {
+            var movement = player.GetComponent<PlayerMovement>();
+            float facing = movement != null ? movement.Facing : 1f;
+            float x = Mathf.Floor(player.transform.position.x + facing * 4f) + 0.5f;
+            var ground = GroundAt(x);
+            if (!ground.HasValue)
+            {
+                StageEvents.PostNotice("출발의 축복: 놓을 자리가 없다");
+                return;
+            }
+            var options = StageBlessingRule.OptionsFor(stage.Seed + Time.frameCount); // 놓을 때마다 다른 셋
+            PromptStone.Create(enemyRoot, new Vector2(x, ground.Value), new Color(1f, 0.85f, 0.45f, 0.85f), () => "[W] 출발의 축복",
+                StageBlessing.Has(player), () => !StageBlessing.Has(player), () => "이번 스테이지 축복은 이미 받았다",
+                () => StageEvents.RaiseChoice(StageBlessingRule.Title, StageBlessingRule.OptionTexts(options), null, result =>
+                {
+                    if (result < 0 || result >= options.Length || StageBlessing.Grant(player, options[result]) == null) return;
+                    StageEvents.PostNotice($"축복을 받았다: {options[result].OptionText}");
+                }));
+            StageEvents.PostNotice("출발의 축복 석상을 놓았다 (앞에서 W)");
         }
 
         // 정예 변이 시험: 앞에 고블린 대전사를 부르고 변이를 붙인다 (스테이지 배율은 없음)
@@ -191,7 +313,12 @@ namespace IBlameYou.Core
             : kind == TestEvent.CursedChest ? "이벤트: 저주받은 상자 (앞에)"
             : kind == TestEvent.ArcherTower ? "이벤트: 궁수 탑 (버섯 탑 방)"
             : kind == TestEvent.SwiftElite ? "정예 변이: 날쌘 대전사"
-            : kind == TestEvent.ToughElite ? "정예 변이: 단단한 대전사" : "정예 변이: 성난 대전사";
+            : kind == TestEvent.ToughElite ? "정예 변이: 단단한 대전사"
+            : kind == TestEvent.TwinCrystals ? "이벤트: 쌍둥이 수정 (앞에)"
+            : kind == TestEvent.BloodAltar ? "이벤트: 피의 제단 (앞에)"
+            : kind == TestEvent.Bounty ? "이벤트: 현상금 표적 (앞에)"
+            : kind == TestEvent.WishingWell ? "이벤트: 소원 우물 (앞에)"
+            : kind == TestEvent.Blessing ? "이벤트: 출발의 축복 석상 (앞에)" : "정예 변이: 성난 대전사";
 
         private string PickName() =>
             monsterIndex < Monsters.Length ? MonsterName(Monsters[monsterIndex]) : EventName(Events[monsterIndex - Monsters.Length]);
@@ -575,7 +702,11 @@ namespace IBlameYou.Core
                 // 선악도 방 이벤트 중 하나를 무작위로 (골드·체력 결과는 알림 글만, 실제로 바꾸지 않는다)
                 var e = AlignmentRoomRule.Events[UnityEngine.Random.Range(0, AlignmentRoomRule.Events.Length)];
                 bool opened = StageEvents.RaiseChoice(e.Title, AlignmentRoomRule.Texts(e), AlignmentRoomRule.Alignments(e),
-                    result => StageEvents.PostNotice($"선택지 결과 (시험): {AlignmentRoomRule.Summary(e.Options[result], e.Options[result].Gold, 0f)}"));
+                    result =>
+                    {
+                        if (result < 0 || result >= e.Options.Length) return; // 쓰러짐·클리어로 닫히면 -1 (선택지 창이 2026-12-09부터 알림)
+                        StageEvents.PostNotice($"선택지 결과 (시험): {AlignmentRoomRule.Summary(e.Options[result], e.Options[result].Gold, 0f)}");
+                    });
                 if (!opened) StageEvents.PostNotice("선택지 창을 열 수 없다");
             }
 

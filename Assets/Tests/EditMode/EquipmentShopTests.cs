@@ -62,5 +62,29 @@ namespace IBlameYou.Tests
             Assert.AreSame(item, shop.Buy(0, null, discounted, out int cost, 0.8f));
             Assert.AreEqual(discounted, cost);
         }
+
+        // 옛 장비 판매값이 새 장비 값보다 크면 남는 몫을 돌려준다 (버그 점검 2026-12-09): 값 0 + 돌려받기 = 판매값 - 새 값
+        [Test]
+        public void TradeInSurplusIsRefunded()
+        {
+            EquipmentDef cheap = null, dear = null;
+            foreach (var def in EquipmentBook.All)
+            {
+                if (cheap == null || def.BasePrice < cheap.BasePrice) cheap = def;
+                if (dear == null || def.BasePrice > dear.BasePrice) dear = def;
+            }
+            var newItem = new EquipmentItem(cheap.Id);
+            var oldItem = new EquipmentItem(dear.Id);
+            for (float rate = 0.5f; rate <= 1.5f; rate += 0.25f)
+            {
+                int price = VillagePrice.Apply(newItem.Price, rate);
+                int net = EquipmentShop.NetCost(newItem, oldItem, rate);
+                int refund = EquipmentShop.Refund(newItem, oldItem, rate);
+                Assert.AreEqual(oldItem.SellPrice - price, refund - net, $"rate {rate}"); // 판매값 - 새 값 = 돌려받기 - 낸 값
+                Assert.IsTrue(net == 0 || refund == 0);
+            }
+            Assert.AreEqual(0, EquipmentShop.Refund(newItem, null));
+            Assert.AreEqual(0, EquipmentShop.Refund(oldItem, newItem)); // 비싼 걸 사면 돌려받기 없음
+        }
     }
 }

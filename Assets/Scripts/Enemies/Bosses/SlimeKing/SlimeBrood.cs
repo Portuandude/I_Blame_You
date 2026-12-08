@@ -144,6 +144,7 @@ namespace IBlameYou.Enemies
             foreach (var member in members) if (member != null) Destroy(member.gameObject);
             members.Clear();
 
+            if (king == null || king.IsDead) king = SlimeKingController.Nearest(transform.position); // 합치는 0.9초 사이 노리던 쌍둥이가 쓰러졌으면 남은 쪽이 받는다 (버그 점검 LOW)
             if (king != null) king.AbsorbBrood(heal);
             Finish();
         }

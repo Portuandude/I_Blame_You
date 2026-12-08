@@ -207,6 +207,8 @@ namespace IBlameYou.Core
                 RunStats.RestoreFood(resume.foodMaxHealth, resume.foodManaRegen);
                 RunStats.FlawlessClears = System.Math.Max(0, resume.flawlessClears);
                 RunStats.TwinCrystals = System.Math.Max(0, resume.twinCrystals);
+                RunStats.Bounties = System.Math.Max(0, resume.bounties);
+                RunStats.Reactions = System.Math.Max(0, resume.reactions);
                 StageEvents.PostNotice(resume.atStageStart ? $"{StageTitle(stageNumber)} 시작 (시드 {currentRunSeed})" : $"이어하기: 저장한 곳에서 다시 시작 (시드 {currentRunSeed})");
             }
             else
@@ -343,6 +345,8 @@ namespace IBlameYou.Core
                 foodManaRegen = RunStats.FoodManaRegen,
                 flawlessClears = RunStats.FlawlessClears,
                 twinCrystals = RunStats.TwinCrystals,
+                bounties = RunStats.Bounties,
+                reactions = RunStats.Reactions,
                 lunchReduction = lunch != null ? lunch.SavedReduction : 0f,
                 lunchClearedAt = lunch != null ? lunch.SavedClearedAt : -1
             };

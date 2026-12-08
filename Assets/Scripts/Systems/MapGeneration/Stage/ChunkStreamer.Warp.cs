@@ -50,12 +50,16 @@ namespace IBlameYou.Systems
         // 미니맵 표시 (2026-12-08): 워프석이 실제로 선 방인지 (들어가 본 방만 돌을 세우므로 가 본 워프 방과 같다, 설 곳이 없던 방은 false).
         // 미니맵이 OnGUI마다 부르므로 자리 계산은 하지 않고 PlaceWarpStone이 만든 캐시만 본다.
         public bool HasWarpStone(int index) =>
-            warpSpots.TryGetValue(index, out var spot) && spot.HasValue && WarpStoneRule.IsWarpRoom(rooms.Rooms[index].Kind);
+            rooms != null && warpSpots.TryGetValue(index, out var spot) && spot.HasValue && WarpStoneRule.IsWarpRoom(rooms.Rooms[index].Kind);
 
-        private int WarpTarget(int from) => WarpStoneRule.Next(WarpRooms, from, HasVisited);
+        // 가 본 방 중 설 자리가 있는 곳만 (자리가 없으면 이름만 뜨고 W가 아무 일도 안 하던 것, 버그 점검 2026-12-09 MEDIUM)
+        private System.Func<int, bool> warpReachable;
+        private int WarpTarget(int from) =>
+            WarpStoneRule.Next(WarpRooms, from, warpReachable ?? (warpReachable = i => HasVisited(i) && WarpSpot(i).HasValue));
 
         private string WarpDestinationName(int from)
         {
+            if (rooms == null) return null;
             int to = WarpTarget(from);
             return to < 0 ? null : WarpStoneRule.Name(rooms.Rooms[to].Kind);
         }

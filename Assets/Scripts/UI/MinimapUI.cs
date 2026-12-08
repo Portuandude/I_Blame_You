@@ -37,6 +37,9 @@ namespace IBlameYou.UI
         private static readonly Color CurseColor = new Color(0.66f, 0.4f, 0.98f);   // 저주받은 상자 점 (보라, CursedChest와 같은 색)
         private static readonly Color GoblinColor = new Color(1f, 0.93f, 0.55f);    // 보물 고블린 점 (밝은 금색, 깜빡임)
         private static readonly Color WarpColor = new Color(0.78f, 0.62f, 1f);      // 워프석 마름모 (연보라, 워프 고리와 같은 색)
+        private static readonly Color TabletColor = new Color(1f, 0.6f, 0.25f); // 도전 석판이 남은 방 (주황빛, 2026-12-08 가안)
+        private static readonly Color WellColor = new Color(0.35f, 0.75f, 1f); // 소원 우물이 남은 방 (물빛, 2026-12-09 가안)
+        private static readonly Color AltarColor = new Color(0.85f, 0.2f, 0.25f); // 피의 제단이 남은 방 (짙은 빨강, 2026-12-08 가안)
         private static readonly Color CrystalColor = new Color(0.75f, 0.95f, 0.95f); // 쌍둥이 수정이 남은 방 (옅은 청록, 2026-12-08 가안)
         private static readonly Color GearColor = new Color(0.55f, 0.85f, 1f);      // 바닥에 남은 장비 점 (하늘색, 보물 고블린이 떨군 것)
         private static readonly Color PuzzleColor = new Color(1f, 0.6f, 0.25f);     // 안 푼 추리 퍼즐 방 점 (등불 주황, 풀고 상자를 열면 사라짐)
@@ -571,6 +574,9 @@ namespace IBlameYou.UI
                     else if (streamer.HasGoblinEquipmentLeft(room.Index)) eventColor = GearColor; // 보물 고블린이 떨군 장비가 남음 (주우면 사라짐)
                     else if (streamer.HasPuzzleLeft(room.Index)) eventColor = PuzzleColor; // 안 푼 퍼즐 방 또는 푼 뒤 안 연 상자
                     else if (streamer.HasTwinCrystalsLeft(room.Index)) eventColor = CrystalColor; // 아직 공명시키지 않은 쌍둥이 수정 (가안)
+                    else if (streamer.HasBloodAltarLeft(room.Index)) eventColor = AltarColor; // 아직 피를 바치지 않은 제단 (가안)
+                    else if (streamer.HasChallengeTabletLeft(room.Index)) eventColor = TabletColor; // 아직 쓰지 않은 도전 석판 (가안)
+                    else if (streamer.HasWishingWellLeft(room.Index)) eventColor = WellColor; // 아직 소원을 빌지 않은 우물 (가안)
                     if (eventColor.HasValue)
                     {
                         float d = Mathf.Max(4f, body.width * 0.26f);

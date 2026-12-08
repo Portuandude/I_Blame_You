@@ -535,11 +535,20 @@ namespace IBlameYou.Systems
 
         // 둘째 퍼즐 방 종류: 시드를 5로 나눈 나머지로 등불 순서 · 거울 룬 · 바람 상자 · 상성 금고 · 떠도는 정령 (배치 난수열을 쓰지 않아 다른 방은 그대로).
         // 바람 상자는 2026-11-22, 상성 금고는 2026-12-06, 떠도는 정령은 2026-12-07에 더했다 (더할 때마다 시드마다 고르는 퍼즐은 바뀐다).
-        // 숨은 발판은 2026-12-08 (가안)에 더했다 (시드 % 6).
-        public static readonly ChunkKind[] SecondPuzzles = { ChunkKind.LanternPuzzle, ChunkKind.MirrorPuzzle, ChunkKind.WindBoxPuzzle, ChunkKind.CounterPuzzle, ChunkKind.WispPuzzle, ChunkKind.ShadowStepPuzzle };
-        // 숨은 발판 가안을 끄면(DraftFeatures) 그 전 다섯 종류만 돈다 (시드 % 5, 예전 고름 그대로).
+        // 숨은 발판은 2026-12-08 (가안)에 더했다 (시드 % 6). 메아리 종도 2026-12-08 20:22 UTC 실행 (가안)에 더했다 (둘 다 켜면 시드 % 7).
+        public static readonly ChunkKind[] SecondPuzzles = { ChunkKind.LanternPuzzle, ChunkKind.MirrorPuzzle, ChunkKind.WindBoxPuzzle, ChunkKind.CounterPuzzle, ChunkKind.WispPuzzle, ChunkKind.ShadowStepPuzzle, ChunkKind.EchoBellPuzzle };
+        // 가안을 끄면(DraftFeatures) 그 퍼즐을 뺀 종류만 돈다 (둘 다 끄면 예전 다섯 종류, 시드 % 5 — 예전 고름 그대로).
         private static readonly ChunkKind[] PuzzlesBeforeShadowStep = { ChunkKind.LanternPuzzle, ChunkKind.MirrorPuzzle, ChunkKind.WindBoxPuzzle, ChunkKind.CounterPuzzle, ChunkKind.WispPuzzle };
-        private static ChunkKind[] PuzzlePool => DraftFeatures.On(DraftFeature.ShadowStepPuzzle) ? SecondPuzzles : PuzzlesBeforeShadowStep;
+        private static readonly ChunkKind[] PuzzlesWithShadowStep = { ChunkKind.LanternPuzzle, ChunkKind.MirrorPuzzle, ChunkKind.WindBoxPuzzle, ChunkKind.CounterPuzzle, ChunkKind.WispPuzzle, ChunkKind.ShadowStepPuzzle };
+        private static readonly ChunkKind[] PuzzlesWithEchoBell = { ChunkKind.LanternPuzzle, ChunkKind.MirrorPuzzle, ChunkKind.WindBoxPuzzle, ChunkKind.CounterPuzzle, ChunkKind.WispPuzzle, ChunkKind.EchoBellPuzzle };
+        private static ChunkKind[] PuzzlePool
+        {
+            get
+            {
+                bool shadow = DraftFeatures.On(DraftFeature.ShadowStepPuzzle), echo = DraftFeatures.On(DraftFeature.EchoBellPuzzle);
+                return shadow && echo ? SecondPuzzles : shadow ? PuzzlesWithShadowStep : echo ? PuzzlesWithEchoBell : PuzzlesBeforeShadowStep;
+            }
+        }
         public static ChunkKind DeductionPuzzle(int seed) { var pool = PuzzlePool; return pool[DeductionIndex(seed, pool.Length)]; }
         private static int DeductionIndex(int seed, int n) => ((seed % n) + n) % n;
 
@@ -654,7 +663,8 @@ namespace IBlameYou.Systems
                 case ChunkKind.WindBoxPuzzle:
                 case ChunkKind.CounterPuzzle:
                 case ChunkKind.WispPuzzle:
-                case ChunkKind.ShadowStepPuzzle: return RoomKind.Puzzle;
+                case ChunkKind.ShadowStepPuzzle:
+                case ChunkKind.EchoBellPuzzle: return RoomKind.Puzzle;
                 default: return RoomKind.Travel;
             }
         }

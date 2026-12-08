@@ -124,6 +124,16 @@ namespace IBlameYou.Core
             AruMelee.Parried += OnParried;
             ChunkStreamer.TwinCrystalsSolved -= OnTwinCrystals;
             ChunkStreamer.TwinCrystalsSolved += OnTwinCrystals;
+            ChunkStreamer.BloodOffered -= OnBloodOffered;
+            ChunkStreamer.BloodOffered += OnBloodOffered;
+            ArenaZone.ChallengeCleared -= OnChallengeWon;
+            ArenaZone.ChallengeCleared += OnChallengeWon;
+            BountyMark.Claimed -= OnBountyClaimed;
+            BountyMark.Claimed += OnBountyClaimed;
+            ChunkStreamer.WishMade -= OnWishMade;
+            ChunkStreamer.WishMade += OnWishMade;
+            ElementReactions.Reacted -= OnElementReaction;
+            ElementReactions.Reacted += OnElementReaction;
             FlameJetTrap.Doused -= OnTrapTamed;
             FlameJetTrap.Doused += OnTrapTamed;
             ArrowTrap.Plugged -= OnTrapTamed;
@@ -164,6 +174,19 @@ namespace IBlameYou.Core
         private static void OnFlawlessCleared() => Report(AchievementStat.FlawlessClears, 1);
         private static void OnEnemyCrushed() => Report(AchievementStat.TrapCrushes, 1);
         private static void OnParried(int count) => Report(AchievementStat.ArrowsParried, count);
+        private static void OnChallengeWon() => Report(AchievementStat.ChallengesWon, 1);
+        private static void OnBountyClaimed()
+        {
+            RunStats.AddBounty(); // 결과 창 줄 (판 몫)
+            Report(AchievementStat.BountiesClaimed, 1);
+        }
+        private static void OnWishMade(WishOutcome outcome) => Report(AchievementStat.WishesMade, 1);
+        private static void OnElementReaction(ElementReaction reaction)
+        {
+            RunStats.AddReaction(); // 결과 창 줄 (판 몫)
+            Report(AchievementStat.ElementReactions, 1);
+        }
+        private static void OnBloodOffered() => Report(AchievementStat.BloodOfferings, 1);
         private static void OnTwinCrystals() => Report(AchievementStat.TwinCrystals, 1);
         private static void OnTrapTamed() => Report(AchievementStat.TrapsTamed, 1);
 

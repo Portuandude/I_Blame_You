@@ -13,7 +13,7 @@ namespace IBlameYou.Systems
         // 순서 = 청크 번호. FeatureTestTools의 "다음 구역" 키(F10)가 이 순서를 쓴다.
         public static readonly ChunkKind[] Order =
         {
-            ChunkKind.Start, ChunkKind.Rest, ChunkKind.ElementGate, ChunkKind.SwitchBridge, ChunkKind.LanternPuzzle, ChunkKind.MirrorPuzzle, ChunkKind.WindBoxPuzzle, ChunkKind.CounterPuzzle, ChunkKind.WispPuzzle, ChunkKind.ShadowStepPuzzle, ChunkKind.Rest
+            ChunkKind.Start, ChunkKind.Rest, ChunkKind.ElementGate, ChunkKind.SwitchBridge, ChunkKind.LanternPuzzle, ChunkKind.MirrorPuzzle, ChunkKind.WindBoxPuzzle, ChunkKind.CounterPuzzle, ChunkKind.WispPuzzle, ChunkKind.ShadowStepPuzzle, ChunkKind.EchoBellPuzzle, ChunkKind.Rest
         };
 
         public const int BounceArea = 1; // 통통 버섯 방 (청크 번호)
@@ -23,9 +23,10 @@ namespace IBlameYou.Systems
         public const int CounterArea = 7; // 상성 금고 방 (청크 번호, 2026-12-06)
         public const int WispArea = 8;   // 떠도는 정령 방 (청크 번호, 2026-12-07)
         public const int ShadowArea = 9; // 숨은 발판 방 (청크 번호, 2026-12-08)
-        public const int TowerArea = 10; // 버섯 탑 방 (청크 번호)
+        public const int EchoArea = 10;  // 메아리 종 방 (청크 번호, 2026-12-08)
+        public const int TowerArea = 11; // 버섯 탑 방 (청크 번호)
 
-        public static readonly string[] Names = { "텅 빈 방 (분출구·종유석)", "통통 버섯·바람 방", "두 속성 봉인문", "이중 스위치 발판", "등불 순서 방", "거울 룬 방", "바람 상자 방", "상성 금고 방", "떠도는 정령 방", "숨은 발판 방", "버섯 탑 방" };
+        public static readonly string[] Names = { "텅 빈 방 (분출구·종유석)", "통통 버섯·바람 방", "두 속성 봉인문", "이중 스위치 발판", "등불 순서 방", "거울 룬 방", "바람 상자 방", "상성 금고 방", "떠도는 정령 방", "숨은 발판 방", "메아리 종 방", "버섯 탑 방" };
 
         public static StageData Build()
         {

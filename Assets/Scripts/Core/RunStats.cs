@@ -9,6 +9,8 @@ namespace IBlameYou.Core
         public static int GatesOpened { get; set; }
         public static int FlawlessClears { get; set; } // 이번 판에 피해 없이 돌파한 구역 (2026-12-08 가안, 결과 창 방 이벤트 줄 "무피해 돌파 N")
         public static int TwinCrystals { get; set; } // 이번 판에 공명시킨 쌍둥이 수정 (2026-12-08 가안, 결과 창 방 이벤트 줄)
+        public static int Bounties { get; set; }     // 이번 판에 제때 쓰러뜨린 현상금 표적 (2026-12-09 가안, 결과 창 방 이벤트 줄)
+        public static int Reactions { get; set; }    // 이번 판에 터뜨린 속성 반응 (2026-12-09 가안, 결과 창 방 이벤트 줄)
         public static int NewRelics { get; set; } // 이번 판에 처음 유물 도감에 오른 유물 수 (결과 창 최애 줄 끝)
         public static long NewRelicMask { get; private set; } // 이번 판에 처음 도감에 오른 유물 (RelicCodex 비트 마스크, 결과 창 유물 줄 NEW 점)
         public static bool CodexCompleted { get; set; } // 이번 판에 유물 도감을 다 채웠다 (결과 창 금색 "유물 도감 완성!")
@@ -45,6 +47,8 @@ namespace IBlameYou.Core
             GatesOpened = 0;
             FlawlessClears = 0;
             TwinCrystals = 0;
+            Bounties = 0;
+            Reactions = 0;
             NewRelics = 0;
             NewRelicMask = 0;
             CodexCompleted = false;
@@ -133,6 +137,16 @@ namespace IBlameYou.Core
         public static void AddTwinCrystal()
         {
             if (!Ended) TwinCrystals++;
+        }
+
+        public static void AddBounty()
+        {
+            if (!Ended) Bounties++;
+        }
+
+        public static void AddReaction()
+        {
+            if (!Ended) Reactions++;
         }
 
         public static void AddArenaCleared()

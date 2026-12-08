@@ -36,6 +36,10 @@ namespace IBlameYou.Player
         public static int NetCost(EquipmentItem item, EquipmentItem current, float priceRate = 1f) =>
             Math.Max(0, VillagePrice.Apply(item.Price, priceRate) - (current != null ? current.SellPrice : 0));
 
+        // 옛 장비 판매값이 새 장비 값보다 크면 남는 골드 (NetCost가 0으로 잘리며 사라지던 몫을 돌려준다, 버그 점검 2026-12-09)
+        public static int Refund(EquipmentItem item, EquipmentItem current, float priceRate = 1f) =>
+            current == null ? 0 : Math.Max(0, current.SellPrice - VillagePrice.Apply(item.Price, priceRate));
+
         public bool CanBuy(int index, EquipmentItem current, int gold, float priceRate = 1f) =>
             index >= 0 && index < stock.Count && gold >= NetCost(stock[index], current, priceRate);
 
