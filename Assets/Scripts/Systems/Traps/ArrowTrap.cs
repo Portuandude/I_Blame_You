@@ -32,6 +32,7 @@ namespace IBlameYou.Systems
         private const float LookupInterval = 0.5f;
         private bool warned;
         private float pluggedUntil = -1f; // 땅 마법으로 막힌 동안 (ArrowTrapPlugRule)
+        public static event System.Action Plugged; // 땅 마법으로 막았다 (한마디, 막힌 동안 다시 맞힌 것은 안 셈)
         private static readonly Color PluggedColor = new Color(0.55f, 0.4f, 0.22f);
 
         // 지금 예고 중인(곧 쏘는) 발사대. 화면 밖이면 HUD가 가장자리에 "!"를 띄운다 (SkillHUD.EnemyGuide.cs DrawAimWarnings).
@@ -131,6 +132,7 @@ namespace IBlameYou.Systems
             SetWarning(false);
             body.color = PluggedColor;
             if (fresh && CameraNear()) GameAudio.PlaySfx("StoneCrack", 0.5f);
+            if (fresh) Plugged?.Invoke();
         }
 
         // 예고 시작·끝. 시작할 때 소리와 점선을 만든다 (발판이 움직이거나 벽이 무너질 수 있으니 매번 다시 잰다).

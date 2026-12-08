@@ -35,6 +35,7 @@ namespace IBlameYou.Systems
         private Color ventColor; // 그림이면 흰색(원래 색), 그림이 없으면 단색
         private bool cooling;
         private float soakedUntil = -1f; // 물 마법으로 젖은 동안 (FlameJetDouseRule)
+        public static event System.Action Doused; // 뿜던(예고하던) 불을 물 마법으로 껐다 (한마디)
         private bool wasSoaked;
 
         // position: 분출구가 놓인 바닥 칸의 아래 가운데 (월드). 분출구마다 시작 박자를 다르게 해서 동시에 뿜지 않게 한다.
@@ -159,6 +160,7 @@ namespace IBlameYou.Systems
             soakedUntil = Time.time + FlameJetDouseRule.DouseSeconds;
             if (wasLit)
             {
+                Doused?.Invoke();
                 Enter(Phase.Idle);
                 timer = AfterSmokeTime * 0.5f; // 잔연기(김)는 조금 남긴다
             }
