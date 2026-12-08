@@ -124,6 +124,8 @@ namespace IBlameYou.Core
             AruMelee.Parried += OnParried;
             ChunkStreamer.TwinCrystalsSolved -= OnTwinCrystals;
             ChunkStreamer.TwinCrystalsSolved += OnTwinCrystals;
+            ChunkStreamer.BloodOffered -= OnBloodOffered;
+            ChunkStreamer.BloodOffered += OnBloodOffered;
             FlameJetTrap.Doused -= OnTrapTamed;
             FlameJetTrap.Doused += OnTrapTamed;
             ArrowTrap.Plugged -= OnTrapTamed;
@@ -164,6 +166,7 @@ namespace IBlameYou.Core
         private static void OnFlawlessCleared() => Report(AchievementStat.FlawlessClears, 1);
         private static void OnEnemyCrushed() => Report(AchievementStat.TrapCrushes, 1);
         private static void OnParried(int count) => Report(AchievementStat.ArrowsParried, count);
+        private static void OnBloodOffered() => Report(AchievementStat.BloodOfferings, 1);
         private static void OnTwinCrystals() => Report(AchievementStat.TwinCrystals, 1);
         private static void OnTrapTamed() => Report(AchievementStat.TrapsTamed, 1);
 

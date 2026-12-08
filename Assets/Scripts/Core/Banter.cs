@@ -91,6 +91,7 @@ namespace IBlameYou.Core
             ArrowTrap.Plugged += OnArrowPlugged;
             AruMelee.Parried += OnArrowParried;
             ChunkStreamer.TwinCrystalsSolved += OnTwinCrystals;
+            ChunkStreamer.BloodOffered += OnBloodOffered;
         }
 
         private void OnDisable()
@@ -117,6 +118,7 @@ namespace IBlameYou.Core
             ArrowTrap.Plugged -= OnArrowPlugged;
             AruMelee.Parried -= OnArrowParried;
             ChunkStreamer.TwinCrystalsSolved -= OnTwinCrystals;
+            ChunkStreamer.BloodOffered -= OnBloodOffered;
             if (streamer != null) streamer.RoomEntered -= OnRoomEntered;
         }
 
@@ -335,6 +337,12 @@ namespace IBlameYou.Core
         {
             if (streamer == null || !Allowed) return;
             Request(BanterMoment.TwinCrystals, 0.6f); // 공명 알림·동전이 지나간 뒤
+        }
+
+        private void OnBloodOffered()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.BloodOffered, 0.5f);
         }
 
         private void OnArrowParried(int count)
