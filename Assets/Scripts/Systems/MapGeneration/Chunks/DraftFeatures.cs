@@ -21,7 +21,8 @@ namespace IBlameYou.Systems
         TodaysSpecial, // 마을 식당 오늘의 특식 (2026-12-08)
         FlawlessGold,  // 무피해 돌파 골드 (2026-12-08)
         WarpStones,    // 워프석 (2026-12-08): 시작 방·마을·회복 샘
-        ShadowStepPuzzle // 퍼즐 방 숨은 발판 (2026-12-08): 끄면 퍼즐 순환 5종
+        ShadowStepPuzzle, // 퍼즐 방 숨은 발판 (2026-12-08): 끄면 퍼즐 순환 5종
+        FlameDouse     // 물 마법으로 불 분출구 끄기 (2026-12-08)
     }
 
     public static class DraftFeatures
@@ -31,7 +32,8 @@ namespace IBlameYou.Systems
             DraftFeature.BombGoblin, DraftFeature.KoboldShaman, DraftFeature.BurrowKobold, DraftFeature.ForestBat,
             DraftFeature.EliteAffix, DraftFeature.ThreeWargs, DraftFeature.MidBossTempo, DraftFeature.LanternFade,
             DraftFeature.WindBoxDrift, DraftFeature.RollingLogs, DraftFeature.ComboStrike,
-            DraftFeature.TodaysSpecial, DraftFeature.FlawlessGold, DraftFeature.WarpStones, DraftFeature.ShadowStepPuzzle
+            DraftFeature.TodaysSpecial, DraftFeature.FlawlessGold, DraftFeature.WarpStones, DraftFeature.ShadowStepPuzzle,
+            DraftFeature.FlameDouse
         };
 
         // 꺼진 것만 표시 (기본 false = 켬). 판 생성이 백그라운드 스레드에서 읽어도 bool 한 칸이라 안전하다.
@@ -87,6 +89,7 @@ namespace IBlameYou.Systems
                 case DraftFeature.FlawlessGold: return "무피해 돌파 골드";
                 case DraftFeature.WarpStones: return "워프석 (시작 방·마을·샘)";
                 case DraftFeature.ShadowStepPuzzle: return "퍼즐 방 숨은 발판";
+                case DraftFeature.FlameDouse: return "물 마법으로 불 분출구 끄기";
                 default: return feature.ToString();
             }
         }
