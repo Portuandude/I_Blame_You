@@ -136,6 +136,7 @@ namespace IBlameYou.Systems
             trap.shotZone.isTrigger = true;
             trap.shotZone.size = log ? new Vector2(StalactiteShotRule.LogZoneWidth, StalactiteShotRule.LogZoneHeight)
                 : new Vector2(StalactiteShotRule.ZoneWidth, StalactiteShotRule.ZoneHeight);
+            trap.shotZone.offset = new Vector2(0f, -(log ? StalactiteShotRule.LogZoneDrop : StalactiteShotRule.ZoneDrop));
             zoneGo.AddComponent<StalactiteShotZone>().Trap = trap;
             return trap;
         }
