@@ -34,6 +34,11 @@ namespace IBlameYou.Systems
 
         // 무피해 돌파로 골드를 받았다 (업적·한마디, 2026-12-08 가안)
         public static event Action FlawlessCleared;
+
+        // 도전 석판 (2026-12-08 가안, ChallengeTabletRule): 문이 닫히기 전에 켜면 나오는 적 체력 × HealthMultiplier, 돌파하면 ChallengeGold 더
+        public float HealthMultiplier { get; set; } = 1f;
+        public int ChallengeGold { get; set; }
+        public static event Action ChallengeCleared;
         private readonly List<GameObject> gates = new List<GameObject>();
         private Rect? previousCameraBounds;
         private Rect lockedCameraBounds;
@@ -251,6 +256,8 @@ namespace IBlameYou.Systems
                 }
                 pendingSpawns--;
                 var spawned = spawnEnemy(spawn.Kind, falls ? spawn.Position + Vector3.up * drops[i] : spawn.Position, transform);
+                if (spawned != null && HealthMultiplier > 1f && !spawned.IsDead) // 도전 석판: 스테이지·변이 배율을 붙인 뒤의 체력에 곱한다
+                    spawned.SetValues(spawned.Max * HealthMultiplier, spawned.Max * HealthMultiplier);
                 RegisterEnemy(spawned);
                 // 연기 속에서 길쭉하게 "뿅" 솟았다가 제 모양으로 (그림만, 판정·발 위치 그대로)
                 if (!dropsIn && !falls && spawned != null) IBlameYou.Enemies.EnemySquash.For(spawned.gameObject).Spawn();
@@ -314,12 +321,17 @@ namespace IBlameYou.Systems
                 ? $"{ClearNotice(clearTime)} 매복 돌파 골드 +{bonus}{(AmbushRule.IsFastClear(clearTime) ? " (빠른 돌파!)" : "")}"
                 : ClearNotice(clearTime);
             if (flawlessGold > 0) notice += $" · 무피해! 골드 +{flawlessGold}";
+            // 도전 석판 돌파 (2026-12-08 가안): 보스 구역엔 석판이 없다
+            int challengeGold = ChallengeGold > 0 && enteredPlayer != null
+                ? IBlameYou.Core.RunGold.OnCoinPile(enteredPlayer, new Vector3(area.center.x - 1.5f, area.yMin + 2.5f, 0f), ChallengeGold) : 0;
+            if (challengeGold > 0) notice += $" · 도전 성공! 골드 +{challengeGold}";
             StageEvents.PostNotice(notice);
             if (flawless) // 골드 몫이 0이어도 무피해 돌파로 센다
             {
                 IBlameYou.Core.RunStats.AddFlawlessClear();
                 FlawlessCleared?.Invoke();
             }
+            if (ChallengeGold > 0) ChallengeCleared?.Invoke();
             VfxPlayer.ClearBurst(new Vector3(area.center.x, area.yMin + 3f, 0f)); // 구역 가운데에서 별·하트 축하
             onCleared?.Invoke();
         }
