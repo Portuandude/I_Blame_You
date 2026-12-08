@@ -41,16 +41,19 @@ namespace IBlameYou.UI
         // 식당 메뉴판: 기본 다섯 + 이 스테이지의 오늘의 특식 (VillageFood.MenuFor, 2026-12-08 가안). 스테이지 시드가 바뀔 때만 새로 만든다.
         private FoodInfo[] restaurantMenu;
         private int restaurantMenuSeed;
+        private bool restaurantMenuSpecial;
 
         private FoodInfo[] RestaurantMenu
         {
             get
             {
                 int seed = StageEvents.StageSeed;
-                if (restaurantMenu == null || restaurantMenuSeed != seed)
+                bool special = DraftFeatures.On(DraftFeature.TodaysSpecial); // 가안 켜기·끄기: 끄면 기본 다섯만
+                if (restaurantMenu == null || restaurantMenuSeed != seed || restaurantMenuSpecial != special)
                 {
-                    restaurantMenu = VillageFood.MenuFor(seed);
+                    restaurantMenu = special ? VillageFood.MenuFor(seed) : System.Linq.Enumerable.ToArray(VillageFood.All);
                     restaurantMenuSeed = seed;
+                    restaurantMenuSpecial = special;
                 }
                 return restaurantMenu;
             }
