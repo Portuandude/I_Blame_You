@@ -26,5 +26,17 @@ namespace IBlameYou.Tests
             Assert.GreaterOrEqual(StalactiteShotRule.LogZoneWidth, 1.6f);
             Assert.GreaterOrEqual(StalactiteShotRule.LogZoneHeight, 0.5f);
         }
+
+        [Test]
+        public void HeadsUpAchievementCountsCrushes()
+        {
+            var def = AchievementRule.Get(AchievementId.HeadsUp);
+            Assert.AreEqual(AchievementStat.TrapCrushes, def.Stat);
+            Assert.AreEqual(10, def.Target);
+            Assert.IsTrue(AchievementRule.IsCumulative(AchievementStat.TrapCrushes));
+            bool listed = false;
+            for (int i = 0; i < PlayRecordRule.StatCount; i++) listed |= PlayRecordRule.StatAt(i) == AchievementStat.TrapCrushes;
+            Assert.IsTrue(listed, "기록 쪽 줄");
+        }
     }
 }
