@@ -109,7 +109,7 @@ namespace IBlameYou.Puzzles
 
         public void Touch(int bell, CrystalHit kind)
         {
-            if (sequence == null || sequence.Solved) return;
+            if (sequence == null || sequence.Solved || IBlameYou.Core.RunStats.Ended) return; // 결과 창 뒤 날아간 마법은 무시 (버그 점검 2026-12-09)
             if (bell < 0)
             {
                 if (!playing) StartCoroutine(PlayMelody(0.2f)); // 악보 돌: 다시 듣기 (진행은 처음부터)
