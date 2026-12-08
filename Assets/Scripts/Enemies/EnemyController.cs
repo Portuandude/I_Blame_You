@@ -374,7 +374,8 @@ namespace IBlameYou.Enemies
             if (navJumpPending)
             {
                 navJumpPending = false;
-                Rb.linearVelocity = new Vector2(Rb.linearVelocity.x, navJumpVelocity);
+                // 그사이 키네마틱이 된 몸(땅굴 코볼트가 파고듦 등)은 속도를 주면 계속 떠오른다 (버그 점검 2026-12-08)
+                if (Rb.bodyType == RigidbodyType2D.Dynamic) Rb.linearVelocity = new Vector2(Rb.linearVelocity.x, navJumpVelocity);
             }
             if (ContactDamageActive) ApplyContactDamage();
         }
