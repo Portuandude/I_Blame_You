@@ -535,8 +535,9 @@ namespace IBlameYou.Player
                 float wetSlow = shackle ? ShackleRules.Slow(IsStrong(target)) : StatusEffects.WetSlow;
                 if (!projectile.LastHitBlocked) // 무적(대시·순간이동 등)이라 피해가 막혔으면 상태이상도 막힌다 (버그 점검 2026-11-24)
                 {
-                    ElementReactions.Trigger(target, spell.Element, stats); // 속성 반응 (가안): 이미 걸린 젖음·화상을 보고 먼저
-                    StatusEffects.TryApply(target, spell.Debuff, stats, spell.DebuffAlways, wetSlow);
+                    // 속성 반응 (가안): 이미 걸린 젖음·화상을 보고 먼저. 진흙 늪이면 경직이 이미 걸렸다
+                    if (ElementReactions.Trigger(target, spell.Element, stats) != ElementReaction.Mud)
+                        StatusEffects.TryApply(target, spell.Debuff, stats, spell.DebuffAlways, wetSlow);
                 }
             };
             projectile.Impact = point =>
