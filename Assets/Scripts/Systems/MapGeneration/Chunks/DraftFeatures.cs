@@ -31,7 +31,8 @@ namespace IBlameYou.Systems
         BloodAltar,    // 방 이벤트 피의 제단 (2026-12-08 20:22 UTC 실행): 체력 25%를 바치고 유물 상자
         ChallengeTablet, // 방 이벤트 도전 석판 (2026-12-08 20:22 UTC 실행): 둘이 고르면 적 체력 ×1.5 대신 골드
         EchoBellPuzzle, // 퍼즐 방 메아리 종 (2026-12-08 20:22 UTC 실행): 끄면 퍼즐 순환에서 빠짐
-        BountyTarget    // 전투 현상금 표적 (2026-12-09 실행): 왕관 적을 12초 안에 쓰러뜨리면 골드
+        BountyTarget,   // 전투 현상금 표적 (2026-12-09 실행): 왕관 적을 12초 안에 쓰러뜨리면 골드
+        WishingWell     // 방 이벤트 소원 우물 (2026-12-09 실행): 세로 전투 방, 골드를 던지면 회복·마나·대박·꽝
     }
 
     public static class DraftFeatures
@@ -43,7 +44,7 @@ namespace IBlameYou.Systems
             DraftFeature.WindBoxDrift, DraftFeature.RollingLogs, DraftFeature.ComboStrike,
             DraftFeature.TodaysSpecial, DraftFeature.FlawlessGold, DraftFeature.WarpStones, DraftFeature.ShadowStepPuzzle,
             DraftFeature.FlameDouse, DraftFeature.ShootDownStalactite, DraftFeature.PlugArrowTrap,
-            DraftFeature.ArrowParry, DraftFeature.NetBurn, DraftFeature.TwinCrystals, DraftFeature.BloodAltar, DraftFeature.ChallengeTablet, DraftFeature.EchoBellPuzzle, DraftFeature.BountyTarget
+            DraftFeature.ArrowParry, DraftFeature.NetBurn, DraftFeature.TwinCrystals, DraftFeature.BloodAltar, DraftFeature.ChallengeTablet, DraftFeature.EchoBellPuzzle, DraftFeature.BountyTarget, DraftFeature.WishingWell
         };
 
         // 꺼진 것만 표시 (기본 false = 켬). 판 생성이 백그라운드 스레드에서 읽어도 bool 한 칸이라 안전하다.
@@ -109,6 +110,7 @@ namespace IBlameYou.Systems
                 case DraftFeature.ChallengeTablet: return "방 이벤트 도전 석판 (센 적 → 골드)";
                 case DraftFeature.EchoBellPuzzle: return "퍼즐 방 메아리 종 (가락 따라 치기)";
                 case DraftFeature.BountyTarget: return "전투 현상금 표적 (왕관 적 → 골드)";
+                case DraftFeature.WishingWell: return "방 이벤트 소원 우물 (골드 → 운)";
                 default: return feature.ToString();
             }
         }

@@ -53,6 +53,8 @@ namespace IBlameYou.Systems
         BloodOffered,   // 피의 제단에 피를 바침 (2026-12-08, ChunkStreamer.BloodOffered) — "누구 탓" 거리
         ChallengeWon,   // 도전 석판 싸움을 돌파 (2026-12-08, ArenaZone.ChallengeCleared)
         BountyClaimed,  // 현상금 표적을 제때 쓰러뜨림 (2026-12-09, BountyMark.Claimed)
+        WishDud,        // 소원 우물이 꽝 (2026-12-09, ChunkStreamer.WishMade) — "누구 탓" 거리
+        WishJackpot,    // 소원 우물 대박 (2026-12-09, ChunkStreamer.WishMade)
         EchoMissed,     // 메아리 종: 틀린 종을 쳐서 처음부터 (2026-12-08, Puzzles/EchoBellPuzzle.Missed) — "누구 탓" 거리
     }
 
@@ -384,6 +386,17 @@ namespace IBlameYou.Systems
             new[] { "B:시간 안에 끝냈네.", "A:내 칼이 빨랐지!" },
             new[] { "A:현상금은 반반이다?", "B:우린 지갑도 하나야." },
         };
+        private static readonly string[][] WishDudLines =
+        {
+            new[] { "A:…방금 그거 우리 골드였지?", "B:던지자고 한 건 너야." },
+            new[] { "B:소원을 뭐라고 빌었는데?", "A:…골드 더 많이." },
+            new[] { "A:우물이 먹튀했어!", "B:우물 탓이 아니라 네 탓이야." },
+        };
+        private static readonly string[][] WishJackpotLines =
+        {
+            new[] { "A:봐! 우물이 돈을 뱉었어!", "B:…한 번 더 던지면 안 되나?" },
+            new[] { "B:이번엔 내 소원이 이긴 거야.", "A:내 동전이었거든?" },
+        };
         private static readonly string[][] BountyGloomy =
         {
             new[] { "B:…누가 저 녀석에게 값을 매긴 걸까.", "A:생각하지 마. 줍기나 하자." },
@@ -494,6 +507,8 @@ namespace IBlameYou.Systems
                 case BanterMoment.EchoMissed: return gloomy ? EchoMissedGloomy : EchoMissedLines;
                 case BanterMoment.ChallengeWon: return gloomy ? ChallengeWonGloomy : ChallengeWonLines;
                 case BanterMoment.BountyClaimed: return gloomy ? BountyGloomy : BountyLines;
+                case BanterMoment.WishDud: return WishDudLines;
+                case BanterMoment.WishJackpot: return WishJackpotLines;
                 case BanterMoment.BloodOffered: return gloomy ? BloodOfferedGloomy : BloodOfferedLines;
                 default: return null;
             }

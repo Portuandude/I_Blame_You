@@ -54,6 +54,14 @@ namespace IBlameYou.Systems
             return ChallengeTabletRule.IsTabletRoom(seed, room.Index, Depth(room), true);
         }
 
+        // 소원 우물 (2026-12-09 가안, WishingWellRule): 세로 전투 방 바닥. 보물 고블린·저주 상자 방과는 겹치지 않는다.
+        public static bool IsWishingWellRoom(int seed, RoomData room)
+        {
+            if (room == null || room.Kind != RoomKind.Combat || !room.IsVertical) return false;
+            if (IsTreasureGoblinRoom(seed, room) || IsCursedChestRoom(seed, room)) return false;
+            return WishingWellRule.IsWellRoom(seed, room.Index, Depth(room), true);
+        }
+
         // 2026-11-14 사람 결정으로 방 격자에 이동 방이 없어져, 방 이벤트는 일반 전투 방에 나온다 (옛 이동 방과 같은 규칙).
         // 좌우 전투 방: 저주 상자는 방 가운데(앞 구간) 바닥이라 전투 구역 밖. 세로 전투 방: 바닥이 전투 구역이라 먼저 전투가 끝난 뒤 상자를 연다.
         public static bool IsEventRoom(RoomData room) => room.Kind == RoomKind.Travel || room.Kind == RoomKind.Combat;
