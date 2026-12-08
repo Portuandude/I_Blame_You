@@ -85,6 +85,7 @@ namespace IBlameYou.Core
             AruMelee.ComboStruck += OnComboStruck;
             IBlameYou.Puzzles.WispPuzzle.Snuffed += OnWispSnuffed;
             ArenaZone.FlawlessCleared += OnFlawlessCleared;
+            IBlameYou.Puzzles.ShadowStep.FireRevealed += OnShadowLit;
         }
 
         private void OnDisable()
@@ -105,6 +106,7 @@ namespace IBlameYou.Core
             AruMelee.ComboStruck -= OnComboStruck;
             IBlameYou.Puzzles.WispPuzzle.Snuffed -= OnWispSnuffed;
             ArenaZone.FlawlessCleared -= OnFlawlessCleared;
+            IBlameYou.Puzzles.ShadowStep.FireRevealed -= OnShadowLit;
             if (streamer != null) streamer.RoomEntered -= OnRoomEntered;
         }
 
@@ -311,6 +313,12 @@ namespace IBlameYou.Core
         {
             if (streamer == null || !Allowed) return;
             Request(BanterMoment.FlawlessClear, 0.6f); // 돌파 알림·동전이 지나간 뒤
+        }
+
+        private void OnShadowLit()
+        {
+            if (streamer == null || !Allowed) return;
+            Request(BanterMoment.ShadowLit, 0.4f);
         }
 
         private void OnWispSnuffed()
