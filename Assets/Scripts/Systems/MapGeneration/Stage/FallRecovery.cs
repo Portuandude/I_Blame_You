@@ -105,7 +105,11 @@ namespace IBlameYou.Systems
             rb.position = safePoint;
             transform.position = safePoint;
             var movement = GetComponent<PlayerMovement>();
-            if (movement != null) movement.ResetAirborne();
+            if (movement != null)
+            {
+                movement.CancelDash();
+                movement.ResetAirborne();
+            }
             // 시간 무적으로 준다: 공유 Invulnerable을 켜고 끄면 경직·대쉬·순간이동이 끝나며 이 1초를 먼저 꺼 버린다 (버그 점검 2026-11-22)
             health.GrantGrace(InvulnerableTime);
             StageEvents.PostNotice(shielded ? "낭떠러지! 무적이라 피해 없음"
