@@ -44,6 +44,7 @@ namespace IBlameYou.Systems
         EliteFrenzy,    // 스테이지 3~5 성난 정예가 체력 반 아래에서 달아오름 (2026-12-07, EliteAffixMark.Frenzy)
         WispSnuffed,    // 떠도는 정령: 틀린 속성으로 켜진 정령이 모두 꺼짐 (2026-12-07, Puzzles/WispPuzzle.Snuffed) — "누구 탓" 거리
         FlawlessClear,  // 전투 구역을 피해 없이 돌파 (2026-12-08, ArenaZone.FlawlessCleared)
+        ShadowLit,      // 숨은 발판 방: 불 마법으로 발판을 비춤 (2026-12-08, Puzzles/ShadowStep.FireRevealed)
     }
 
     public struct BanterLine
@@ -313,6 +314,15 @@ namespace IBlameYou.Systems
         {
             new[] { "A:…안 다쳤다.", "B:다치면 또 돌아와야 하니까." },
         };
+        private static readonly string[][] ShadowLitLines =
+        {
+            new[] { "B:봤지? 저기, 저기, 저기.", "A:빨리 꺼지잖아! 다시 한 번!" },
+            new[] { "A:발판이 저기 있었어?", "B:외워. 마나 아까우니까." },
+        };
+        private static readonly string[][] ShadowLitGloomy =
+        {
+            new[] { "B:…어두운 데는 익숙하잖아.", "A:그래서 더 싫은 거야." },
+        };
         private static readonly string[][] LanternFadedLines =
         {
             new[] { "A:아, 꺼졌다!", "B:네가 발판에서 미끄러져서잖아." },
@@ -392,6 +402,7 @@ namespace IBlameYou.Systems
                 case BanterMoment.EliteFrenzy: return gloomy ? EliteFrenzyGloomy : EliteFrenzyLines;
                 case BanterMoment.WispSnuffed: return gloomy ? WispSnuffedGloomy : WispSnuffedLines;
                 case BanterMoment.FlawlessClear: return gloomy ? FlawlessClearGloomy : FlawlessClearLines;
+                case BanterMoment.ShadowLit: return gloomy ? ShadowLitGloomy : ShadowLitLines;
                 default: return null;
             }
         }
