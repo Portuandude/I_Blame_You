@@ -31,9 +31,6 @@ namespace IBlameYou.Systems
         private readonly Dictionary<int, Transform> loaded = new Dictionary<int, Transform>();
         private readonly Dictionary<int, TrackedEnemy> alive = new Dictionary<int, TrackedEnemy>();
         private readonly List<HealthSystem> extras = new List<HealthSystem>(); // 분열 등으로 생긴 적
-        // 낙사선 아래로 떨어져 치워지는 extras 적마다 한 번 부를 일 (저주 상자: 마지막 적이 떨어져 사라지면 쓰러뜨린 것으로 저주를 푼다).
-        // 떨어져 치우는 것은 HealthChanged(0)를 내지 않아, 마지막 적이 구덩이로 떨어지면 보상 없이 상자가 다시 잠들던 것 (버그 점검 2026-12-08).
-        private readonly Dictionary<HealthSystem, System.Action> fallHandlers = new Dictionary<HealthSystem, System.Action>();
         private readonly HashSet<int> killed = new HashSet<int>();
         private readonly HashSet<int> clearedArenas = new HashSet<int>();
         private readonly HashSet<int> collectedRewards = new HashSet<int>(); // 전투 구역 보상을 주운 청크
@@ -582,17 +579,12 @@ namespace IBlameYou.Systems
             for (int i = extras.Count - 1; i >= 0; i--)
             {
                 var health = extras[i];
-                if (health == null || health.IsDead) { if (health != null) fallHandlers.Remove(health); extras.RemoveAt(i); continue; }
+                if (health == null || health.IsDead) { extras.RemoveAt(i); continue; }
 
                 var position = health.transform.position;
                 if (position.y < killLine || position.x < minX || position.x > maxX)
                 {
                     if (position.y < killLine) FallPoof(position.x, killLine);
-                    if (fallHandlers.TryGetValue(health, out var onFell))
-                    {
-                        fallHandlers.Remove(health);
-                        if (position.y < killLine) onFell(); // 옆으로 멀어져 치우는 것(방을 떠남)은 쓰러뜨린 게 아니다
-                    }
                     Destroy(health.gameObject);
                     extras.RemoveAt(i);
                 }
@@ -648,7 +640,6 @@ namespace IBlameYou.Systems
 
             foreach (var extra in extras) if (extra != null) Destroy(extra.gameObject); // 분열 등으로 생긴 적은 떠난 방 것뿐
             extras.Clear();
-            fallHandlers.Clear();
         }
 
         // 옆 방의 반대쪽 문 자리에 플레이어를 놓는다. 좌우 문은 다시 바로 넘어가지 않게 한 칸 안쪽에 놓는다.
