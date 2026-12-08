@@ -16,7 +16,7 @@ namespace IBlameYou.Core
         private static readonly StageEnemy[] Monsters = (StageEnemy[])Enum.GetValues(typeof(StageEnemy));
 
         // F7 목록에서 몬스터 뒤에 오는 방 이벤트 시험 (2026-11-14): 시험 맵은 방 격자가 아니라서 매복·저주받은 상자·궁수 탑이 저절로 나오지 않는다.
-        private enum TestEvent { Ambush, CursedChest, ArcherTower, SwiftElite, ToughElite, FrenziedElite } // 정예 변이 셋 (2026-12-07: 시험 맵은 스테이지 1이라 저절로 붙지 않는다)
+        private enum TestEvent { Ambush, CursedChest, ArcherTower, SwiftElite, ToughElite, FrenziedElite, TwinCrystals, BloodAltar } // 정예 변이 셋 (2026-12-07: 시험 맵은 스테이지 1이라 저절로 붙지 않는다), 쌍둥이 수정·피의 제단 (2026-12-08 가안)
         private static readonly TestEvent[] Events = (TestEvent[])Enum.GetValues(typeof(TestEvent));
         private static int PickCount => Monsters.Length + Events.Length;
         private ArenaZone ambushZone;
@@ -172,7 +172,61 @@ namespace IBlameYou.Core
                 case TestEvent.SwiftElite: SpawnAffixElite(EliteAffix.Swift); break;
                 case TestEvent.ToughElite: SpawnAffixElite(EliteAffix.Tough); break;
                 case TestEvent.FrenziedElite: SpawnAffixElite(EliteAffix.Frenzied); break;
+                case TestEvent.TwinCrystals: PlaceTwinCrystals(); break;
+                case TestEvent.BloodAltar: PlaceBloodAltar(); break;
             }
+        }
+
+        // 쌍둥이 수정 시험 (2026-12-08 가안): 앞 3칸·9칸 바닥 위에 수정 둘. 공명하면 골드·마나 (스테이지 1 값)
+        private void PlaceTwinCrystals()
+        {
+            var movement = player.GetComponent<PlayerMovement>();
+            float facing = movement != null ? movement.Facing : 1f;
+            float x0 = Mathf.Floor(player.transform.position.x + facing * 3f) + 0.5f;
+            float x1 = Mathf.Floor(player.transform.position.x + facing * 9f) + 0.5f;
+            var g0 = GroundAt(x0);
+            var g1 = GroundAt(x1);
+            if (!g0.HasValue || !g1.HasValue)
+            {
+                StageEvents.PostNotice("쌍둥이 수정: 놓을 자리가 없다");
+                return;
+            }
+            TwinCrystal.Create(enemyRoot, new Vector2(x0, g0.Value), new Vector2(x1, g1.Value), center =>
+            {
+                int gold = RunGold.OnCoinPile(player.transform, center, TwinCrystalRule.GoldFor(1));
+                var mana = player.GetComponent<ManaSystem>();
+                if (mana != null) mana.Restore(TwinCrystalRule.ManaReward);
+                StageEvents.PostNotice($"수정이 공명했다! 골드 +{gold} · 마나 +{TwinCrystalRule.ManaReward:0}");
+            });
+            StageEvents.PostNotice("쌍둥이 수정을 놓았다 (하나는 베기, 하나는 마법으로 0.8초 안에)");
+        }
+
+        private int altarCount;
+
+        // 피의 제단 시험 (2026-12-08 가안): 앞 4칸 바닥에 제단. W로 체력 25%를 바치면 유물 상자
+        private void PlaceBloodAltar()
+        {
+            var movement = player.GetComponent<PlayerMovement>();
+            float facing = movement != null ? movement.Facing : 1f;
+            float x = Mathf.Floor(player.transform.position.x + facing * 4f) + 0.5f;
+            var ground = GroundAt(x);
+            if (!ground.HasValue)
+            {
+                StageEvents.PostNotice("피의 제단: 놓을 자리가 없다");
+                return;
+            }
+            var spot = new Vector2(x, ground.Value);
+            int offerIndex = 2000 + altarCount++; // 유물 후보가 매번 달라지게
+            var health = player.GetComponent<HealthSystem>();
+            BloodAltar.Create(enemyRoot, spot, () => health != null ? BloodAltarRule.Cost(health.Max) : 0f, () =>
+            {
+                if (health == null || health.IsDead || !BloodAltarRule.CanOffer(health.Current, health.Max)) return false;
+                health.Drain(BloodAltarRule.Cost(health.Max));
+                RelicChest.Create(enemyRoot, spot, stage.Seed, offerIndex, true, null);
+                StageEvents.PostNotice("피를 바쳤다. 제단이 유물을 내놓는다...");
+                return true;
+            });
+            StageEvents.PostNotice("피의 제단을 놓았다 (앞에서 W)");
         }
 
         // 정예 변이 시험: 앞에 고블린 대전사를 부르고 변이를 붙인다 (스테이지 배율은 없음)
@@ -191,7 +245,9 @@ namespace IBlameYou.Core
             : kind == TestEvent.CursedChest ? "이벤트: 저주받은 상자 (앞에)"
             : kind == TestEvent.ArcherTower ? "이벤트: 궁수 탑 (버섯 탑 방)"
             : kind == TestEvent.SwiftElite ? "정예 변이: 날쌘 대전사"
-            : kind == TestEvent.ToughElite ? "정예 변이: 단단한 대전사" : "정예 변이: 성난 대전사";
+            : kind == TestEvent.ToughElite ? "정예 변이: 단단한 대전사"
+            : kind == TestEvent.TwinCrystals ? "이벤트: 쌍둥이 수정 (앞에)"
+            : kind == TestEvent.BloodAltar ? "이벤트: 피의 제단 (앞에)" : "정예 변이: 성난 대전사";
 
         private string PickName() =>
             monsterIndex < Monsters.Length ? MonsterName(Monsters[monsterIndex]) : EventName(Events[monsterIndex - Monsters.Length]);
